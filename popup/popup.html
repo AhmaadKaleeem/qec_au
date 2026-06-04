@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QEC Auto Filler</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- ── Header ─────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header__brand">
+      <img src="../icons/icon48.png" alt="QEC Logo" class="header__icon-img">
+      <div>
+        <h1 class="header__title">QEC Auto Filler</h1>
+        <p class="header__subtitle">Air University Course Evaluation</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Content ───────────────────────────────────────── -->
+  <main class="main">
+    <!-- Autonomous Mode Section -->
+    <section class="card card--autonomous">
+      <div class="card__header">
+        <h2 class="card__title">Auto Fill</h2>
+      </div>
+      <p class="card__desc">Loops through all subjects across all 3 evaluation categories, fills forms, and submits.</p>
+      <div class="btn-row">
+        <button id="startAutonomousBtn" class="btn btn--primary">Start Filling</button>
+        <button id="pauseBtn" class="btn btn--outline" style="display:none; flex: 1;">Pause</button>
+        <button id="stopBtn" class="btn btn--outline btn--danger-outline" style="display:none; flex: 1;">Stop</button>
+      </div>
+    </section>
+
+    <!-- Global Default Section -->
+    <section class="card">
+      <div class="card__header">
+        <h2 class="card__title">Default Answer</h2>
+      </div>
+      <p class="card__desc">This answer will be selected for all questions unless overridden by an exception.</p>
+      <div class="select-group">
+        <select id="globalDefault" class="select">
+          <option value="A">A) Strongly Agree</option>
+          <option value="B">B) Agree</option>
+          <option value="C">C) Disagree</option>
+          <option value="D">D) Strongly Disagree</option>
+        </select>
+        <div class="select-indicator" id="defaultIndicator">A</div>
+      </div>
+      <div class="form-field" style="margin-top: 16px;">
+        <label for="globalDefaultComment" class="form-label">Default Comment <span class="form-hint">(Optional)</span></label>
+        <textarea id="globalDefaultComment" class="textarea" placeholder="Leave empty and we'll auto generate smart, contextual comments for you. Or, type your own text here."></textarea>
+      </div>
+    </section>
+
+    <!-- Exceptions Section -->
+    <section class="card">
+      <div class="card__header">
+        <h2 class="card__title">Exceptions</h2>
+        <span class="badge" id="exceptionCount">0</span>
+      </div>
+      <p class="card__desc">Want to answer differently for a specific teacher or course? Add a rule here.</p>
+
+      <!-- Add Exception Form -->
+      <div class="exception-form" id="exceptionForm">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="matchType" class="form-label">Look for</label>
+            <select id="matchType" class="select select--sm">
+              <option value="teacher">Teacher Name</option>
+              <option value="subject">Subject / Course</option>
+              <option value="question_text">Question Text</option>
+            </select>
+          </div>
+          <div class="form-field form-field--grow">
+            <label for="matchValue" class="form-label">That contains</label>
+            <input type="text" id="matchValue" class="input" placeholder='e.g. "Dr. Smith" or "Math"'>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="questionNumber" class="form-label">Question # <span class="form-hint">(optional)</span></label>
+            <input type="number" id="questionNumber" class="input input--sm" placeholder="All" min="1" max="50">
+          </div>
+          <div class="form-field">
+            <label for="overrideAnswer" class="form-label">Choose Answer</label>
+            <select id="overrideAnswer" class="select select--sm">
+              <option value="A">A) Strongly Agree</option>
+              <option value="B">B) Agree</option>
+              <option value="C">C) Disagree</option>
+              <option value="D">D) Strongly Disagree</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field form-field--grow">
+            <label for="overrideComment" class="form-label">Custom Comment <span class="form-hint">(Optional)</span></label>
+            <input type="text" id="overrideComment" class="input input--sm" placeholder="e.g. Excellent course!">
+          </div>
+          <div class="form-field form-field--auto">
+            <button id="addExceptionBtn" class="btn btn--primary btn--sm" title="Add Exception">
+              <span class="btn__icon">+</span> Add
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exceptions List -->
+      <div class="exceptions-list" id="exceptionsList">
+        <div class="empty-state" id="emptyState">
+          <p>No exceptions defined yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status bar -->
+    <div class="status-bar" id="statusBar" style="justify-content: center;">
+      <div class="status-bar__credit" style="font-size: 11px;">
+        Developed by Ahmad Kaleem Bhatti BSCSeve F 24 A
+      </div>
+    </div>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

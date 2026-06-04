@@ -1,0 +1,123 @@
+/* ============================================================
+   QEC Auto-Filler — Floating Button & Overlay Styles
+   ============================================================ */
+
+/* ── Floating Action Button ─────────────────────────────────── */
+#qec-autofill-fab {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 999999;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 24px rgba(99, 102, 241, 0.45),
+              0 2px 8px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif;
+}
+#qec-autofill-fab:hover {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 10px 32px rgba(99, 102, 241, 0.55),
+              0 4px 12px rgba(0, 0, 0, 0.22);
+  background: linear-gradient(135deg, #818cf8, #a78bfa);
+}
+#qec-autofill-fab:active {
+  transform: scale(0.95);
+}
+
+/* Tooltip on hover */
+#qec-autofill-fab::after {
+  content: 'Auto-fill QEC Form';
+  position: absolute;
+  right: 72px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #1e1b4b;
+  color: #e0e7ff;
+  font-size: 13px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  padding: 6px 14px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+#qec-autofill-fab:hover::after {
+  opacity: 1;
+}
+
+/* ── Toast Notification ─────────────────────────────────────── */
+#qec-toast {
+  position: fixed;
+  bottom: 100px;
+  right: 28px;
+  z-index: 999999;
+  background: #1e1b4b;
+  color: #e0e7ff;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+  max-width: 340px;
+}
+#qec-toast.qec-toast--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+#qec-toast.qec-toast--success {
+  border-left: 4px solid #10b981;
+}
+#qec-toast.qec-toast--error {
+  border-left: 4px solid #ef4444;
+}
+#qec-toast.qec-toast--info {
+  border-left: 4px solid #6366f1;
+}
+
+/* ── Spinner on FAB while filling ───────────────────────────── */
+#qec-autofill-fab.qec-fab--loading {
+  pointer-events: none;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+}
+#qec-autofill-fab.qec-fab--loading::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: qec-spin 0.7s linear infinite;
+}
+@keyframes qec-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Highlight effect on filled radios ──────────────────────── */
+.qec-filled-highlight {
+  outline: 2px solid rgba(99, 102, 241, 0.5);
+  outline-offset: 2px;
+  border-radius: 4px;
+  animation: qec-pulse 0.6s ease;
+}
+@keyframes qec-pulse {
+  0%   { outline-color: rgba(99, 102, 241, 0); }
+  50%  { outline-color: rgba(99, 102, 241, 0.7); }
+  100% { outline-color: rgba(99, 102, 241, 0.5); }
+}
