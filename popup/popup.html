@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QEC Auto Filler</title>
   <link rel="stylesheet" href="popup.css">
+  <script src="../content/settings.js" defer></script>
   <script src="popup.js" defer></script>
 </head>
 <body>
@@ -19,64 +20,51 @@
   <main>
     <div id="settingsView">
       <section class="group" aria-labelledby="defaultsTitle">
-        <h2 id="defaultsTitle">Default responses</h2>
+        <h2 id="defaultsTitle">Your answer to every question</h2>
         <fieldset class="answer-options" id="globalDefault" disabled>
-          <legend>Answer</legend>
+          <legend class="visually-hidden">Answer to every question</legend>
           <div class="answer-grid">
-            <label><input type="radio" name="globalDefault" value="A" checked> Strongly agree</label>
-            <label><input type="radio" name="globalDefault" value="B"> Agree</label>
-            <label><input type="radio" name="globalDefault" value="C"> Disagree</label>
-            <label><input type="radio" name="globalDefault" value="D"> Strongly disagree</label>
+            <label><input type="radio" name="globalDefault" value="A" checked> <b>A</b> Strongly agree</label>
+            <label><input type="radio" name="globalDefault" value="B"> <b>B</b> Agree</label>
+            <label><input type="radio" name="globalDefault" value="C"> <b>C</b> Disagree</label>
+            <label><input type="radio" name="globalDefault" value="D"> <b>D</b> Strongly disagree</label>
           </div>
         </fieldset>
+      </section>
 
-        <label for="globalDefaultComment">Comment <span class="hint">Optional</span></label>
-        <textarea id="globalDefaultComment" rows="2" placeholder="Leave blank to use a ready-made positive comment."></textarea>
+      <section class="group" aria-labelledby="formsTitle">
+        <h2 id="formsTitle">Your three forms</h2>
+        <p class="hint">Open one to change a question or a comment. Comments are already written.</p>
+        <div id="defaultForms"></div>
       </section>
 
       <section class="group" aria-labelledby="exceptionsTitle">
         <div class="section-title">
-          <h2 id="exceptionsTitle">Exceptions</h2>
+          <h2 id="exceptionsTitle">Rate a teacher differently</h2>
           <span id="exceptionCount" class="hint" aria-hidden="true"></span>
         </div>
-        <p class="hint" id="emptyState">Set answers by teacher, course, or question.</p>
-        <ul class="exceptions" id="exceptionsList" aria-label="Saved exceptions"></ul>
+        <p class="hint" id="emptyState">Everyone you do not add gets your answer.</p>
+        <ul class="exceptions" id="exceptionsList" aria-label="Teachers and courses rated differently"></ul>
 
         <details id="exceptionEditor">
-          <summary>Add an exception</summary>
+          <summary id="editorSummary">Add a teacher or course</summary>
           <form id="exceptionForm" class="exception-form" novalidate>
-            <div class="form-row">
-              <div>
-                <label for="matchType">Match by</label>
-                <select id="matchType">
-                  <option value="teacher">Teacher name</option>
-                  <option value="subject">Course</option>
-                  <option value="question_text">Question text</option>
-                </select>
-              </div>
-              <div>
-                <label for="matchValue">Contains</label>
-                <input id="matchValue" placeholder="e.g. Dr. Smith" required>
-              </div>
+            <label for="matchValue">Teacher or course name</label>
+            <input id="matchValue" placeholder="e.g. Linear Algebra, or a name">
+            <label for="overrideAnswer">Answer for them</label>
+            <select id="overrideAnswer">
+              <option value="">Same as everyone</option>
+              <option value="A">A · Strongly agree</option>
+              <option value="B">B · Agree</option>
+              <option value="C">C · Disagree</option>
+              <option value="D">D · Strongly disagree</option>
+            </select>
+            <p class="hint form-note">Optional: change one question or comment for them.</p>
+            <div id="exceptionForms"></div>
+            <div class="form-actions">
+              <button class="button secondary" type="submit">Save</button>
+              <button class="text-button" type="button" id="cancelEdit" hidden>Cancel</button>
             </div>
-            <div class="form-row">
-              <div>
-                <label for="questionNumber">Question no.</label>
-                <input type="number" id="questionNumber" placeholder="All" min="1" max="50">
-              </div>
-              <div>
-                <label for="overrideAnswer">Answer</label>
-                <select id="overrideAnswer">
-                  <option value="A">A · Strongly agree</option>
-                  <option value="B">B · Agree</option>
-                  <option value="C">C · Disagree</option>
-                  <option value="D">D · Strongly disagree</option>
-                </select>
-              </div>
-            </div>
-            <label for="overrideComment">Comment <span class="hint">Optional</span></label>
-            <input id="overrideComment" placeholder="Blank uses your default comment.">
-            <button class="button secondary" type="submit">Save exception</button>
           </form>
         </details>
       </section>
@@ -85,7 +73,7 @@
     <section id="aboutView" class="about" aria-labelledby="aboutTitle" hidden>
       <button type="button" class="text-button back" id="backButton">Back to settings</button>
       <h2 id="aboutTitle" tabindex="-1">About QEC Auto Filler</h2>
-      <p>Set default answers and write exceptions for your Air University course evaluations.</p>
+      <p>Choose your answers once. The extension fills your Air University evaluation forms.</p>
       <div class="developer">
         <img src="ahmad-kaleem-bhatti.webp" alt="Ahmad Kaleem Bhatti" width="76" height="92">
         <div>
@@ -107,15 +95,18 @@
   <footer class="footer">
     <p id="statusText" class="status" role="status" hidden></p>
     <div id="runControls" class="run">
-      <p id="runDescription">Fills and submits all three categories.</p>
+      <p id="runDescription">Sends every form. To check first, open one and press Fill QEC.</p>
       <div class="actions" role="group" aria-label="Evaluation controls">
-        <button id="startAutonomousBtn" class="button primary" aria-describedby="runDescription" disabled>Start filling</button>
+        <button id="startAutonomousBtn" class="button primary" aria-describedby="runDescription" disabled>Fill all forms</button>
         <button id="pauseBtn" class="button secondary" hidden>Pause</button>
         <button id="stopBtn" class="button secondary danger" hidden>Stop</button>
       </div>
     </div>
     <nav aria-label="Extension information" class="links">
-      <button type="button" class="text-button" id="aboutButton">About</button>
+      <button type="button" class="text-button maker" id="aboutButton">
+        <img src="ahmad-kaleem-bhatti.webp" alt="" width="24" height="29">
+        About Ahmad
+      </button>
       <a href="https://www.linkedin.com/in/ahmadkaleembhatti/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <a href="https://www.ahmadkaleem.tech/" target="_blank" rel="noopener noreferrer">ahmadkaleem.tech</a>
     </nav>

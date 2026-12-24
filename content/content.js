@@ -12,22 +12,40 @@ const AUTO_URLS = [
   "https://portals.au.edu.pk/qec/p10a_learning_online_form.aspx"
 ];
 
-// ── Alert listener (inject.js posts this back) ─────────────
-window.addEventListener('message', (event) => {
-  if (event.source !== window || !event.data || event.data.type !== 'QEC_ALERT') return;
-  console.log('[QEC] Content script received alert:', event.data.msg);
+const MAX_REDIRECTS = 2;
+const STOP_TOAST_MS = 15000;
+const PAGE_TIMEOUT_MS = 30000;
+const POLL_MS = 500;
+let isLeaving = false;
+let lastChoice = '';
 
-  chrome.storage.local.get(['qecAutoMode'], (data) => {
-    if (data.qecAutoMode) {
-      // Not reload(): on a POST result it asks "Confirm Form Resubmission"
-      setTimeout(() => window.location.replace(window.location.href.split('#')[0]), 1000);
-    } else {
-      // The native popup is suppressed, so show its text. The UI may not exist yet.
-      const show = () => { initUI(); showToast(event.data.msg, 'info', 6000); };
-      if (document.body && document.readyState !== 'loading') show();
-      else document.addEventListener('DOMContentLoaded', show);
-    }
-  });
+// ── Alert listener (inject.js posts this back) ─────────────
+window.addEventListener('message', async (event) => {
+  if (event.source !== window || !event.data || event.data.type !== 'QEC_ALERT') return;
+  const message = String(event.data.msg);
+  console.log('[QEC] Content script received alert:', message);
+
+  const isSaved = /saved successfully/i.test(message);
+  if (isSaved) {
+    isLeaving = true;
+  }
+  const isAuto = await getFlag('qecAutoMode');
+  if (isAuto && isSaved) {
+    // Not reload(): on a POST result it asks "Confirm Form Resubmission".
+    setTimeout(() => window.location.replace(window.location.href.split('#')[0]), 1000);
+    return;
+  }
+  // Any other popup can be an error or a block, so auto mode must not request the page again.
+  if (isAuto) {
+    stopAutoMode();
+  }
+  // The native popup is suppressed, so show its text. The UI may not exist yet.
+  const show = () => {
+    initUI();
+    showToast(isAuto ? `Auto fill stopped. The portal says: ${message}` : message, isAuto ? 'error' : 'info', STOP_TOAST_MS);
+  };
+  if (document.body && document.readyState !== 'loading') show();
+  else document.addEventListener('DOMContentLoaded', show);
 });
 
 // ── Wait for DOM ───────────────────────────────────────────
@@ -39,6 +57,7 @@ if (document.readyState === 'loading') {
 
 function onReady() {
   initUI();
+  rememberQuestions(QecSettings.formOf(window.location.href), discoverQuestions());
   chrome.storage.local.get(['qecAutoMode', 'qecAutoStarted', 'qecAutoCat'], (data) => {
     if (data.qecAutoMode && data.qecAutoStarted) {
       // Only auto-run if the user already triggered the first fill
@@ -77,34 +96,29 @@ function showToast(msg, type = 'info', duration = 3500) {
 
 // ── Detection Helpers ──────────────────────────────────────
 
-function detectTeacherName() {
-  const kws = ['teacher', 'instructor', 'faculty'];
-  for (const kw of kws) {
-    const el = document.querySelector(`[id*="${kw}" i]`);
-    if (el && el.textContent.trim()) {
-      return el.textContent.trim().replace(/^(teacher|instructor|faculty)\s*:?\s*/i, '').trim();
-    }
-  }
-  for (const el of document.querySelectorAll('label, span, td, th, div')) {
-    const m = el.textContent.trim().match(/(?:teacher|instructor|faculty)\s*:?\s*(.+)/i);
-    if (m && m[1].trim().length > 2 && m[1].trim().length < 100) return m[1].trim();
-  }
-  return '';
+// The portal names the course and teacher in the dropdowns and in "label | value" cells.
+function detectNames() {
+  const chosen = dropdowns()
+    .filter(isChosen)
+    .map(select => `${select.options[select.selectedIndex].text} ${select.value}`)
+    .join(' ');
+  const cellValue = (label) => Array.from(document.querySelectorAll('td, th'))
+    .filter(cell => label.test(cell.textContent.trim()))
+    .map(cell => cell.nextElementSibling?.textContent.trim() ?? '')
+    .join(' ');
+  return {
+    teacher: `${chosen} ${cellValue(/^teacher name\s*:?$/i)}`,
+    subject: `${chosen} ${cellValue(/^course (no|code|title)\s*:?$/i)}`
+  };
 }
 
-function detectSubjectName() {
-  const kws = ['subject', 'course'];
-  for (const kw of kws) {
-    const el = document.querySelector(`[id*="${kw}" i]`);
-    if (el && el.textContent.trim()) {
-      return el.textContent.trim().replace(/^(subject|course)\s*:?\s*/i, '').trim();
-    }
-  }
-  for (const el of document.querySelectorAll('label, span, td, th, div')) {
-    const m = el.textContent.trim().match(/(?:subject|course)\s*:?\s*(.+)/i);
-    if (m && m[1].trim().length > 2 && m[1].trim().length < 100) return m[1].trim();
-  }
-  return '';
+function dropdowns() {
+  return Array.from(document.querySelectorAll('select')).filter(select => !select.id.toLowerCase().includes('theme'));
+}
+
+function isChosen(select) {
+  const option = select.options[select.selectedIndex];
+  return !!(option && option.value && !option.text.includes('Select') && !option.text.includes('---'));
 }
 
 function discoverQuestions() {
@@ -125,49 +139,22 @@ function discoverQuestions() {
       questionText: findQuestionText(radios[0], idx),
       questionIndex: idx,
       groupName,
-      radioGroup: radios.map(r => ({ value: (r.value || '').trim().toUpperCase(), element: r }))
+      radioGroup: radios.filter(r => r.value).map(r => ({ value: (r.value || '').trim().toUpperCase(), element: r }))
     });
     idx++;
   });
   return questions;
 }
 
+// The portal nests each answer row in a table. The question is in the row above it.
 function findQuestionText(radio, fallback) {
-  if (radio.id) {
-    const lbl = document.querySelector(`label[for="${radio.id}"]`);
-    if (lbl) return lbl.textContent.trim();
-  }
-  const row = radio.closest('tr');
-  if (row) {
-    for (const c of row.querySelectorAll('td')) {
-      if (c.querySelector('input[type="radio"]')) continue;
-      const t = c.textContent.trim();
-      if (t.length > 3) return t;
-    }
+  for (let row = radio.closest('tr'); row; row = row.parentElement.closest('tr')) {
+    const hasNoRadio = el => el && !el.querySelector('input[type="radio"]');
+    const candidates = [...Array.from(row.cells), row.previousElementSibling].filter(hasNoRadio);
+    const text = candidates.map(el => el.textContent.trim()).find(t => t.length > 10);
+    if (text) return text.replace(/^\d+\.\s*/, '');
   }
   return `Question ${fallback + 1}`;
-}
-
-function resolveAnswer(question, teacher, subject, settings) {
-  const { globalDefault = 'A', exceptions = [] } = settings;
-  for (let i = exceptions.length - 1; i >= 0; i--) {
-    const e = exceptions[i];
-    if (!e || !e.matchType || !e.matchValue || !e.overrideAnswer) continue;
-    const mv = e.matchValue.toLowerCase().trim();
-
-    if (e.matchType === 'question_text') {
-      const qm = mv.match(/^(?:question\s*)?(\d+)$/);
-      if (qm) { if (question.questionIndex === parseInt(qm[1], 10) - 1) return e.overrideAnswer; }
-      else if (question.questionText.toLowerCase().includes(mv)) return e.overrideAnswer;
-    }
-    if (e.matchType === 'teacher' && teacher.toLowerCase().includes(mv)) {
-      if (!e.questionNumber || question.questionIndex === parseInt(e.questionNumber, 10) - 1) return e.overrideAnswer;
-    }
-    if (e.matchType === 'subject' && subject.toLowerCase().includes(mv)) {
-      if (!e.questionNumber || question.questionIndex === parseInt(e.questionNumber, 10) - 1) return e.overrideAnswer;
-    }
-  }
-  return globalDefault;
 }
 
 function selectRadio(el) {
@@ -180,126 +167,59 @@ function selectRadio(el) {
 
 // ── Comment Filling ────────────────────────────────────────
 
-function fillTextAreas(teacher, subject, settings) {
-  const { globalDefaultComment = '', exceptions = [] } = settings;
-
-  // AI-drafted contextual defaults
-  const INSTRUCTOR_DEFAULTS = [
-    'The instructor demonstrated strong command over the subject and explained concepts clearly. Very approachable and supportive throughout the course.',
-    'The teacher was well-prepared for every lecture and encouraged class participation. Assignments and assessments were fair and well-structured.',
-    'A knowledgeable and dedicated instructor who made the subject engaging. Provided helpful feedback on assignments and was always available for consultation.',
-    'The instructor maintained a professional and encouraging learning environment. Course material was delivered effectively with practical examples.'
-  ];
-
-  const COURSE_DEFAULTS = [
-    'The course content was well-organized and aligned with the learning objectives. Grading criteria were transparent and the workload was manageable.',
-    'Course material was relevant and up-to-date. The assessments fairly reflected the topics covered in lectures and the overall structure was good.',
-    'Well-structured course with clear objectives. The grading was fair and consistent, and the course resources provided were helpful.',
-    'The course was well-designed with a good balance of theory and practice. Learning outcomes were clearly defined and achieved through the curriculum.'
-  ];
-
-  const ONLINE_DEFAULTS = [
-    'The online classes were conducted smoothly. The platform used was effective for learning and the instructor ensured students were engaged.',
-    'Virtual sessions were interactive and well-managed. Course materials and recorded lectures were easily accessible online.',
-    'Online assessments were fair and technical issues were handled promptly. A great virtual learning experience.',
-    'The transition to online learning was handled well. The online resources provided were sufficient to cover the syllabus effectively.'
-  ];
-
-  const GENERIC_DEFAULT = 'The teaching methodology was effective and the course content was well-aligned with the objectives. Overall a good learning experience.';
-
-  // Pick a consistent but varied comment based on a simple hash of teacher+subject
-  function pickDefault(arr, seed) {
-    let hash = 0;
-    for (let i = 0; i < seed.length; i++) hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
-    return arr[Math.abs(hash) % arr.length];
+function setComment(textarea, comment) {
+  textarea.value = comment;
+  for (const type of ['input', 'keyup', 'change']) {
+    textarea.dispatchEvent(new Event(type, { bubbles: true }));
   }
-
-  const seed = (teacher + subject).toLowerCase();
-
-  const textareas = document.querySelectorAll('textarea');
-  textareas.forEach(ta => {
-    if (ta.value && ta.value.trim().length > 0) return;
-
-    // Determine context from placeholder, label, or nearby text
-    const ph = (ta.placeholder || '').toLowerCase();
-    const tid = (ta.id || '').toLowerCase();
-    const label = getFieldLabel(ta).toLowerCase();
-    const context = ph + ' ' + tid + ' ' + label;
-
-    // Check for exception override first
-    let comment = '';
-    for (let i = exceptions.length - 1; i >= 0; i--) {
-      const e = exceptions[i];
-      if (!e || !e.overrideComment) continue;
-      const mv = e.matchValue.toLowerCase().trim();
-      if (e.matchType === 'teacher' && teacher.toLowerCase().includes(mv)) { comment = e.overrideComment; break; }
-      if (e.matchType === 'subject' && subject.toLowerCase().includes(mv)) { comment = e.overrideComment; break; }
-    }
-
-    // If no exception, use global default or contextual fallback
-    if (!comment) {
-      if (globalDefaultComment) {
-        comment = globalDefaultComment;
-      } else if (context.includes('online') || window.location.href.includes('online')) {
-        comment = pickDefault(ONLINE_DEFAULTS, seed + 'online');
-      } else if (context.includes('instructor') || context.includes('teacher') || context.includes('faculty')) {
-        comment = pickDefault(INSTRUCTOR_DEFAULTS, seed + 'instr');
-      } else if (context.includes('course') || context.includes('subject') || context.includes('program')) {
-        comment = pickDefault(COURSE_DEFAULTS, seed + 'course');
-      } else {
-        comment = GENERIC_DEFAULT;
-      }
-    }
-
-    ta.value = comment;
-    ta.dispatchEvent(new Event('input', { bubbles: true }));
-    ta.dispatchEvent(new Event('change', { bubbles: true }));
-  });
 }
 
-// Helper: find the label text for a form element
-function getFieldLabel(el) {
-  // Check for a <label> pointing to this element
-  if (el.id) {
-    const lbl = document.querySelector('label[for="' + el.id + '"]');
-    if (lbl) return lbl.textContent.trim();
-  }
-  // Check parent/sibling text
-  const parent = el.closest('td') || el.closest('div') || el.parentElement;
-  if (parent) {
-    const spans = parent.querySelectorAll('span, label, b, strong');
-    for (const s of spans) {
-      const t = s.textContent.trim();
-      if (t.length > 2 && t.length < 80) return t;
-    }
-  }
-  return '';
+function fillTextAreas(names, form, settings) {
+  if (!form) return;
+  const { boxes } = QecSettings.FORMS[form];
+  const textareas = Array.from(document.querySelectorAll('textarea')).filter(ta => ta.getClientRects().length > 0);
+  textareas.forEach((ta, i) => {
+    if (!boxes[i] || ta.value.trim()) return;
+    const comment = QecSettings.resolveComment(settings, names, boxes[i]);
+    setComment(ta, comment.slice(0, QecSettings.MAX_COMMENT_CHARS));
+  });
 }
 
 // ── Core Fill Logic ────────────────────────────────────────
 
+// The popup lists these so a student can pick single questions.
+function rememberQuestions(form, questions) {
+  if (!form || questions.length === 0) return;
+  const texts = questions.map(q => (/^Question \d+$/.test(q.questionText) ? '' : q.questionText));
+  chrome.storage.local.set({ [`qecQuestions_${form}`]: texts });
+}
+
 async function executeFillPass() {
   const settings = await new Promise(r => {
-    chrome.storage.sync.get(['globalDefault', 'globalDefaultComment', 'exceptions'], d => {
-      r({ globalDefault: d.globalDefault || 'A', globalDefaultComment: d.globalDefaultComment || '', exceptions: d.exceptions || [] });
+    chrome.storage.sync.get(['globalDefault', 'globalDefaultComment', 'comments', 'questions', 'exceptions'], d => {
+      r({ ...d, exceptions: d.exceptions || [] });
     });
   });
 
-  const teacher = detectTeacherName();
-  const subject = detectSubjectName();
+  const names = detectNames();
+  const form = QecSettings.formOf(window.location.href);
   const questions = discoverQuestions();
   if (questions.length === 0) return 0;
+  rememberQuestions(form, questions);
+
+  const own = QecSettings.matchingExceptions(settings.exceptions, names).find(e => e.matchType !== 'all');
+  if (own) showToast(`Using your exception for ${own.matchValue}.`, 'info', 5000);
 
   let filled = 0;
   for (const q of questions) {
-    const ans = resolveAnswer(q, teacher, subject, settings).toUpperCase();
+    const ans = QecSettings.resolveAnswer(settings, names, form, q.questionIndex, q.questionText).toUpperCase();
     let target = null;
     for (const r of q.radioGroup) { if (r.value.toUpperCase() === ans) { target = r.element; break; } }
     if (!target) { const i = ans.charCodeAt(0) - 65; if (i >= 0 && i < q.radioGroup.length) target = q.radioGroup[i].element; }
     if (target) { selectRadio(target); filled++; await new Promise(r => setTimeout(r, 20)); }
   }
 
-  fillTextAreas(teacher, subject, settings);
+  fillTextAreas(names, form, settings);
   return filled;
 }
 
@@ -355,31 +275,31 @@ async function runAutonomousLoop(currentCat) {
   const expectedUrl = AUTO_URLS[currentCat].toLowerCase();
 
   if (!currentUrl.includes(expectedUrl)) {
+    const redirects = (await getValue('qecAutoRedirects')) || 0;
+    if (redirects >= MAX_REDIRECTS) {
+      stopWith('The portal keeps opening another page. Auto fill stopped.');
+      return;
+    }
+    await setValues({ qecAutoRedirects: redirects + 1 });
     window.location.href = AUTO_URLS[currentCat];
     return;
   }
+  await setValues({ qecAutoRedirects: 0 });
 
   showToast('Category ' + (currentCat + 1) + ' of ' + AUTO_URLS.length + ' — working...', 'info', 3000);
 
   await sleep(1500);
-  
+  // A reload is already on its way after a save.
+  if (isLeaving) return;
+
   if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
 
-  // Find subject dropdown
-  const selects = document.querySelectorAll('select');
-  let subjectSelect = null;
-  for (const s of selects) {
-    if (!s.id.toLowerCase().includes('theme')) { subjectSelect = s; break; }
-  }
+  const selects = dropdowns();
+  const pending = selects.find(select => !isChosen(select));
+  const isFirst = pending === selects[0];
 
-  let currentlyHasSubject = false;
-  if (subjectSelect && subjectSelect.options.length > 0) {
-    const sel = subjectSelect.options[subjectSelect.selectedIndex];
-    currentlyHasSubject = sel && sel.value && !sel.text.includes('Select') && !sel.text.includes('---');
-  }
-
-  // If the dropdown is missing, empty, or no valid options left
-  if (!subjectSelect || subjectSelect.options.length === 0 || (!currentlyHasSubject && findNextValidOption(subjectSelect) === -1)) {
+  // No dropdown, or no entry left in the first one: this category is done.
+  if (selects.length === 0 || (pending && isFirst && findNextValidOption(pending) === -1)) {
     const next = currentCat + 1;
     if (next < AUTO_URLS.length) {
       showToast('Category ' + (currentCat + 1) + ' done. Moving to next...', 'success');
@@ -393,40 +313,14 @@ async function runAutonomousLoop(currentCat) {
     return;
   }
 
-  if (currentlyHasSubject) {
-    const questions = await waitForQuestions();
-    if (questions.length > 0) {
-      const sel = subjectSelect.options[subjectSelect.selectedIndex];
-      showToast('Filling: ' + sel.text, 'info');
-      await executeFillPass();
-
-      if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
-
-      const btn = findSubmitButton();
-      if (btn) {
-        showToast('Submitting...', 'success');
-        await sleep(800);
-        btn.click();
-        return;
-      } else {
-        showToast('Submit button not found. Stopping.', 'error');
-        stopAutoMode();
-      }
-      return;
-    } else {
-      showToast('No questions loaded for this subject. Try selecting manually.', 'error');
-      stopAutoMode();
+  if (pending) {
+    const nextIdx = findNextValidOption(pending);
+    if (nextIdx === -1) {
+      stopWith('The portal did not list a course for this teacher. Auto fill stopped.');
       return;
     }
-  }
-
-  // No subject or no questions — pick the first valid option
-  const nextIdx = findNextValidOption(subjectSelect);
-
-  if (nextIdx !== -1) {
     // Short delay before selecting next subject
-    const delay = randomInt(500, 1000);
-    await sleep(delay);
+    await sleep(randomInt(500, 1000));
 
     // Re-check mode and pause after the delay
     if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
@@ -437,21 +331,65 @@ async function runAutonomousLoop(currentCat) {
       showToast('Resumed.', 'info');
     }
 
-    showToast('Selecting subject...', 'info');
-    subjectSelect.selectedIndex = nextIdx;
-    subjectSelect.dispatchEvent(new Event('change', { bubbles: true }));
-
-    await sleep(300);
-    triggerPostBack(subjectSelect.name || subjectSelect.id);
-
-    const questions = await waitForQuestions();
-    if (questions.length > 0) {
-      await runAutonomousLoop(currentCat);
-    } else {
-      showToast('Questions failed to load. Stopping.', 'error');
-      stopAutoMode();
+    // The same choice twice means the portal dropped it. Do not request it again.
+    const choice = `${pending.name}|${pending.options[nextIdx].value}`;
+    if (choice === lastChoice) {
+      stopWith('The portal did not keep your choice. Auto fill stopped.');
+      return;
     }
+    lastChoice = choice;
+
+    showToast('Selecting...', 'info');
+    pending.selectedIndex = nextIdx;
+    // A dropdown with its own postback sends it on change. A second one doubles the request.
+    const hasOwnPostBack = (pending.getAttribute('onchange') || '').includes('__doPostBack');
+    pending.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!hasOwnPostBack && !isFirst) {
+      await runAutonomousLoop(currentCat);
+      return;
+    }
+    if (!hasOwnPostBack) {
+      await sleep(300);
+      triggerPostBack(pending.name || pending.id);
+    }
+    // The portal replaces the dropdown in place, or loads a new page.
+    // A new page ends this script, and onReady continues there.
+    if (await waitForReplaced(pending)) {
+      await runAutonomousLoop(currentCat);
+    } else if (await getFlag('qecAutoMode')) {
+      stopWith('The portal did not load the form. Auto fill stopped.');
+    }
+    return;
   }
+
+  const chosen = selects.map(select => select.options[select.selectedIndex].text).join(', ');
+  const questions = await waitForQuestions();
+  if (questions.length === 0) {
+    stopWith('No questions loaded. Auto fill stopped.');
+    return;
+  }
+  showToast('Filling: ' + chosen, 'info');
+  await executeFillPass();
+
+  if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
+
+  const btn = findSubmitButton();
+  if (!btn) {
+    stopWith('Submit button not found. Auto fill stopped.');
+    return;
+  }
+  // The same entry twice means the portal did not save it. Do not submit it again.
+  const submitKey = `${currentUrl}|${selects.map(select => select.value).join('|')}`;
+  if ((await getValue('qecAutoLastSubmit')) === submitKey) {
+    stopWith(`The portal did not save ${chosen}. Auto fill stopped.`);
+    return;
+  }
+  showToast('Submitting...', 'success');
+  await sleep(800);
+  await setValues({ qecAutoLastSubmit: submitKey });
+  btn.click();
+  // The portal blocks the click when a required field is empty.
+  stopIfPageStays(`The portal did not accept ${chosen}. Check the page for red messages.`);
 }
 
 // ── Helpers ────────────────────────────────────────────────
@@ -460,14 +398,45 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
-function getFlag(key) {
+function getValue(key) {
   return new Promise(r => {
-    chrome.storage.local.get([key], d => r(!!d[key]));
+    chrome.storage.local.get([key], d => r(d[key]));
   });
 }
 
+async function getFlag(key) {
+  return !!(await getValue(key));
+}
+
+function setValues(values) {
+  return new Promise(r => chrome.storage.local.set(values, r));
+}
+
 function stopAutoMode() {
-  chrome.storage.local.set({ qecAutoMode: false, qecAutoPaused: false, qecAutoStarted: false, qecAutoCat: 0 });
+  chrome.storage.local.set({
+    qecAutoMode: false, qecAutoPaused: false, qecAutoStarted: false, qecAutoCat: 0,
+    qecAutoRedirects: 0, qecAutoLastSubmit: ''
+  });
+}
+
+async function waitForReplaced(element) {
+  for (let waited = 0; waited < PAGE_TIMEOUT_MS; waited += POLL_MS) {
+    if (!element.isConnected) return true;
+    await sleep(POLL_MS);
+  }
+  return false;
+}
+
+// A new page ends this script, so the timer fires only when the page stayed.
+function stopIfPageStays(message) {
+  setTimeout(async () => {
+    if (!isLeaving && await getFlag('qecAutoMode')) stopWith(message);
+  }, PAGE_TIMEOUT_MS);
+}
+
+function stopWith(message) {
+  stopAutoMode();
+  showToast(message, 'error', STOP_TOAST_MS);
 }
 
 async function waitForQuestions(maxAttempts = 15, interval = 500) {
