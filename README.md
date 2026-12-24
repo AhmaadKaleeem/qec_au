@@ -14,8 +14,8 @@ The primary purpose of this tool is to save students valuable time during the ev
 ## How to Download and Install
 Since this is a custom built extension, it is not available on the Chrome Web Store. You will need to download and install it manually as an "unpacked" extension.
 
-1. Download the extension source code to your computer.
-2. Extract the folder to a location you can easily access.
+1. Download `qec-auto-filler.zip` from the [latest release](https://github.com/AhmaadKaleeem/qec_au/releases/latest).
+2. Extract the zip to a folder you will keep. The browser needs this folder while the extension is installed.
 3. Open your browser (Google Chrome, Microsoft Edge, Brave, etc.).
 4. Navigate to the extensions page:
    * **Chrome**: Type `chrome://extensions/` in the address bar.
@@ -39,6 +39,9 @@ Follow these steps to efficiently evaluate your courses:
 5. **Start Filling**: Log in to the Air University QEC portal and navigate to the evaluation section.
 6. **Activate Autonomous Mode**: Open the extension popup and click the "Start Filling" button. The extension will automatically loop through all subjects, apply your defaults and exceptions, and submit the forms.
 7. **Pause or Stop**: You can open the popup at any time to pause or completely stop the autonomous filling process if needed.
+
+## Usage count
+The extension sends one random ID to the developer's counter the first time you open the popup. The counter stores only this ID. It does not receive your answers, comments, account details or portal pages. The hosting provider (Cloudflare) handles standard connection data such as IP addresses.
 
 ## License
 This project is provided "as is" for educational purposes. Feel free to use and modify it for your personal needs. 

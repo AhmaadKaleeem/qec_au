@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "QEC Auto Filler — Air University",
+  "name": "QEC Auto Filler - Air University",
   "version": "1.0.0",
-  "description": "Automates filling QEC course evaluation forms at Air University with configurable defaults and per-teacher/subject/question exceptions.",
+  "description": "Automates filling QEC course evaluation forms at Air University with configurable defaults and per-teacher,subject & question exceptions.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [
-    "https://portals.au.edu.pk/qec/*"
+    "https://portals.au.edu.pk/qec/*",
+    "https://qec-usage.ahmad-kaleem-apps.workers.dev/*"
   ],
   "action": {
     "default_popup": "popup/popup.html",

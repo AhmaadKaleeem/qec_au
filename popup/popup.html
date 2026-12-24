@@ -5,123 +5,120 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QEC Auto Filler</title>
   <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
 </head>
 <body>
-  <!-- ── Header ─────────────────────────────────────────────── -->
   <header class="header">
-    <div class="header__brand">
-      <img src="../icons/icon48.png" alt="QEC Logo" class="header__icon-img">
-      <div>
-        <h1 class="header__title">QEC Auto Filler</h1>
-        <p class="header__subtitle">Air University Course Evaluation</p>
-      </div>
+    <img src="../icons/icon48.png" alt="" width="36" height="36">
+    <div>
+      <h1>QEC Auto Filler</h1>
+      <p>Air University course evaluations</p>
     </div>
   </header>
 
-  <!-- ── Main Content ───────────────────────────────────────── -->
-  <main class="main">
-    <!-- Autonomous Mode Section -->
-    <section class="card card--autonomous">
-      <div class="card__header">
-        <h2 class="card__title">Auto Fill</h2>
-      </div>
-      <p class="card__desc">Loops through all subjects across all 3 evaluation categories, fills forms, and submits.</p>
-      <div class="btn-row">
-        <button id="startAutonomousBtn" class="btn btn--primary">Start Filling</button>
-        <button id="pauseBtn" class="btn btn--outline" style="display:none; flex: 1;">Pause</button>
-        <button id="stopBtn" class="btn btn--outline btn--danger-outline" style="display:none; flex: 1;">Stop</button>
-      </div>
-    </section>
-
-    <!-- Global Default Section -->
-    <section class="card">
-      <div class="card__header">
-        <h2 class="card__title">Default Answer</h2>
-      </div>
-      <p class="card__desc">This answer will be selected for all questions unless overridden by an exception.</p>
-      <div class="select-group">
-        <select id="globalDefault" class="select">
-          <option value="A">A) Strongly Agree</option>
-          <option value="B">B) Agree</option>
-          <option value="C">C) Disagree</option>
-          <option value="D">D) Strongly Disagree</option>
-        </select>
-        <div class="select-indicator" id="defaultIndicator">A</div>
-      </div>
-      <div class="form-field" style="margin-top: 16px;">
-        <label for="globalDefaultComment" class="form-label">Default Comment <span class="form-hint">(Optional)</span></label>
-        <textarea id="globalDefaultComment" class="textarea" placeholder="Leave empty and we'll auto generate smart, contextual comments for you. Or, type your own text here."></textarea>
-      </div>
-    </section>
-
-    <!-- Exceptions Section -->
-    <section class="card">
-      <div class="card__header">
-        <h2 class="card__title">Exceptions</h2>
-        <span class="badge" id="exceptionCount">0</span>
-      </div>
-      <p class="card__desc">Want to answer differently for a specific teacher or course? Add a rule here.</p>
-
-      <!-- Add Exception Form -->
-      <div class="exception-form" id="exceptionForm">
-        <div class="form-row">
-          <div class="form-field">
-            <label for="matchType" class="form-label">Look for</label>
-            <select id="matchType" class="select select--sm">
-              <option value="teacher">Teacher Name</option>
-              <option value="subject">Subject / Course</option>
-              <option value="question_text">Question Text</option>
-            </select>
+  <main>
+    <div id="settingsView">
+      <section class="group" aria-labelledby="defaultsTitle">
+        <h2 id="defaultsTitle">Default responses</h2>
+        <fieldset class="answer-options" id="globalDefault" disabled>
+          <legend>Answer</legend>
+          <div class="answer-grid">
+            <label><input type="radio" name="globalDefault" value="A" checked> Strongly agree</label>
+            <label><input type="radio" name="globalDefault" value="B"> Agree</label>
+            <label><input type="radio" name="globalDefault" value="C"> Disagree</label>
+            <label><input type="radio" name="globalDefault" value="D"> Strongly disagree</label>
           </div>
-          <div class="form-field form-field--grow">
-            <label for="matchValue" class="form-label">That contains</label>
-            <input type="text" id="matchValue" class="input" placeholder='e.g. "Dr. Smith" or "Math"'>
-          </div>
+        </fieldset>
+
+        <label for="globalDefaultComment">Comment <span class="hint">Optional</span></label>
+        <textarea id="globalDefaultComment" rows="2" placeholder="Leave blank to use a comment based on your answer."></textarea>
+      </section>
+
+      <section class="group" aria-labelledby="exceptionsTitle">
+        <div class="section-title">
+          <h2 id="exceptionsTitle">Exceptions</h2>
+          <span id="exceptionCount" class="hint" aria-hidden="true"></span>
         </div>
-        <div class="form-row">
-          <div class="form-field">
-            <label for="questionNumber" class="form-label">Question # <span class="form-hint">(optional)</span></label>
-            <input type="number" id="questionNumber" class="input input--sm" placeholder="All" min="1" max="50">
-          </div>
-          <div class="form-field">
-            <label for="overrideAnswer" class="form-label">Choose Answer</label>
-            <select id="overrideAnswer" class="select select--sm">
-              <option value="A">A) Strongly Agree</option>
-              <option value="B">B) Agree</option>
-              <option value="C">C) Disagree</option>
-              <option value="D">D) Strongly Disagree</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-field form-field--grow">
-            <label for="overrideComment" class="form-label">Custom Comment <span class="form-hint">(Optional)</span></label>
-            <input type="text" id="overrideComment" class="input input--sm" placeholder="e.g. Excellent course!">
-          </div>
-          <div class="form-field form-field--auto">
-            <button id="addExceptionBtn" class="btn btn--primary btn--sm" title="Add Exception">
-              <span class="btn__icon">+</span> Add
-            </button>
-          </div>
-        </div>
-      </div>
+        <p class="hint" id="emptyState">Set answers by teacher, course, or question.</p>
+        <ul class="exceptions" id="exceptionsList" aria-label="Saved exceptions"></ul>
 
-      <!-- Exceptions List -->
-      <div class="exceptions-list" id="exceptionsList">
-        <div class="empty-state" id="emptyState">
-          <p>No exceptions defined yet.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Status bar -->
-    <div class="status-bar" id="statusBar" style="justify-content: center;">
-      <div class="status-bar__credit" style="font-size: 11px;">
-        Developed by Ahmad Kaleem Bhatti BSCSeve F 24 A
-      </div>
+        <details id="exceptionEditor">
+          <summary>Add an exception</summary>
+          <form id="exceptionForm" class="exception-form" novalidate>
+            <div class="form-row">
+              <div>
+                <label for="matchType">Match by</label>
+                <select id="matchType">
+                  <option value="teacher">Teacher name</option>
+                  <option value="subject">Course</option>
+                  <option value="question_text">Question text</option>
+                </select>
+              </div>
+              <div>
+                <label for="matchValue">Contains</label>
+                <input id="matchValue" placeholder="e.g. Dr. Smith" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="questionNumber">Question no.</label>
+                <input type="number" id="questionNumber" placeholder="All" min="1" max="50">
+              </div>
+              <div>
+                <label for="overrideAnswer">Answer</label>
+                <select id="overrideAnswer">
+                  <option value="A">A · Strongly agree</option>
+                  <option value="B">B · Agree</option>
+                  <option value="C">C · Disagree</option>
+                  <option value="D">D · Strongly disagree</option>
+                </select>
+              </div>
+            </div>
+            <label for="overrideComment">Comment <span class="hint">Optional</span></label>
+            <input id="overrideComment">
+            <button class="button secondary" type="submit">Save exception</button>
+          </form>
+        </details>
+      </section>
     </div>
+
+    <section id="aboutView" class="about" aria-labelledby="aboutTitle" hidden>
+      <button type="button" class="text-button back" id="backButton">Back to settings</button>
+      <h2 id="aboutTitle" tabindex="-1">About QEC Auto Filler</h2>
+      <p>Set default answers and write exceptions for your Air University course evaluations.</p>
+      <div class="developer">
+        <img src="ahmad-kaleem-bhatti.webp" alt="Ahmad Kaleem Bhatti" width="76" height="92">
+        <div>
+          <h3>Ahmad Kaleem Bhatti</h3>
+          <div class="links">
+            <a href="https://www.linkedin.com/in/ahmadkaleembhatti/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://www.ahmadkaleem.tech/" target="_blank" rel="noopener noreferrer">ahmadkaleem.tech</a>
+          </div>
+        </div>
+      </div>
+      <p class="class-info">BS Computer Science (Evening) · Fall 2024 · Section A</p>
+      <section class="usage" aria-labelledby="usageTitle">
+        <h3 id="usageTitle">Usage count</h3>
+        <p>Opening the extension counts this browser profile once using a random ID. The counter receives no answers or comments.</p>
+      </section>
+    </section>
   </main>
 
-  <script src="popup.js"></script>
+  <footer class="footer">
+    <p id="statusText" class="status" role="status" hidden></p>
+    <div id="runControls" class="run">
+      <p id="runDescription">Fills and submits all three categories.</p>
+      <div class="actions" role="group" aria-label="Evaluation controls">
+        <button id="startAutonomousBtn" class="button primary" aria-describedby="runDescription" disabled>Start filling</button>
+        <button id="pauseBtn" class="button secondary" hidden>Pause</button>
+        <button id="stopBtn" class="button secondary danger" hidden>Stop</button>
+      </div>
+    </div>
+    <nav aria-label="Extension information" class="links">
+      <button type="button" class="text-button" id="aboutButton">About</button>
+      <a href="https://www.linkedin.com/in/ahmadkaleembhatti/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://www.ahmadkaleem.tech/" target="_blank" rel="noopener noreferrer">ahmadkaleem.tech</a>
+    </nav>
+  </footer>
 </body>
 </html>

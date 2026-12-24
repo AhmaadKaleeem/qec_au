@@ -55,12 +55,14 @@ function initUI() {
 
   fab = document.createElement('button');
   fab.id = 'qec-autofill-fab';
-  fab.innerHTML = '⚡';
-  fab.title = 'Auto-fill QEC Form';
+  fab.textContent = 'Fill QEC';
+  fab.type = 'button';
+  fab.setAttribute('aria-label', 'Auto-fill QEC form');
   document.body.appendChild(fab);
 
   toast = document.createElement('div');
   toast.id = 'qec-toast';
+  toast.setAttribute('role', 'status');
   document.body.appendChild(toast);
 
   fab.addEventListener('click', () => doManualFill());
@@ -311,7 +313,7 @@ async function doManualFill() {
     if (c > 0) { showToast(`Filled ${c} questions!`, 'success'); chrome.runtime.sendMessage({ type: 'FILL_COMPLETE', count: c }); }
     else showToast('No questions found.', 'error');
   } catch (err) { showToast('Error: ' + err.message, 'error'); }
-  finally { fab.classList.remove('qec-fab--loading'); fab.innerHTML = '⚡'; }
+  finally { fab.classList.remove('qec-fab--loading'); fab.textContent = 'Fill QEC'; }
 }
 
 // ── Helper: trigger ASP.NET postback via inject.js ─────────
@@ -358,7 +360,6 @@ async function runAutonomousLoop(currentCat) {
   }
 
   showToast('Category ' + (currentCat + 1) + ' of ' + AUTO_URLS.length + ' — working...', 'info', 3000);
-  fab.style.boxShadow = '0 0 15px #3b82f6';
 
   await sleep(1500);
   
@@ -466,7 +467,6 @@ function getFlag(key) {
 }
 
 function stopAutoMode() {
-  fab.style.boxShadow = '';
   chrome.storage.local.set({ qecAutoMode: false, qecAutoPaused: false, qecAutoStarted: false, qecAutoCat: 0 });
 }
 

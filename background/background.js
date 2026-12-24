@@ -4,6 +4,8 @@
    Handles first-install defaults and badge updates.
    ============================================================ */
 
+importScripts('usage.js');
+
 // Set sensible defaults when the extension is first installed
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {
@@ -27,5 +29,4 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }, 2500);
     sendResponse({ status: 'ok' });
   }
-  return true; // keep channel open for async response
 });
