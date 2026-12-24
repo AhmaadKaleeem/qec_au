@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QEC Auto Filler - Air University",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Automates filling QEC course evaluation forms at Air University with configurable defaults and per-teacher,subject & question exceptions.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [
@@ -26,6 +26,14 @@
       "matches": [
         "https://portals.au.edu.pk/qec/*"
       ],
+      "js": ["content/inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://portals.au.edu.pk/qec/*"
+      ],
       "js": ["content/content.js"],
       "css": ["content/content.css"],
       "run_at": "document_start"
@@ -33,11 +41,5 @@
   ],
   "background": {
     "service_worker": "background/background.js"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": ["content/inject.js"],
-      "matches": ["https://portals.au.edu.pk/*"]
-    }
-  ]
+  }
 }

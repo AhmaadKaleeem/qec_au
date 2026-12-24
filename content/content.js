@@ -6,12 +6,6 @@
    via window.postMessage.
    ============================================================ */
 
-// 1. Inject the page-context helper via <script src="...">
-const script = document.createElement('script');
-script.src = chrome.runtime.getURL('content/inject.js');
-script.onload = () => script.remove();
-(document.head || document.documentElement).appendChild(script);
-
 const AUTO_URLS = [
   "https://portals.au.edu.pk/qec/p1.aspx",
   "https://portals.au.edu.pk/qec/p10.aspx",
@@ -25,7 +19,13 @@ window.addEventListener('message', (event) => {
 
   chrome.storage.local.get(['qecAutoMode'], (data) => {
     if (data.qecAutoMode) {
-      setTimeout(() => window.location.reload(), 1000);
+      // Not reload(): on a POST result it asks "Confirm Form Resubmission"
+      setTimeout(() => window.location.replace(window.location.href.split('#')[0]), 1000);
+    } else {
+      // The native popup is suppressed, so show its text. The UI may not exist yet.
+      const show = () => { initUI(); showToast(event.data.msg, 'info', 6000); };
+      if (document.body && document.readyState !== 'loading') show();
+      else document.addEventListener('DOMContentLoaded', show);
     }
   });
 });
