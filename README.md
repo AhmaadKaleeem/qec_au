@@ -12,9 +12,9 @@ This extension was created to automate the tedious parts of this process while k
 The primary purpose of this tool is to save students valuable time during the evaluation period. By automating repetitive clicks and inputs, students can focus their time on providing genuine, customized feedback where it matters most, without the friction of endless manual form filling.
 
 ## Video Guide
-[![Watch how to install and use QEC Auto Filler](docs/how-to-use.jpg)](https://github.com/AhmaadKaleeem/qec_au/blob/main/docs/how-to-use.mp4)
+![How to download, extract, install and use QEC Auto Filler](docs/how-to-use.gif)
 
-Click the picture to watch the one-minute guide. It shows the download, the extraction, the install and a demo form.
+The guide shows the download, the extraction, the install and a demo form. It repeats every minute. You can also [download the video](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/how-to-use.mp4).
 
 ## How Long It Takes
 In a test on a demo form with 20 questions, the extension filled and submitted 6 forms in 39 seconds. This is about 6.5 seconds for each form. The real portal adds its own loading time.
