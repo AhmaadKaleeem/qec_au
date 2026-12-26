@@ -324,21 +324,20 @@ blockquote.long {
   grid-area: 1 / 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  transition: transform .5s ease-out, opacity .35s ease-out, visibility .5s;
+  transition: transform .6s ease-in-out, visibility .6s;
 }
 
 .slides .before,
 .slides .after {
   visibility: hidden;
-  opacity: 0;
 }
 
 .slides .before {
-  transform: translateX(-12%);
+  transform: translateX(-100%);
 }
 
 .slides .after {
-  transform: translateX(12%);
+  transform: translateX(100%);
 }
 
 .slide-controls {
