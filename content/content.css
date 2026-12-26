@@ -50,6 +50,21 @@
 }
 
 #qec-toast.qec-toast--visible { opacity: 1; }
+#qec-toast a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  border-radius: 8px;
+  background: var(--qec-orange);
+  color: var(--qec-ink);
+  font-weight: 650;
+  text-decoration: none;
+  visibility: hidden;
+}
+#qec-toast.qec-toast--visible a { visibility: visible; pointer-events: auto; }
+#qec-toast a:hover { background: var(--qec-orange-hover); }
+#qec-toast a:focus-visible { outline: 2px solid var(--qec-orange); outline-offset: 3px; }
 #qec-toast.qec-toast--success { color: var(--qec-orange-hover); }
 #qec-toast.qec-toast--error {
   border-color: #aa6457;

@@ -16,8 +16,12 @@ const MAX_REDIRECTS = 2;
 const STOP_TOAST_MS = 15000;
 const PAGE_TIMEOUT_MS = 30000;
 const POLL_MS = 500;
+const FINISH_TOAST_MS = 120000;
+// The bookmark has no extension ID. The review form selects the product from this address.
+const REVIEW_URL = `https://qec.ahmadkaleem.tech/?used=${chrome.runtime.id ? 'extension' : 'bookmark'}#write-review`;
 let isLeaving = false;
 let lastChoice = '';
+let fab, toast;
 
 // ── Alert listener (inject.js posts this back) ─────────────
 window.addEventListener('message', async (event) => {
@@ -67,8 +71,6 @@ function onReady() {
 }
 
 // ── UI ─────────────────────────────────────────────────────
-let fab, toast;
-
 function initUI() {
   if (document.getElementById('qec-autofill-fab')) return;
 
@@ -92,6 +94,16 @@ function showToast(msg, type = 'info', duration = 3500) {
   toast.className = 'qec-toast--visible qec-toast--' + type;
   clearTimeout(toast._timer);
   toast._timer = setTimeout(() => { toast.className = ''; }, duration);
+}
+
+function showFinished() {
+  showToast('All your forms are done. How was it?', 'success', FINISH_TOAST_MS);
+  const link = document.createElement('a');
+  link.href = REVIEW_URL;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'Write a review';
+  toast.append(link);
 }
 
 // ── Detection Helpers ──────────────────────────────────────
@@ -307,7 +319,7 @@ async function runAutonomousLoop(currentCat) {
         setTimeout(() => { window.location.href = AUTO_URLS[next]; }, 1500);
       });
     } else {
-      showToast('All categories completed.', 'success', 8000);
+      showFinished();
       stopAutoMode();
     }
     return;
