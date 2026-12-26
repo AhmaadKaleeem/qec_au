@@ -164,6 +164,19 @@ section {
   text-decoration: underline;
 }
 
+.header nav:first-of-type {
+  margin-left: auto;
+}
+
+.header nav + nav {
+  padding-left: 28px;
+  border-left: 2px solid;
+}
+
+.header nav + nav a {
+  min-height: 44px;
+}
+
 .hero {
   padding-block: 20px clamp(28px, 5svh, 56px);
 }
@@ -616,10 +629,30 @@ footer .page-width {
   .header nav {
     gap: 16px;
   }
+}
 
+@media (max-width: 960px) {
   .header [href="#steps"],
   .header [href="#extension"] {
     display: none;
+  }
+}
+
+/* The name also links to the portfolio, so a phone keeps the name and the two profiles. */
+@media (max-width: 700px) {
+  .header .page-width,
+  .header nav {
+    gap: 14px;
+  }
+
+  .header nav:first-of-type,
+  .header .portfolio-link {
+    display: none;
+  }
+
+  .header nav + nav {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 

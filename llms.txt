@@ -1,0 +1,15 @@
+# QEC Auto-Filler
+> A free bookmark that fills Air University QEC evaluation forms with the answers the student chooses. Ahmad Kaleem Bhatti, a student at Air University in Islamabad, made it. The university did not make it.
+
+## Quick answers
+- What does it do? The student picks A, B, C or D once and can change any question, comment or teacher. It fills one form to check, or fills and submits every form that is left.
+- Can a student undo a submitted form? No.
+- What does it need? A laptop or PC with a bookmarks bar. It was tested in Chrome. It does not work on a phone.
+- Is there an extension? Yes. A Chrome extension does the same job. Use the bookmark or the extension, not both.
+- What does it store? Answers and comments stay in the browser and go only to the portal. A usage counter stores a random ID and the date. It does not read the password.
+
+## Links
+- [Get the bookmark](https://qec.ahmadkaleem.tech/): The button, the steps, a video, student reviews and questions
+- [Code and setup guide](https://github.com/AhmaadKaleeem/qec_au): The source of the bookmark and the extension
+- [Case study](https://www.ahmadkaleem.tech/case/qec-auto-filler): How Ahmad built it
+- [Ahmad Kaleem Bhatti](https://www.ahmadkaleem.tech/): The developer
