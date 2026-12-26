@@ -483,6 +483,10 @@ input[type="radio"] {
   font-weight: 700;
 }
 
+.author a.source:hover {
+  text-decoration: none;
+}
+
 .slides .name {
   font-size: 1.2em;
 }
