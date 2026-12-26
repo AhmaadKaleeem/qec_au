@@ -16,7 +16,7 @@ Use one version, not both. You need a laptop or PC. Neither version works on a p
 
 [![How the QEC Auto Filler bookmark works](docs/bookmark.gif)](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/bookmark.mp4)
 
-[Watch the bookmark video with sound](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/bookmark.mp4) (24 seconds).
+[Watch the bookmark video with sound](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/bookmark.mp4) (32 seconds).
 
 ### Use it
 
@@ -83,7 +83,9 @@ Your browser stores your answers and comments. If browser sync is on, the browse
 
 The first time you open either version, it sends one random ID to the developer's usage counter. The counter stores the ID and the date. It does not receive your name, answers, comments or portal pages.
 
-If you post a review on [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/#reviews), the server stores your name, your text, the version you used and the time. The review shows on the page. It has a different random ID.
+If you post a review on [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/#reviews), the server stores your name, your department, your text, the version you used and the time. The review shows on the page. It has a different random ID.
+
+When a run submits your forms and finishes, the tool offers a link to the review page. A review is optional. The server gives that run a one-time code, which is not linked to the usage ID. A review with an unused code shows the label **Posted after a finished run**. The label does not prove the name of the person.
 
 The hosting providers, Cloudflare and GitHub Pages, handle standard connection data such as IP addresses.
 

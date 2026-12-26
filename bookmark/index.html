@@ -71,8 +71,8 @@
 
     <section class="tone-dark" aria-labelledby="demoTitle">
       <div class="page-width">
-        <h2 id="demoTitle">Watch it fill a form</h2>
-        <video src="demo.mp4" poster="demo.webp" width="1568" height="722" controls muted playsinline preload="none" aria-label="The bookmark opens its panel on the QEC portal, then fills eight answers and three comments. The form is not submitted."></video>
+        <h2 id="demoTitle">Watch how it works</h2>
+        <video src="demo.mp4" poster="demo.webp" width="1280" height="720" controls playsinline preload="none" aria-label="How it works, in 32 seconds. Drag the button to the bookmarks bar. Click it to open the portal, log in and open the QEC form from the menu on the left. Click the bookmark again and pick your answer. Change the answer for one course. Fill one form, or fill and submit all forms."></video>
       </div>
     </section>
 
@@ -112,10 +112,13 @@
         <div class="review-columns">
           <form id="write-review" novalidate aria-labelledby="writeTitle">
             <h3 id="writeTitle">Write yours</h3>
-            <p id="reviewNote">Your name and review show on this page at once. Please do not name a teacher.</p>
+            <p id="reviewNote">A review is optional, and I appreciate every one. Your name, department and review show on this page at once. Please do not name a teacher.</p>
             <label for="reviewName">Your name</label>
             <input id="reviewName" name="name" autocomplete="name" maxlength="40" required aria-describedby="reviewNameError">
             <p class="error" id="reviewNameError"></p>
+            <label for="reviewDepartment">Your department, for example Computer Science</label>
+            <input id="reviewDepartment" name="department" maxlength="50" required aria-describedby="reviewDepartmentError">
+            <p class="error" id="reviewDepartmentError"></p>
             <fieldset id="reviewUsed" aria-describedby="reviewUsedError">
               <legend>What did you use?</legend>
               <label><input type="radio" name="used" value="bookmark" required> Bookmark</label>
@@ -184,8 +187,12 @@
           <details>
             <summary>Can you see my answers or my login?</summary>
             <p>No. Your answers and comments stay in your browser and go only to the portal, when a form is submitted. The bookmark does not read your password.</p>
-            <p>The first time you open it on the portal, it sends one random ID to my usage counter, which stores that ID and the date. If you post a review, the same server stores your name, your text, the product you used and the time under a different random ID. To remove your review, <a href="https://www.linkedin.com/in/ahmadkaleembhatti/">message me on LinkedIn</a>.</p>
+            <p>The first time you open it on the portal, it sends one random ID to my usage counter, which stores that ID and the date. If you post a review, the same server stores your name, your department, your text, the product you used and the time under a different random ID. When a run finishes, the bookmark also asks for a one-time code, which the review page uses for the label. To remove your review, <a href="https://www.linkedin.com/in/ahmadkaleembhatti/">message me on LinkedIn</a>.</p>
             <p>GitHub and Cloudflare host the page and the server, and they handle standard connection data such as IP addresses.</p>
+          </details>
+          <details>
+            <summary>What does “Posted after a finished run” mean?</summary>
+            <p>The person opened the review page from the bookmark or the extension after it submitted their forms. Each finished run gives one code, and one code works for one review. It does not prove the person’s name. Reviews without the label can come from anyone.</p>
           </details>
           <details>
             <summary>Does it work on a phone?</summary>
