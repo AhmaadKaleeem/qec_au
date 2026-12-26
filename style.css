@@ -110,6 +110,11 @@ section {
   border-top: 0;
 }
 
+.logo {
+  display: block;
+  margin-bottom: 24px;
+}
+
 .lead {
   max-width: 34em;
   margin-top: 22px;
