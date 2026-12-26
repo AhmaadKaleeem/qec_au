@@ -100,13 +100,13 @@
             <blockquote class="long">
               <p>“Just wanted to thank you for your QEC extension, really saved my time and taught me a new way of thinking to approach problems in the software domain”</p>
             </blockquote>
-            <figcaption class="author"><span class="person"><span class="name">Hassaan Khan</span>Associate Software Engineer</span><span class="source">Through LinkedIn</span></figcaption>
+            <figcaption class="author"><span class="person"><span class="name">Hassaan Khan</span>Associate Software Engineer</span><a class="source" href="https://www.linkedin.com/in/ahmadkaleembhatti/">Through LinkedIn</a></figcaption>
           </figure>
           <figure class="after">
             <blockquote>
               <p>“It honestly made filling out the form so easy it was actually done in under 2 minutes”</p>
             </blockquote>
-            <figcaption class="author"><span class="person"><span class="name">Muhammad Hamza Khan</span>Software Engineering student</span><span class="source">Through LinkedIn</span></figcaption>
+            <figcaption class="author"><span class="person"><span class="name">Muhammad Hamza Khan</span>Software Engineering student</span><a class="source" href="https://www.linkedin.com/in/ahmadkaleembhatti/">Through LinkedIn</a></figcaption>
           </figure>
         </div>
         <div class="slide-controls" id="slideControls" role="group" aria-label="Student reviews" hidden>
@@ -144,11 +144,11 @@
             <ul class="review-list">
               <li>
                 <p>Just wanted to thank you for your QEC extension, really saved my time and taught me a new way of thinking to approach problems in the software domain</p>
-                <p class="author"><span class="person"><span class="name">Hassaan Khan</span>Associate Software Engineer</span><span class="source">Through LinkedIn</span></p>
+                <p class="author"><span class="person"><span class="name">Hassaan Khan</span>Associate Software Engineer</span><a class="source" href="https://www.linkedin.com/in/ahmadkaleembhatti/">Through LinkedIn</a></p>
               </li>
               <li>
                 <p>It honestly made filling out the form so easy it was actually done in under 2 minutes</p>
-                <p class="author"><span class="person"><span class="name">Muhammad Hamza Khan</span>Software Engineering student</span><span class="source">Through LinkedIn</span></p>
+                <p class="author"><span class="person"><span class="name">Muhammad Hamza Khan</span>Software Engineering student</span><a class="source" href="https://www.linkedin.com/in/ahmadkaleembhatti/">Through LinkedIn</a></p>
               </li>
             </ul>
             <button type="button" class="button button-line" id="showAllReviews" hidden>Show all reviews</button>
@@ -198,6 +198,7 @@
             <summary>Can you see my answers or my login?</summary>
             <p>No. Your answers and comments stay in your browser and go only to the portal, when a form is submitted. The bookmark does not read your password.</p>
             <p>The first time you open it on the portal, it sends one random ID to my usage counter, which stores that ID, the date and that you used the bookmark. If you post a review, the same server stores your name, your department, your text, the product you used and the time under a different random ID. When a run finishes, the bookmark also asks for a one-time code, which the review page uses for the label. To remove your review, <a href="https://www.linkedin.com/in/ahmadkaleembhatti/">message me on LinkedIn</a>.</p>
+            <p>This page also counts visits. Your browser remembers the day of your last visit and tells the server only if this visit is your first, your first today or a repeat. The server keeps daily totals, with no name or ID.</p>
             <p>GitHub and Cloudflare host the page and the server, and they handle standard connection data such as IP addresses.</p>
           </details>
           <details>
@@ -229,6 +230,7 @@
   </footer>
 
   <script src="reviews.js" type="module"></script>
+  <script src="visits.js" type="module"></script>
   <script>
     const bookmark = document.getElementById('bookmark');
     const dragHint = document.getElementById('dragHint');
