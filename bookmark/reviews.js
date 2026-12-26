@@ -40,11 +40,19 @@ function sourceText(used, isFinished) {
   return isFinished ? `Through a live ${used} run` : `Through the ${used}`;
 }
 
-function addSource(author, used, isFinished) {
-  const source = document.createElement('span');
-  source.className = 'source';
-  source.textContent = sourceText(used, isFinished);
-  author.append(source);
+function textSpan(className, text) {
+  const span = document.createElement('span');
+  span.className = className;
+  span.textContent = text;
+  return span;
+}
+
+function fillAuthor(author, name, details, source) {
+  const person = document.createElement('span');
+  person.className = 'person';
+  person.append(textSpan('name', name), details);
+  author.className = 'author';
+  author.append(person, textSpan('source', source));
 }
 
 function reviewItem({ name, department, text, used, finished, date }) {
@@ -52,9 +60,7 @@ function reviewItem({ name, department, text, used, finished, date }) {
   const quote = document.createElement('p');
   quote.textContent = text;
   const author = document.createElement('p');
-  author.className = 'author';
-  author.textContent = `${name}, ${department}, ${dateFormat.format(new Date(date))}`;
-  addSource(author, used, finished);
+  fillAuthor(author, name, `${department}, ${dateFormat.format(new Date(date))}`, sourceText(used, finished));
   item.append(quote, author);
   return item;
 }
@@ -67,8 +73,7 @@ function reviewSlide({ name, department, text, used, finished }) {
   quote.classList.toggle('long', text.length > LONG_REVIEW_CHARS);
   quote.append(paragraph);
   const author = document.createElement('figcaption');
-  author.textContent = `${name}, ${department}`;
-  addSource(author, used, finished);
+  fillAuthor(author, name, department, sourceText(used, finished));
   slide.append(quote, author);
   return slide;
 }
