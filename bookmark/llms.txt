@@ -6,6 +6,7 @@
 - Can a student undo a submitted form? No.
 - What does it need? A laptop or PC with a bookmarks bar. It was tested in Chrome. It does not work on a phone.
 - Is there an extension? Yes. A Chrome extension does the same job. Use the bookmark or the extension, not both.
+- When did it come out? The first version, a Chrome extension, came out in June 2026, and more than 1,000 students used it that semester. The bookmark came in December 2026.
 - What does it store? Answers and comments stay in the browser and go only to the portal. A usage counter stores a random ID and the date. It does not read the password.
 
 ## Links

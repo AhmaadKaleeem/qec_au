@@ -8,6 +8,8 @@
       "alternateName": ["QEC Auto Filler", "Air University QEC Auto Filler"],
       "url": "https://qec.ahmadkaleem.tech/",
       "description": "A free bookmark that fills Air University QEC evaluation forms with the answers the student chooses. A Chrome extension does the same job.",
+      "datePublished": "2026-06-05",
+      "dateModified": "2026-12-26",
       "disambiguatingDescription": "A student project for Air University in Islamabad, Pakistan. The university did not make it.",
       "applicationCategory": "BrowserApplication",
       "browserRequirements": "Needs a laptop or PC with a bookmarks bar. Tested in Chrome.",
@@ -43,6 +45,8 @@
       "url": "https://qec.ahmadkaleem.tech/",
       "name": "Fill Air University QEC forms | QEC Auto-Filler",
       "inLanguage": "en",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-27",
       "mainEntity": { "@id": "https://qec.ahmadkaleem.tech/#app" },
       "author": { "@id": "https://www.ahmadkaleem.tech/#person" }
     },
