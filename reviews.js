@@ -5,7 +5,7 @@ const REFRESH_MS = 30000;
 const REQUEST_TIMEOUT_MS = 10000;
 const FIRST_SHOWN = 6;
 const MAX_SLIDES = 8;
-const SLIDE_MS = 7000;
+const SLIDE_MS = 5000;
 const LONG_REVIEW_CHARS = 120;
 const MIN_REVIEW_CHARS = 10;
 const FINISHED_LABEL = 'Posted after a finished run';
@@ -25,8 +25,8 @@ const slideCount = document.getElementById('slideCount');
 const pauseButton = document.getElementById('pauseReviews');
 const formStatus = document.getElementById('reviewStatus');
 const submitButton = form.querySelector('button');
-// The first review came by message, so it is in the page and not on the server.
-const firstSlide = slides.firstElementChild;
+// These reviews came by message, so they are in the page and not on the server.
+const messageSlides = [...slides.children];
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 let reviews = [];
@@ -46,13 +46,17 @@ function addLabel(author, isFinished) {
   }
 }
 
+function sourceText(used, isFinished) {
+  return isFinished ? `through a live ${used} run` : `through the ${used}`;
+}
+
 function reviewItem({ name, department, text, used, finished, date }) {
   const item = document.createElement('li');
   const quote = document.createElement('p');
   quote.textContent = text;
   const author = document.createElement('p');
   author.className = 'author';
-  author.textContent = `${name}, ${department}, used the ${used}, ${dateFormat.format(new Date(date))}`;
+  author.textContent = `${name}, ${department}, ${sourceText(used, finished)}, ${dateFormat.format(new Date(date))}`;
   addLabel(author, finished);
   item.append(quote, author);
   return item;
@@ -66,7 +70,7 @@ function reviewSlide({ name, department, text, used, finished }) {
   quote.classList.toggle('long', text.length > LONG_REVIEW_CHARS);
   quote.append(paragraph);
   const author = document.createElement('figcaption');
-  author.textContent = `${name}, ${department}, who used the ${used}`;
+  author.textContent = `${name}, ${department}, ${sourceText(used, finished)}`;
   addLabel(author, finished);
   slide.append(quote, author);
   return slide;
@@ -93,8 +97,8 @@ function updateSlideTimer() {
 }
 
 function renderSlides() {
-  slides.replaceChildren(...reviews.slice(0, MAX_SLIDES).map(reviewSlide), firstSlide);
-  slideControls.hidden = !reviews.length;
+  slides.replaceChildren(...reviews.slice(0, MAX_SLIDES).map(reviewSlide), ...messageSlides);
+  slideControls.hidden = slides.children.length < 2;
   showSlide(0);
   updateSlideTimer();
 }
@@ -282,6 +286,7 @@ new IntersectionObserver(([entry]) => {
 }, { rootMargin: '300px' }).observe(section);
 document.addEventListener('visibilitychange', updateRefresh);
 
+renderSlides();
 useSaved(readSaved());
 const address = new URL(location.href);
 const usedNow = address.searchParams.get('used');
