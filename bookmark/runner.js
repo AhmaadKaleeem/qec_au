@@ -54,6 +54,7 @@ function startBookmark() {
     for (const [key, value] of Object.entries(values)) {
       (isRunKey(key) ? runState : saved)[key] = value;
     }
+    updatePauseButton();
     let lastError;
     if (Object.keys(saved).length) {
       try {
@@ -154,13 +155,14 @@ function startBookmark() {
     [hidden] { display: none !important; }
   </style>
   <section class="panel" aria-label="QEC Auto Filler">
-    <div class="bar"><b>QEC bookmark</b><button type="button" class="toggle" aria-expanded="true">Hide</button><button type="button" class="close">Close</button></div>
+    <div class="bar"><b>QEC bookmark</b><button type="button" class="pause" hidden>Pause</button><button type="button" class="toggle" aria-expanded="true">Hide</button><button type="button" class="close">Close</button></div>
     <p class="message" role="alert" hidden></p>
     <iframe class="popup" title="QEC Auto Filler settings"></iframe>
   </section>`;
   const popup = root.querySelector('.popup');
   const toggle = root.querySelector('.toggle');
   const messageBox = root.querySelector('.message');
+  const pauseButton = root.querySelector('.pause');
 
   function showPopup(isOpen) {
     popup.hidden = !isOpen;
@@ -173,12 +175,23 @@ function startBookmark() {
     messageBox.hidden = !text;
   }
 
+  function updatePauseButton() {
+    pauseButton.hidden = !runState.qecAutoMode;
+    pauseButton.textContent = runState.qecAutoPaused ? 'Start' : 'Pause';
+  }
+
   // A new document makes the popup read the run state again.
   function loadPopup() {
     popup.srcdoc = POPUP_HTML;
   }
 
   toggle.addEventListener('click', () => showPopup(popup.hidden));
+  // The popup owns the pause state, so press its button. It also works while the popup is hidden.
+  pauseButton.addEventListener('click', () => {
+    const isPausing = !runState.qecAutoPaused;
+    popup.contentDocument.getElementById('pauseBtn').click();
+    showMessage(isPausing && popup.hidden ? 'Pausing after the current form.' : '');
+  });
   root.querySelector('.close').addEventListener('click', () => {
     stopRun('');
     frame?.remove();
@@ -271,6 +284,7 @@ function startBookmark() {
 
   function stopRun(message) {
     runState = {};
+    updatePauseButton();
     showMessage(message);
     if (message) {
       showPopup(true);

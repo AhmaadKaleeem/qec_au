@@ -102,7 +102,7 @@
       } else {
         // Pause
         chrome.storage.local.set({ qecAutoPaused: true }, () => {
-          pauseBtn.textContent = 'Resume';
+          pauseBtn.textContent = 'Start';
           flashStatus('Pausing after the current form.');
         });
       }
@@ -125,7 +125,7 @@
     if (data.qecAutoMode) {
       startAutonomousBtn.hidden = true;
       pauseBtn.hidden = false;
-      pauseBtn.textContent = data.qecAutoPaused ? 'Resume' : 'Pause';
+      pauseBtn.textContent = data.qecAutoPaused ? 'Start' : 'Pause';
       stopBtn.hidden = false;
     } else {
       startAutonomousBtn.hidden = false;
