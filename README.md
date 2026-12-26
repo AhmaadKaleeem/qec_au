@@ -87,6 +87,8 @@ If you post a review on [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/#rev
 
 When a run submits your forms and finishes, the tool offers a link to the review page. A review is optional. The server gives that run a one-time code, which is not linked to the usage ID. A review with an unused code shows the label **Through a live bookmark run** or **Through a live extension run**. The label does not prove the name of the person.
 
+The page [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/) counts visits. Your browser stores the day of your last visit. It tells the server only if the visit is your first, your first that day or a repeat. The server stores daily totals, with no name or ID.
+
 The hosting providers, Cloudflare and GitHub Pages, handle standard connection data such as IP addresses.
 
 ## Development

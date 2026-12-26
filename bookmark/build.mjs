@@ -71,7 +71,7 @@ const link = await buildLink();
 const attribute = link.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 mkdirSync(outDir, { recursive: true });
 writeFileSync(path.join(outDir, 'index.html'), replaceOnce(read('bookmark/index.html'), '{{BOOKMARK_LINK}}', attribute));
-for (const file of ['style.css', 'reviews.js', 'panel.webp', 'demo.mp4', 'demo.webp', 'young-serif.woff2', 'hanken-grotesk.woff2', 'fonts-OFL.txt']) {
+for (const file of ['style.css', 'reviews.js', 'visits.js', 'panel.webp', 'demo.mp4', 'demo.webp', 'young-serif.woff2', 'hanken-grotesk.woff2', 'fonts-OFL.txt']) {
   cpSync(path.join(root, 'bookmark', file), path.join(outDir, file));
 }
 cpSync(path.join(root, 'icons/icon128.png'), path.join(outDir, 'icon.png'));
