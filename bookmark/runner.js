@@ -9,7 +9,7 @@
 
 const PORTAL_ORIGIN = 'https://portals.au.edu.pk';
 const START_URL = `${PORTAL_ORIGIN}/qec/p1.aspx`;
-const USAGE_ENDPOINT = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/profile';
+const SERVER = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1';
 const STORE_KEY = 'qecAutoFiller';
 const LOAD_TIMEOUT_MS = 60000;
 const NARROW_PX = 840;
@@ -77,6 +77,10 @@ function startBookmark() {
         pendingCount ??= countBrowser().finally(() => { pendingCount = undefined; });
         await pendingCount;
       }
+      if (message.type === 'QEC_RUN_DONE') {
+        const response = await post('/runs');
+        return response.status === 201 ? response.text() : undefined;
+      }
     }
   };
   const popupChrome = {
@@ -107,6 +111,16 @@ function startBookmark() {
     }
   };
 
+  function post(path, body) {
+    return fetch(SERVER + path, {
+      method: 'POST',
+      body,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(5000)
+    });
+  }
+
   // One random ID per browser. A failed request uses the same ID on the next open.
   async function countBrowser() {
     const { qecUsage = {} } = readStore();
@@ -115,13 +129,7 @@ function startBookmark() {
     }
     const id = qecUsage.id || crypto.randomUUID();
     set({ qecUsage: { id } });
-    const response = await fetch(USAGE_ENDPOINT, {
-      method: 'POST',
-      body: id,
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(5000)
-    });
+    const response = await post('/profile', id);
     if (response.status === 204) {
       set({ qecUsage: { id, counted: true } });
     }

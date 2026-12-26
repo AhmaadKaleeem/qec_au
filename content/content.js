@@ -97,13 +97,26 @@ function showToast(msg, type = 'info', duration = 3500) {
 }
 
 function showFinished() {
-  showToast('All your forms are done. How was it?', 'success', FINISH_TOAST_MS);
+  showToast('All your forms are done. A review is optional and much appreciated.', 'success', FINISH_TOAST_MS);
   const link = document.createElement('a');
   link.href = REVIEW_URL;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.textContent = 'Write a review';
-  toast.append(link);
+  const skip = document.createElement('button');
+  skip.type = 'button';
+  skip.textContent = 'No thanks';
+  skip.addEventListener('click', () => { toast.className = ''; });
+  toast.append(link, skip);
+  return link;
+}
+
+// The server gives one code for a finished run. The review page sends it back with the review.
+async function addRunCode(link) {
+  const code = await chrome.runtime.sendMessage({ type: 'QEC_RUN_DONE' }).catch(() => undefined);
+  if (code) {
+    link.href = REVIEW_URL.replace('#', `&run=${code}#`);
+  }
 }
 
 // ── Detection Helpers ──────────────────────────────────────
@@ -319,8 +332,12 @@ async function runAutonomousLoop(currentCat) {
         setTimeout(() => { window.location.href = AUTO_URLS[next]; }, 1500);
       });
     } else {
-      showFinished();
+      const hasSubmitted = await getFlag('qecAutoLastSubmit');
+      const link = showFinished();
       stopAutoMode();
+      if (hasSubmitted) {
+        addRunCode(link);
+      }
     }
     return;
   }

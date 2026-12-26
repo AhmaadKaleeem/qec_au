@@ -1,4 +1,5 @@
 const usageEndpoint = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/profile';
+const runEndpoint = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/runs';
 let pendingCount;
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
@@ -10,6 +11,23 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   pendingCount.then(() => respond(), () => respond());
   return true;
 });
+
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message?.type !== 'QEC_RUN_DONE') return;
+
+  requestRunCode().then(respond, () => respond());
+  return true;
+});
+
+async function requestRunCode() {
+  const response = await fetch(runEndpoint, {
+    method: 'POST',
+    credentials: 'omit',
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000)
+  });
+  return response.status === 201 ? response.text() : undefined;
+}
 
 async function countProfile() {
   const { qecUsage = {} } = await chrome.storage.local.get('qecUsage');

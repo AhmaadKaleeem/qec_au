@@ -62,9 +62,23 @@
   text-decoration: none;
   visibility: hidden;
 }
-#qec-toast.qec-toast--visible a { visibility: visible; pointer-events: auto; }
+#qec-toast button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--qec-orange-hover);
+  font: inherit;
+  cursor: pointer;
+  visibility: hidden;
+}
+#qec-toast.qec-toast--visible :is(a, button) { visibility: visible; pointer-events: auto; }
 #qec-toast a:hover { background: var(--qec-orange-hover); }
-#qec-toast a:focus-visible { outline: 2px solid var(--qec-orange); outline-offset: 3px; }
+#qec-toast button:hover { text-decoration: underline; }
+#qec-toast :is(a, button):focus-visible { outline: 2px solid var(--qec-orange); outline-offset: 3px; }
 #qec-toast.qec-toast--success { color: var(--qec-orange-hover); }
 #qec-toast.qec-toast--error {
   border-color: #aa6457;
