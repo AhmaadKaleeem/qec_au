@@ -67,11 +67,31 @@ async function buildLink() {
   return link;
 }
 
+/** Adds the visible questions to the structured data, so both always have the same words. */
+function buildStructuredData(page) {
+  const toText = html => html.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim();
+  const questions = [...page.matchAll(/<summary>(.*?)<\/summary>(.*?)<\/details>/gs)].map(([, question, answer]) => ({
+    '@type': 'Question',
+    name: toText(question),
+    acceptedAnswer: { '@type': 'Answer', text: toText(answer) }
+  }));
+  const structuredData = JSON.parse(read('bookmark/structured-data.json'));
+  structuredData['@graph'].push({
+    '@type': 'FAQPage',
+    '@id': 'https://qec.ahmadkaleem.tech/#faq',
+    about: { '@id': 'https://qec.ahmadkaleem.tech/#app' },
+    mainEntity: questions
+  });
+  return JSON.stringify(structuredData).replaceAll('<', '\\u003c');
+}
+
 const link = await buildLink();
 const attribute = link.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 mkdirSync(outDir, { recursive: true });
-writeFileSync(path.join(outDir, 'index.html'), replaceOnce(read('bookmark/index.html'), '{{BOOKMARK_LINK}}', attribute));
-for (const file of ['style.css', 'reviews.js', 'visits.js', 'panel.webp', 'demo.mp4', 'demo.webp', 'young-serif.woff2', 'hanken-grotesk.woff2', 'fonts-OFL.txt']) {
+const source = read('bookmark/index.html');
+const page = replaceOnce(source, '{{STRUCTURED_DATA}}', buildStructuredData(source));
+writeFileSync(path.join(outDir, 'index.html'), replaceOnce(page, '{{BOOKMARK_LINK}}', attribute));
+for (const file of ['style.css', 'reviews.js', 'visits.js', 'panel.webp', 'demo.mp4', 'demo.webp', 'young-serif.woff2', 'hanken-grotesk.woff2', 'fonts-OFL.txt', 'share.jpg', 'robots.txt', 'sitemap.xml', 'llms.txt']) {
   cpSync(path.join(root, 'bookmark', file), path.join(outDir, file));
 }
 cpSync(path.join(root, 'icons/icon128.png'), path.join(outDir, 'icon.png'));

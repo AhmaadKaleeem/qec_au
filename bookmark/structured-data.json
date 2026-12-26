@@ -1,0 +1,61 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://qec.ahmadkaleem.tech/#app",
+      "name": "QEC Auto-Filler",
+      "alternateName": ["QEC Auto Filler", "Air University QEC Auto Filler"],
+      "url": "https://qec.ahmadkaleem.tech/",
+      "description": "A free bookmark that fills Air University QEC evaluation forms with the answers the student chooses. A Chrome extension does the same job.",
+      "disambiguatingDescription": "A student project for Air University in Islamabad, Pakistan. The university did not make it.",
+      "applicationCategory": "BrowserApplication",
+      "browserRequirements": "Needs a laptop or PC with a bookmarks bar. Tested in Chrome.",
+      "image": "https://qec.ahmadkaleem.tech/share.jpg",
+      "screenshot": "https://qec.ahmadkaleem.tech/panel.webp",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": 0, "priceCurrency": "PKR" },
+      "audience": { "@type": "EducationalAudience", "educationalRole": "student" },
+      "author": { "@id": "https://www.ahmadkaleem.tech/#person" },
+      "sameAs": "https://github.com/AhmaadKaleeem/qec_au",
+      "softwareHelp": { "@type": "CreativeWork", "url": "https://github.com/AhmaadKaleeem/qec_au#readme" },
+      "subjectOf": { "@id": "https://www.ahmadkaleem.tech/case/qec-auto-filler#project" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://www.ahmadkaleem.tech/#person",
+      "name": "Ahmad Kaleem Bhatti",
+      "url": "https://www.ahmadkaleem.tech/",
+      "sameAs": ["https://www.linkedin.com/in/ahmadkaleembhatti/", "https://github.com/AhmaadKaleeem"]
+    },
+    {
+      "@type": "CreativeWork",
+      "@id": "https://www.ahmadkaleem.tech/case/qec-auto-filler#project",
+      "name": "QEC Auto-Filler case study",
+      "url": "https://www.ahmadkaleem.tech/case/qec-auto-filler",
+      "about": { "@id": "https://qec.ahmadkaleem.tech/#app" },
+      "author": { "@id": "https://www.ahmadkaleem.tech/#person" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://qec.ahmadkaleem.tech/#page",
+      "url": "https://qec.ahmadkaleem.tech/",
+      "name": "Fill Air University QEC forms | QEC Auto-Filler",
+      "inLanguage": "en",
+      "mainEntity": { "@id": "https://qec.ahmadkaleem.tech/#app" },
+      "author": { "@id": "https://www.ahmadkaleem.tech/#person" }
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://qec.ahmadkaleem.tech/#video",
+      "name": "How the QEC Auto-Filler bookmark works",
+      "description": "Drag the button to the bookmarks bar, open the QEC form on the Air University portal, click the bookmark, pick an answer, then fill one form or all forms.",
+      "thumbnailUrl": "https://qec.ahmadkaleem.tech/demo.webp",
+      "contentUrl": "https://qec.ahmadkaleem.tech/demo.mp4",
+      "uploadDate": "2026-12-26T16:24:16+05:00",
+      "duration": "PT32S",
+      "about": { "@id": "https://qec.ahmadkaleem.tech/#app" }
+    }
+  ]
+}
