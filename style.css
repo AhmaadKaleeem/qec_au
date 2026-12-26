@@ -1,0 +1,331 @@
+@font-face {
+  font-family: Newsreader;
+  src: url("newsreader-latin-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --paper: #201e1c;
+  --surface: #2b2724;
+  --ink: #f0dfca;
+  --muted: #c2ad99;
+  --line: #484039;
+  --field-line: #8c7665;
+  --accent: #ff9d5e;
+  --accent-hover: #ffb787;
+  --button-ink: #29180e;
+  --radius: 8px;
+  --display: Newsreader, Georgia, serif;
+  font: 17px/1.6 "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main,
+footer {
+  width: min(1120px, 100% - 48px);
+  margin-inline: auto;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(40px, 5.6vw, 68px);
+  line-height: 1.04;
+}
+
+h2 {
+  font-size: clamp(30px, 3.4vw, 42px);
+  line-height: 1.15;
+}
+
+h3 {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+a {
+  color: var(--accent-hover);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+section {
+  padding-block: 72px;
+  border-top: 1px solid var(--line);
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: -9999px;
+  padding: 10px 14px;
+  background: var(--surface);
+}
+
+.skip-link:focus {
+  left: 8px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 72px;
+  min-height: min(100svh, 860px);
+  padding-block: 48px;
+  border-top: 0;
+}
+
+.lead {
+  max-width: 34em;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 19px;
+}
+
+.panel {
+  display: block;
+  width: auto;
+  height: min(645px, 100svh - 96px);
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+}
+
+.bookmark {
+  display: inline-grid;
+  place-items: center;
+  min-height: 60px;
+  margin-top: 34px;
+  padding: 10px 30px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--button-ink);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: grab;
+}
+
+.bookmark:hover {
+  background: var(--accent-hover);
+  color: var(--button-ink);
+}
+
+.bookmark:active {
+  cursor: grabbing;
+}
+
+button.bookmark {
+  cursor: pointer;
+}
+
+.drag-hint {
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+.note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--field-line);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.on-phone {
+  display: none;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  color: var(--accent);
+  font: 600 34px/1.2 var(--display);
+}
+
+.steps p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.warning {
+  margin-top: 40px;
+  padding: 18px 22px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 24px 48px;
+}
+
+.details p + p {
+  margin-top: 14px;
+}
+
+figure,
+blockquote {
+  margin: 0;
+}
+
+blockquote {
+  font: 600 clamp(23px, 2.4vw, 30px)/1.35 var(--display);
+}
+
+figcaption {
+  margin-top: 20px;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+
+details[open] {
+  padding-bottom: 20px;
+}
+
+summary {
+  padding-block: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+summary:hover {
+  color: var(--accent-hover);
+}
+
+.secondary {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 8px 16px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent-hover);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary:hover {
+  border-color: var(--accent);
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-block: 28px 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+@media (max-width: 1000px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero {
+    gap: 40px;
+  }
+}
+
+@media (max-width: 800px) {
+  .hero,
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero {
+    min-height: 0;
+  }
+
+  .panel {
+    width: min(100%, 380px);
+    height: auto;
+  }
+
+  section {
+    padding-block: 52px;
+  }
+}
+
+@media (max-width: 520px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+/* A phone has no bookmarks bar to drag to. */
+@media (hover: none) and (pointer: coarse), (max-width: 600px) {
+  .on-laptop {
+    display: none;
+  }
+
+  .on-phone {
+    display: block;
+  }
+}
