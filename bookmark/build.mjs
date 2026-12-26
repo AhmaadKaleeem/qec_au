@@ -91,7 +91,7 @@ mkdirSync(outDir, { recursive: true });
 const source = read('bookmark/index.html');
 const page = replaceOnce(source, '{{STRUCTURED_DATA}}', buildStructuredData(source));
 writeFileSync(path.join(outDir, 'index.html'), replaceOnce(page, '{{BOOKMARK_LINK}}', attribute));
-for (const file of ['style.css', 'reviews.js', 'visits.js', 'panel.webp', 'demo.mp4', 'demo.webp', 'young-serif.woff2', 'hanken-grotesk.woff2', 'fonts-OFL.txt', 'share.jpg', 'robots.txt', 'sitemap.xml', 'llms.txt']) {
+for (const file of ['style.css', 'reviews.js', 'visits.js', 'panel.webp', 'demo.mp4', 'demo.webp', 'young-serif.woff2', 'hanken-grotesk.woff2', 'fonts-OFL.txt', 'share.jpg', 'robots.txt', 'sitemap.xml', 'llms.txt', '7badd5cb81724fe6ba2d847e944b507e.txt']) {
   cpSync(path.join(root, 'bookmark', file), path.join(outDir, file));
 }
 cpSync(path.join(root, 'icons/icon128.png'), path.join(outDir, 'icon.png'));
