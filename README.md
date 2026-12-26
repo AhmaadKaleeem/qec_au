@@ -81,7 +81,7 @@ For one teacher or course, click **Add a teacher or course**. Type part of the n
 
 Your browser stores your answers and comments. If browser sync is on, the browser syncs the settings of the extension.
 
-The first time you open either version, it sends one random ID to the developer's usage counter. The counter stores the ID and the date. It does not receive your name, answers, comments or portal pages.
+The first time you open either version, it sends one random ID to the developer's usage counter. The counter stores the ID, the date and the version you opened. It does not receive your name, answers, comments or portal pages.
 
 If you post a review on [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/#reviews), the server stores your name, your department, your text, the version you used and the time. The review shows on the page. It has a different random ID.
 
