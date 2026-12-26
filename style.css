@@ -309,6 +309,50 @@ blockquote p + p {
   margin-top: .5em;
 }
 
+blockquote.long {
+  font-size: clamp(24px, 2.6vw, 48px);
+  line-height: 1.2;
+}
+
+/* The slides share one cell, so the tallest one sets the height and the page does not move. */
+.slides {
+  display: grid;
+  overflow: hidden;
+}
+
+.slides figure {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: transform .5s ease-out, opacity .35s ease-out, visibility .5s;
+}
+
+.slides .before,
+.slides .after {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.slides .before {
+  transform: translateX(-12%);
+}
+
+.slides .after {
+  transform: translateX(12%);
+}
+
+.slide-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 28px;
+}
+
+.slide-controls[hidden] {
+  display: none;
+}
+
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -336,7 +380,29 @@ label {
   margin: 8px 0;
 }
 
-input,
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+}
+
+input:not([type="radio"]),
 textarea {
   display: block;
   width: 100%;
@@ -349,6 +415,18 @@ textarea {
   font: inherit;
   font-weight: 500;
   resize: vertical;
+}
+
+input[type="radio"] {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+/* A link to the name box also shows the heading of the form. */
+#reviewName {
+  scroll-margin-top: 220px;
 }
 
 [aria-invalid="true"] {
@@ -441,6 +519,12 @@ form .button {
   margin-top: 0;
 }
 
+.slide-controls .button {
+  min-height: 48px;
+  margin-top: 0;
+  padding: 8px 18px;
+}
+
 details .button {
   margin-top: 0;
 }
@@ -525,6 +609,7 @@ footer .page-width {
   }
 
   .button,
+  .slides figure,
   summary::after {
     transition: none;
   }
