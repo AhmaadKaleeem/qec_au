@@ -349,10 +349,6 @@ blockquote.long {
   margin-top: 28px;
 }
 
-.slide-controls[hidden] {
-  display: none;
-}
-
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -425,7 +421,8 @@ input[type="radio"] {
 }
 
 /* A link to the name box also shows the heading of the form. */
-#reviewName {
+#reviewName,
+#reviewDepartment {
   scroll-margin-top: 220px;
 }
 
@@ -458,6 +455,17 @@ input[type="radio"] {
 .review-list .author {
   margin-top: 8px;
   font-weight: 500;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.finished {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-accent);
+  font-weight: 700;
 }
 
 .tone-main h2 + .lead {

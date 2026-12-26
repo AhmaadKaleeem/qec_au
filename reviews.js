@@ -8,6 +8,7 @@ const MAX_SLIDES = 8;
 const SLIDE_MS = 7000;
 const LONG_REVIEW_CHARS = 120;
 const MIN_REVIEW_CHARS = 10;
+const FINISHED_LABEL = 'Posted after a finished run';
 
 const section = document.getElementById('reviews');
 const list = document.getElementById('reviewList');
@@ -16,6 +17,7 @@ const showAll = document.getElementById('showAllReviews');
 const form = document.getElementById('write-review');
 const nameInput = document.getElementById('reviewName');
 const textInput = document.getElementById('reviewText');
+const departmentInput = document.getElementById('reviewDepartment');
 const usedField = document.getElementById('reviewUsed');
 const slides = document.getElementById('reviewSlides');
 const slideControls = document.getElementById('slideControls');
@@ -35,18 +37,28 @@ let slideIndex = 0;
 let slideTimer;
 let isPaused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function reviewItem({ name, text, used, date }) {
+function addLabel(author, isFinished) {
+  if (isFinished) {
+    const label = document.createElement('span');
+    label.className = 'finished';
+    label.textContent = FINISHED_LABEL;
+    author.append(label);
+  }
+}
+
+function reviewItem({ name, department, text, used, finished, date }) {
   const item = document.createElement('li');
   const quote = document.createElement('p');
   quote.textContent = text;
   const author = document.createElement('p');
   author.className = 'author';
-  author.textContent = `${name}, used the ${used}, ${dateFormat.format(new Date(date))}`;
+  author.textContent = `${name}, ${department}, used the ${used}, ${dateFormat.format(new Date(date))}`;
+  addLabel(author, finished);
   item.append(quote, author);
   return item;
 }
 
-function reviewSlide({ name, text, used }) {
+function reviewSlide({ name, department, text, used, finished }) {
   const slide = document.createElement('figure');
   const quote = document.createElement('blockquote');
   const paragraph = document.createElement('p');
@@ -54,7 +66,8 @@ function reviewSlide({ name, text, used }) {
   quote.classList.toggle('long', text.length > LONG_REVIEW_CHARS);
   quote.append(paragraph);
   const author = document.createElement('figcaption');
-  author.textContent = `${name}, who used the ${used}`;
+  author.textContent = `${name}, ${department}, who used the ${used}`;
+  addLabel(author, finished);
   slide.append(quote, author);
   return slide;
 }
@@ -140,6 +153,10 @@ function nameError() {
   return /^\p{L}[\p{L}\p{M} .'’-]+$/u.test(nameInput.value.trim()) ? '' : 'Enter your name in 2 to 40 letters.';
 }
 
+function departmentError() {
+  return departmentInput.value.trim().length >= 2 ? '' : 'Enter your department in 2 to 50 letters.';
+}
+
 function textError() {
   return textInput.value.trim().length >= MIN_REVIEW_CHARS ? '' : `Write ${MIN_REVIEW_CHARS} characters or more.`;
 }
@@ -148,12 +165,13 @@ function usedError() {
   return form.elements.used.value ? '' : 'Choose the bookmark or the extension.';
 }
 
-function useSaved({ name, text, used }) {
+function useSaved({ name, department, text, used }) {
   if (used) {
     form.elements.used.value = used;
   }
   if (name && text) {
     nameInput.value = name;
+    departmentInput.value = department || '';
     textInput.value = text;
     submitButton.textContent = 'Update your review';
   }
@@ -166,6 +184,7 @@ function focusField(field) {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   showError(nameInput, nameError());
+  showError(departmentInput, departmentError());
   showError(usedField, usedError());
   showError(textInput, textError());
   const invalid = form.querySelector('[aria-invalid="true"]');
@@ -183,19 +202,28 @@ form.addEventListener('submit', async (event) => {
     // A plain text body needs no extra CORS request.
     const response = await fetch(REVIEWS_URL, {
       method: 'POST',
-      body: JSON.stringify({ id, name: nameInput.value, text: textInput.value, used: form.elements.used.value }),
+      body: JSON.stringify({
+        id,
+        run: readSaved().run,
+        name: nameInput.value,
+        department: departmentInput.value,
+        text: textInput.value,
+        used: form.elements.used.value
+      }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });
     const result = await response.json();
     if (response.ok) {
       save({ id, ...result });
       useSaved(result);
-      formStatus.textContent = 'Your review is on the page. Thank you.';
+      formStatus.textContent = result.finished
+        ? `Your review is on the page with the label “${FINISHED_LABEL}”. Thank you.`
+        : 'Your review is on the page. Thank you.';
       await loadReviews();
     } else {
       formStatus.textContent = result.field ? '' : result.error;
       if (result.field) {
-        const input = { name: nameInput, used: usedField, text: textInput }[result.field];
+        const input = { name: nameInput, department: departmentInput, used: usedField, text: textInput }[result.field];
         showError(input, result.error);
         focusField(input);
       }
@@ -207,7 +235,7 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-for (const [input, findError] of [[nameInput, nameError], [textInput, textError]]) {
+for (const [input, findError] of [[nameInput, nameError], [departmentInput, departmentError], [textInput, textError]]) {
   input.addEventListener('blur', () => {
     if (input.value) {
       showError(input, findError());
@@ -255,7 +283,15 @@ new IntersectionObserver(([entry]) => {
 document.addEventListener('visibilitychange', updateRefresh);
 
 useSaved(readSaved());
-const usedNow = new URLSearchParams(location.search).get('used');
+const address = new URL(location.href);
+const usedNow = address.searchParams.get('used');
+const runCode = address.searchParams.get('run');
+if (runCode) {
+  save({ ...readSaved(), run: runCode });
+  // The code works one time, so keep it out of an address that a person can share.
+  address.searchParams.delete('run');
+  history.replaceState(null, '', address);
+}
 if (['bookmark', 'extension'].includes(usedNow)) {
   form.elements.used.value = usedNow;
 }
