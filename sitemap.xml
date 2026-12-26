@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://qec.ahmadkaleem.tech/</loc>
     <lastmod>2026-12-27</lastmod>
+    <image:image>
+      <image:loc>https://qec.ahmadkaleem.tech/panel.webp</image:loc>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://qec.ahmadkaleem.tech/demo.webp</video:thumbnail_loc>
+      <video:title>How the QEC Auto-Filler bookmark works</video:title>
+      <video:description>Drag the button to the bookmarks bar, open the QEC form on the Air University portal, click the bookmark, pick an answer, then fill one form or all forms.</video:description>
+      <video:content_loc>https://qec.ahmadkaleem.tech/demo.mp4</video:content_loc>
+      <video:duration>32</video:duration>
+      <video:publication_date>2026-12-26T16:24:16+05:00</video:publication_date>
+    </video:video>
   </url>
 </urlset>
