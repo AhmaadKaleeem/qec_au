@@ -1,0 +1,287 @@
+/* ============================================================
+   QEC Auto-Filler — Bookmark Runner
+   ============================================================
+   build.mjs puts this file and the extension's own popup and
+   content scripts into one javascript: link. The runner gives
+   those scripts the chrome.* calls that they need.
+   The build defines POPUP_HTML, CONTENT_JS, INJECT_JS, CONTENT_CSS.
+   ============================================================ */
+
+const PORTAL_ORIGIN = 'https://portals.au.edu.pk';
+const START_URL = `${PORTAL_ORIGIN}/qec/p1.aspx`;
+const USAGE_ENDPOINT = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/profile';
+const STORE_KEY = 'qecAutoFiller';
+const LOAD_TIMEOUT_MS = 60000;
+const NARROW_PX = 840;
+
+// Other portal pages, such as the student home page, have no evaluation form.
+if (location.origin !== PORTAL_ORIGIN || !location.pathname.toLowerCase().startsWith('/qec/')) {
+  location.href = START_URL;
+} else if (window.qecBookmark) {
+  window.qecBookmark.show();
+} else {
+  startBookmark();
+}
+
+function startBookmark() {
+  // The run state stays in memory, so a page reload always ends a run.
+  let runState = {};
+  let frame = null;
+  let loadTimer;
+  let hasSubmitted = false;
+  let knownAlerts = new Set();
+  let pendingCount;
+
+  // ── Storage ──────────────────────────────────────────────
+  const isRunKey = key => key.startsWith('qecAuto');
+
+  function readStore() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function get(keys, done) {
+    const all = { ...readStore(), ...runState };
+    const found = Object.fromEntries(keys.filter(key => key in all).map(key => [key, all[key]]));
+    queueMicrotask(() => done(found));
+  }
+
+  function set(values, done) {
+    const saved = {};
+    for (const [key, value] of Object.entries(values)) {
+      (isRunKey(key) ? runState : saved)[key] = value;
+    }
+    let lastError;
+    if (Object.keys(saved).length) {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({ ...readStore(), ...saved }));
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    queueMicrotask(() => {
+      runtime.lastError = lastError;
+      done?.();
+      runtime.lastError = undefined;
+    });
+  }
+
+  // ── chrome.* for the popup and the content script ────────
+  const runtime = {
+    lastError: undefined,
+    async sendMessage(message) {
+      if (message.type === 'QEC_USAGE_OPEN') {
+        pendingCount ??= countBrowser().finally(() => { pendingCount = undefined; });
+        await pendingCount;
+      }
+    }
+  };
+  const popupChrome = {
+    runtime,
+    storage: { local: { get, set }, sync: { get, set } },
+    tabs: {
+      query: (_, done) => done([{ id: 0 }]),
+      update: (_, { url }) => openFrame(url)
+    }
+  };
+  const contentChrome = {
+    runtime,
+    storage: {
+      sync: { get, set },
+      local: {
+        get,
+        set(values, done) {
+          const isEnding = runState.qecAutoMode && values.qecAutoMode === false;
+          if (values.qecAutoLastSubmit) {
+            hasSubmitted = true;
+          }
+          set(values, done);
+          if (isEnding) {
+            endRun();
+          }
+        }
+      }
+    }
+  };
+
+  // One random ID per browser. A failed request uses the same ID on the next open.
+  async function countBrowser() {
+    const { qecUsage = {} } = readStore();
+    if (qecUsage.counted) {
+      return;
+    }
+    const id = qecUsage.id || crypto.randomUUID();
+    set({ qecUsage: { id } });
+    const response = await fetch(USAGE_ENDPOINT, {
+      method: 'POST',
+      body: id,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(5000)
+    });
+    if (response.status === 204) {
+      set({ qecUsage: { id, counted: true } });
+    }
+  }
+
+  // ── Panel ────────────────────────────────────────────────
+  const host = document.createElement('div');
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = `<style>
+    :host { all: initial; }
+    .run { position: fixed; inset: 0; z-index: 2147483000; width: 100%; height: 100%; border: 0; background: #fff; }
+    .panel { position: fixed; top: 12px; left: 12px; z-index: 2147483001; width: 408px; max-width: calc(100vw - 24px);
+      overflow: hidden; border: 1px solid #8c7665; border-radius: 10px; background: #191715; color: #f0dfca;
+      box-shadow: 0 8px 28px rgb(25 23 21 / 40%); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+    .bar { display: flex; align-items: center; gap: 4px; padding-left: 14px; }
+    .bar b { flex: 1; }
+    button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #ffb787; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover { text-decoration: underline; }
+    button:focus-visible { outline: 2px solid #ff9d5e; outline-offset: -4px; }
+    .message { margin: 0; padding: 10px 14px; background: #392622; color: #ffa596; }
+    .popup { display: block; width: 100%; height: min(600px, calc(100vh - 72px)); border: 0; background: #201e1c; }
+    [hidden] { display: none !important; }
+  </style>
+  <section class="panel" aria-label="QEC Auto Filler">
+    <div class="bar"><b>QEC bookmark</b><button type="button" class="toggle" aria-expanded="true">Hide</button><button type="button" class="close">Close</button></div>
+    <p class="message" role="alert" hidden></p>
+    <iframe class="popup" title="QEC Auto Filler settings"></iframe>
+  </section>`;
+  const popup = root.querySelector('.popup');
+  const toggle = root.querySelector('.toggle');
+  const messageBox = root.querySelector('.message');
+
+  function showPopup(isOpen) {
+    popup.hidden = !isOpen;
+    toggle.textContent = isOpen ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  function showMessage(text) {
+    messageBox.textContent = text;
+    messageBox.hidden = !text;
+  }
+
+  // A new document makes the popup read the run state again.
+  function loadPopup() {
+    popup.srcdoc = POPUP_HTML;
+  }
+
+  toggle.addEventListener('click', () => showPopup(popup.hidden));
+  root.querySelector('.close').addEventListener('click', () => {
+    stopRun('');
+    frame?.remove();
+    frame = null;
+    host.remove();
+  });
+
+  // ── Run frame ────────────────────────────────────────────
+  // The portal loads a new page after each form, and that would end a bookmark.
+  // The run uses a frame, so this script stays alive in the page around it.
+  function openFrame(url) {
+    frame?.remove();
+    showMessage('');
+    hasSubmitted = false;
+    knownAlerts = new Set();
+    frame = document.createElement('iframe');
+    frame.className = 'run';
+    frame.title = 'QEC forms';
+    // No allow-modals: a portal alert must not block the page before this script can read it.
+    // The popup permissions let the review link open a normal tab.
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
+    frame.addEventListener('load', onFrameLoad);
+    // An empty frame fires its own load event, so set the address first.
+    frame.src = url;
+    root.prepend(frame);
+    startLoadTimer();
+    if (innerWidth < NARROW_PX) {
+      showPopup(false);
+    }
+  }
+
+  function startLoadTimer() {
+    clearTimeout(loadTimer);
+    loadTimer = setTimeout(() => stopRun('The portal did not answer. Auto fill stopped.'), LOAD_TIMEOUT_MS);
+  }
+
+  function onFrameLoad() {
+    clearTimeout(loadTimer);
+    const page = frame.contentDocument;
+    if (!page || page.location.origin !== PORTAL_ORIGIN) {
+      stopRun('The portal asked for a login or blocked this page. Log in to the portal, then click the bookmark again.');
+      return;
+    }
+
+    const alerts = alertTexts(page);
+    const newAlerts = alerts.filter(text => !knownAlerts.has(text));
+    knownAlerts = new Set(alerts);
+    if (hasSubmitted && runState.qecAutoMode) {
+      hasSubmitted = false;
+      if (newAlerts.length && !newAlerts.some(text => /saved successfully/i.test(text))) {
+        stopRun(`Auto fill stopped. The portal says: ${newAlerts[0]}`);
+        return;
+      }
+      // Get a clean page. The content script stops if the portal still lists the same form.
+      startLoadTimer();
+      page.location.replace(page.location.href.split('#')[0]);
+      return;
+    }
+
+    frame.contentWindow.addEventListener('pagehide', () => {
+      if (runState.qecAutoMode) {
+        startLoadTimer();
+      }
+    });
+    addContentScript(page, INJECT_JS);
+  }
+
+  // The sandbox drops an alert that runs while the page loads, so read it from the page source.
+  function alertTexts(page) {
+    const calls = Array.from(page.scripts)
+      .flatMap(script => Array.from(script.textContent.matchAll(/\balert\(\s*(['"])((?:\\.|(?!\1).)*)\1/g)));
+    return calls.map(call => call[2].replace(/\\[nr]/g, ' ').replace(/\\(.)/g, '$1').trim());
+  }
+
+  function addContentScript(page, before = '') {
+    if (page.getElementById('qec-autofill-fab')) {
+      return;
+    }
+    const style = page.createElement('style');
+    style.textContent = CONTENT_CSS;
+    const script = page.createElement('script');
+    script.textContent = before + CONTENT_JS;
+    page.head.append(style, script);
+  }
+
+  function endRun() {
+    clearTimeout(loadTimer);
+    loadPopup();
+  }
+
+  function stopRun(message) {
+    runState = {};
+    showMessage(message);
+    if (message) {
+      showPopup(true);
+    }
+    endRun();
+  }
+
+  // The frame and the popup read their chrome.* object from here.
+  window.qecBookmark = {
+    popupChrome,
+    contentChrome,
+    show() {
+      if (!host.isConnected) {
+        document.documentElement.append(host);
+        loadPopup();
+      }
+      showPopup(true);
+    }
+  };
+  addContentScript(document);
+  window.qecBookmark.show();
+}

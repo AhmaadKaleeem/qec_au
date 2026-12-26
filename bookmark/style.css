@@ -1,0 +1,616 @@
+/* The look of ahmadkaleem.tech: four flat colours, Young Serif, Hanken Grotesk, square edges. */
+@font-face {
+  font-family: "Young Serif";
+  src: url("young-serif.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Georgia at the width of Young Serif, so the title keeps its size when the file comes late. */
+@font-face {
+  font-family: "Georgia Display";
+  src: local("Georgia");
+  size-adjust: 115%;
+}
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("hanken-grotesk.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --color-main: #fb5018;
+  --color-accent: #1721f2;
+  --color-light: #cf9987;
+  --color-dark: #601f09;
+  --font-display: "Young Serif", "Georgia Display", serif;
+  --nav-height: 64px;
+  --space-section: clamp(56px, 8vw, 120px);
+
+  font: 700 clamp(19px, 1.45vw, 24px)/1.45 "Hanken Grotesk", sans-serif;
+  font-synthesis: none;
+  color: var(--color-dark);
+  background: var(--color-light);
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+blockquote {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(38px, 5.4vw, 88px);
+  line-height: 1;
+}
+
+h3 {
+  font-size: clamp(28px, 2.9vw, 46px);
+  line-height: 1.08;
+}
+
+p {
+  max-width: 36em;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 4px;
+}
+
+.page-width {
+  width: 94%;
+  max-width: 1920px;
+  margin-inline: auto;
+}
+
+section {
+  padding-block: var(--space-section);
+}
+
+.tone-main {
+  color: var(--color-dark);
+  background: var(--color-main);
+}
+
+.tone-light {
+  color: var(--color-dark);
+  background: var(--color-light);
+}
+
+.tone-dark {
+  color: var(--color-light);
+  background: var(--color-dark);
+}
+
+.tone-dark h2 {
+  color: var(--color-main);
+}
+
+.tone-accent {
+  color: var(--color-light);
+  background: var(--color-accent);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  z-index: 2;
+  padding: 12px 16px;
+  color: var(--color-light);
+  background: var(--color-dark);
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-light);
+  font-size: 17px;
+}
+
+.header .page-width,
+.header nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.header a {
+  display: flex;
+  align-items: center;
+  min-height: var(--nav-height);
+  text-decoration: none;
+}
+
+.header a:hover {
+  text-decoration: underline;
+}
+
+.hero {
+  padding-block: 20px clamp(28px, 5svh, 56px);
+}
+
+.hero > .page-width {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: calc(100svh - var(--nav-height) - 20px - clamp(28px, 5svh, 56px));
+}
+
+/* The title is 7.7 em long in Young Serif, so it reaches both edges. */
+h1 {
+  font-size: min(calc(94vw / 7.8), 270px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px 5vw;
+}
+
+.lead {
+  max-width: 20em;
+  font-size: clamp(24px, 2.4vw, 40px);
+  line-height: 1.2;
+}
+
+.panel {
+  display: block;
+  width: auto;
+  height: min(100svh - var(--nav-height) - 94vw / 7.8 - 110px, 644px);
+  min-height: 380px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  margin-block: 24px 16px;
+  padding: 10px 32px;
+  white-space: nowrap;
+  border: 0;
+  color: var(--color-light);
+  background: var(--color-accent);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .18s ease-out;
+}
+
+.button:hover {
+  transform: translateY(-3px);
+}
+
+.button:active {
+  transform: translateY(2px);
+}
+
+.button-line {
+  border: 2px solid currentcolor;
+  color: inherit;
+  background: transparent;
+}
+
+.hero .button {
+  min-height: 84px;
+  padding-inline: 44px;
+  font-size: clamp(24px, 2vw, 32px);
+}
+
+[draggable] {
+  cursor: grab;
+}
+
+kbd {
+  padding: 1px 8px;
+  border: 2px solid currentcolor;
+  font: inherit;
+  font-size: .85em;
+}
+
+.on-phone {
+  display: none;
+}
+
+.steps {
+  margin: clamp(28px, 4vw, 64px) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: clamp(40px, 7vw, 130px) minmax(0, 5fr) minmax(0, 6fr);
+  align-items: baseline;
+  gap: 8px 3vw;
+  padding-block: clamp(20px, 2.4vw, 40px);
+  border-top: 2px solid var(--color-dark);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  font: 400 clamp(38px, 5.4vw, 88px)/1 var(--font-display);
+}
+
+video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: clamp(28px, 4vw, 64px);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 5vw;
+  margin-top: clamp(28px, 4vw, 64px);
+}
+
+.choices p {
+  margin-top: 14px;
+}
+
+blockquote {
+  margin-block: clamp(28px, 4vw, 64px) 24px;
+  font-size: clamp(30px, 4.1vw, 76px);
+  line-height: 1.08;
+}
+
+blockquote p {
+  max-width: 24em;
+}
+
+blockquote p + p {
+  margin-top: .5em;
+}
+
+blockquote.long {
+  font-size: clamp(24px, 2.6vw, 48px);
+  line-height: 1.2;
+}
+
+/* The slides share one cell, so the tallest one sets the height and the page does not move. */
+.slides {
+  display: grid;
+  overflow: hidden;
+}
+
+.slides figure {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: transform .5s ease-out, opacity .35s ease-out, visibility .5s;
+}
+
+.slides .before,
+.slides .after {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.slides .before {
+  transform: translateX(-12%);
+}
+
+.slides .after {
+  transform: translateX(12%);
+}
+
+.slide-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 28px;
+}
+
+.slide-controls[hidden] {
+  display: none;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.review-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px 5vw;
+  margin-top: clamp(40px, 5vw, 80px);
+}
+
+.review-columns h3,
+.review-columns h3 + p {
+  margin-bottom: 16px;
+}
+
+form {
+  scroll-margin-top: 24px;
+}
+
+label {
+  display: block;
+  margin: 8px 0;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+}
+
+input:not([type="radio"]),
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid var(--color-dark);
+  border-radius: 0;
+  color: var(--color-dark);
+  background: transparent;
+  font: inherit;
+  font-weight: 500;
+  resize: vertical;
+}
+
+input[type="radio"] {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+/* A link to the name box also shows the heading of the form. */
+#reviewName {
+  scroll-margin-top: 220px;
+}
+
+[aria-invalid="true"] {
+  border-width: 4px;
+}
+
+/* The line stays when it is empty, so the button does not move away from a click. */
+.error {
+  min-height: 1.45em;
+  margin-top: 8px;
+}
+
+.button:disabled {
+  cursor: wait;
+}
+
+.review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-list li {
+  padding-block: 20px;
+  border-top: 2px solid var(--color-dark);
+  overflow-wrap: anywhere;
+}
+
+.review-list .author {
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.tone-main h2 + .lead {
+  max-width: 28em;
+  margin-top: 28px;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 32px;
+}
+
+.faq {
+  margin-top: clamp(20px, 3vw, 48px);
+}
+
+details {
+  border-top: 2px solid color-mix(in srgb, var(--color-light) 33%, transparent);
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: clamp(16px, 1.7vw, 28px);
+  font: 400 clamp(24px, 2.6vw, 42px)/1.12 var(--font-display);
+  letter-spacing: -.02em;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: "+";
+  font-family: "Hanken Grotesk", sans-serif;
+  transition: rotate .3s ease-out;
+}
+
+summary:hover {
+  color: var(--color-main);
+}
+
+details[open] summary::after {
+  rotate: 45deg;
+}
+
+details p {
+  padding-bottom: 20px;
+  font-weight: 500;
+}
+
+form .button {
+  margin-top: 0;
+}
+
+.slide-controls .button {
+  min-height: 48px;
+  margin-top: 0;
+  padding: 8px 18px;
+}
+
+details .button {
+  margin-top: 0;
+}
+
+footer {
+  padding-block: 32px;
+}
+
+footer .page-width {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+}
+
+@media (max-width: 760px) {
+  section {
+    padding-block: 56px;
+  }
+
+  h1 {
+    font-size: calc(94vw / 5.6);
+    line-height: 1.08;
+  }
+
+  h1 span {
+    display: block;
+  }
+
+  .hero > .page-width {
+    min-height: 0;
+  }
+
+  .hero-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .panel {
+    width: min(100%, 400px);
+    height: auto;
+  }
+
+  .steps li {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .steps p {
+    grid-column: 2;
+  }
+
+  .choices,
+  .review-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .header nav {
+    gap: 16px;
+  }
+
+  .header [href="#steps"],
+  .header [href="#extension"] {
+    display: none;
+  }
+}
+
+/* A phone has no bookmarks bar to drag to. */
+@media (hover: none) and (pointer: coarse), (max-width: 600px) {
+  .on-laptop {
+    display: none;
+  }
+
+  .on-phone {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+
+  .button,
+  .slides figure,
+  summary::after {
+    transition: none;
+  }
+}

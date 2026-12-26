@@ -1,0 +1,79 @@
+// Builds the bookmark link and its page into dist/bookmark.
+// Run: node bookmark/build.mjs
+import { exec } from 'node:child_process';
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '..');
+const outDir = path.join(root, 'dist/bookmark');
+// Firefox rejects a longer bookmark address.
+const MAX_LINK_CHARS = 65536;
+
+const read = file => readFileSync(path.join(root, file), 'utf8');
+
+function minify(source, loader = 'js') {
+  const command = `npx --yes esbuild@0.25.12 --minify --charset=ascii --loader=${loader}`;
+  return new Promise((resolve, reject) => {
+    const child = exec(command, (error, output) => (error ? reject(error) : resolve(output.trim())));
+    child.stdin.end(source);
+  });
+}
+
+function replaceOnce(text, from, to) {
+  if (text.split(from).length !== 2) {
+    throw new Error(`Expected one match: ${from}`);
+  }
+  return text.replace(from, () => to);
+}
+
+async function buildPopup() {
+  const css = read('popup/popup.css').replace(/@font-face\s*{[^}]*}/, '')
+    + '.developer { grid-template-columns: 1fr; }';
+  const popupSource = `(chrome => { ${read('content/settings.js')}\n${read('popup/popup.js')} })(parent.qecBookmark.popupChrome);`;
+  const [style, script] = await Promise.all([minify(css, 'css'), minify(popupSource)]);
+  let html = read('popup/popup.html');
+  html = replaceOnce(html, '<link rel="stylesheet" href="popup.css">', `<style>${style}</style>`);
+  html = replaceOnce(html, '<script src="../content/settings.js" defer></script>', '');
+  html = replaceOnce(html, '<script src="popup.js" defer></script>', '');
+  html = replaceOnce(html, 'Opening the extension counts this browser profile once.', 'Opening the bookmark on the portal counts this browser once.');
+  html = replaceOnce(html, 'The extension fills', 'The bookmark fills');
+  html = replaceOnce(html, 'aria-label="Extension information"', 'aria-label="Bookmark information"');
+  // A bookmark has no files, so the logo goes in as data.
+  const logo = readFileSync(path.join(root, 'icons/icon48.png'), 'base64');
+  html = replaceOnce(html, '../icons/icon48.png', `data:image/png;base64,${logo}`);
+  // The portrait would make the link too long.
+  html = html.replace(/<img src="ahmad[^>]*>/g, '').replace(/>\s+</g, '> <').replace(/\s*\n\s*/g, ' ');
+  if (/extension/i.test(html)) {
+    throw new Error('The popup text still names the extension.');
+  }
+  return replaceOnce(html, '</body>', `<script>${script}</script></body>`);
+}
+
+async function buildLink() {
+  const content = `(chrome => { ${read('content/settings.js')}\n${read('content/content.js')} })(parent.qecBookmark.contentChrome);`;
+  const [popupHtml, contentJs, injectJs, contentCss] = await Promise.all([
+    buildPopup(),
+    minify(content),
+    minify(read('content/inject.js')),
+    minify(read('content/content.css'), 'css')
+  ]);
+  const parts = { POPUP_HTML: popupHtml, CONTENT_JS: contentJs, INJECT_JS: `${injectJs}\n`, CONTENT_CSS: contentCss };
+  const constants = Object.entries(parts).map(([name, text]) => `const ${name} = ${JSON.stringify(text)};`).join('\n');
+  const code = await minify(`(() => { ${constants}\n${read('bookmark/runner.js')} })();`);
+  const link = `javascript:${code.replace(/[%#"\t\r\n]/g, encodeURIComponent)}`;
+  if (link.length > MAX_LINK_CHARS) {
+    throw new Error(`The link has ${link.length} characters. The limit is ${MAX_LINK_CHARS}.`);
+  }
+  return link;
+}
+
+const link = await buildLink();
+const attribute = link.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+mkdirSync(outDir, { recursive: true });
+writeFileSync(path.join(outDir, 'index.html'), replaceOnce(read('bookmark/index.html'), '{{BOOKMARK_LINK}}', attribute));
+for (const file of ['style.css', 'reviews.js', 'panel.webp', 'demo.mp4', 'demo.webp', 'young-serif.woff2', 'hanken-grotesk.woff2', 'fonts-OFL.txt']) {
+  cpSync(path.join(root, 'bookmark', file), path.join(outDir, file));
+}
+cpSync(path.join(root, 'icons/icon128.png'), path.join(outDir, 'icon.png'));
+writeFileSync(path.join(outDir, '.nojekyll'), '');
+console.log(`Bookmark link: ${link.length} characters`);
