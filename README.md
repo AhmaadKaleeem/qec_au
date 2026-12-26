@@ -1,27 +1,50 @@
 # QEC Auto Filler
 
-QEC Auto Filler is a browser extension for Air University students. It fills and submits your QEC evaluation forms with the answers you choose once.
+QEC Auto Filler fills and submits the QEC evaluation forms of Air University students. You choose your answers once.
 
-![How to install QEC Auto Filler](docs/how-to-use.gif)
+There are two versions. Both use the same settings and fill the same forms.
+
+| | Bookmark | Browser extension |
+| --- | --- | --- |
+| Setup | Drag one button | Download, extract and load a folder |
+| Where it opens | On the QEC portal page | From the browser toolbar |
+| Get it | [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/) | [Latest release](https://github.com/AhmaadKaleeem/qec_au/releases/latest) |
+
+Use one version, not both. You need a laptop or PC. Neither version works on a phone.
+
+## Bookmark
+
+[![How the QEC Auto Filler bookmark works](docs/bookmark.gif)](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/bookmark.mp4)
+
+[Watch the bookmark video with sound](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/bookmark.mp4) (24 seconds).
+
+### Use it
+
+1. On your laptop, open [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/).
+2. Drag the blue **QEC Auto Filler** button to your bookmarks bar. If you do not see the bar, press `Ctrl` + `Shift` + `B`.
+3. Click the bookmark. It opens the QEC portal.
+4. Log in to the portal.
+5. Find the QEC form in the menu on the left side and open it.
+6. Click the bookmark again. The panel opens on the page.
+7. Choose your answer, then click **Fill all forms**.
+
+You add the bookmark once. One student said the forms were "actually done in under 2 minutes".
+
+To update the bookmark, delete it and drag the button again.
+
+### How it works
+
+The bookmark holds the full program, so there is nothing to install. It runs only when you click it. It adds the panel to the QEC page and fills the forms inside that page. Your browser stores your answers for the portal site.
+
+## Browser extension
+
+[![How to install the QEC Auto Filler extension](docs/how-to-use.gif)](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/how-to-use.mp4)
 
 Videos: [how to install](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/how-to-use.mp4) and [how it works](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/how-it-works.mp4).
 
-## What it does
+### Install it
 
-* Fills all three forms: course evaluation, teacher evaluation and online learning.
-* Gives every question one answer, A to D.
-* Lets you change single questions on each form.
-* Lets you rate one teacher or course differently.
-* Writes the required comments. You can edit them or pick a ready comment.
-* Stops by itself when the portal shows an error or does not save a form.
-
-In a recorded run on the portal, each form took 6 to 7 seconds.
-
-## Install
-
-You need a laptop or PC with Chrome, Edge or Brave, version 111 or later. The extension does not work on a phone.
-
-The extension is not in the Chrome Web Store. Install it by hand.
+You need Chrome, Edge or Brave, version 111 or later. The extension is not in the Chrome Web Store. Install it by hand.
 
 1. Download `qec-auto-filler.zip` from the [latest release](https://github.com/AhmaadKaleeem/qec_au/releases/latest).
 2. Right click the zip and click **Extract All**. Choose a folder that you will keep.
@@ -32,35 +55,49 @@ The extension is not in the Chrome Web Store. Install it by hand.
 
 Do not delete the folder. The browser needs it while the extension is installed.
 
-## Use
+### Use it
 
 1. Log in to the QEC portal.
-2. Open the extension and choose your answer under **Your answer to every question**.
-3. Optional. Open a form under **Your three forms** to change a question or a comment.
-4. Optional. Add an exception under **Rate a teacher differently**.
-5. Click **Fill all forms**.
+2. Find the QEC form in the menu on the left side and open it.
+3. Open the extension and choose your answer.
+4. Click **Fill all forms**.
 
-**Fill all forms submits your evaluations. You cannot undo a submitted form.** Check your answers first.
+## Fill the forms
 
-To check one form before you send it, open the form and click **Fill QEC** on the page. **Fill QEC** fills the form and does not submit it.
+Both versions fill all three forms: course evaluation, teacher evaluation and online learning. In a recorded run of the extension on the portal, each form took 6 to 7 seconds.
 
-Use **Pause** or **Stop** in the popup at any time.
+* **Fill all forms** submits every evaluation. **You cannot undo a submitted form.** Check your answers first.
+* **Fill QEC** is a button on the form page. It fills the open form and does not submit it.
+* **Pause** and **Stop** work at any time.
+* The run stops by itself when the portal shows an error or does not save a form.
 
-### Exceptions
+### Change some answers
 
-A changed question turns orange. All other questions keep your main answer.
+Open a form under **Your three forms** to change a question or a comment. A changed question turns orange. All other questions keep your main answer.
 
 For one teacher or course, click **Add a teacher or course**. Type part of the name. Choose the answer, the questions or the comments that differ. Click **Save**.
 
 ## Your data
 
-The browser stores your answers and comments in extension storage. If browser sync is on, the browser syncs them.
+Your browser stores your answers and comments. If browser sync is on, the browser syncs the settings of the extension.
 
-The first time you open the popup, the extension sends one random ID to the developer's usage counter. The counter stores the ID and the date. It does not receive your name, answers, comments or portal pages. The hosting provider, Cloudflare, handles standard connection data such as IP addresses.
+The first time you open either version, it sends one random ID to the developer's usage counter. The counter stores the ID and the date. It does not receive your name, answers, comments or portal pages.
+
+If you post a review on [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/#reviews), the server stores your name, your text, the version you used and the time. The review shows on the page. It has a different random ID.
+
+The hosting providers, Cloudflare and GitHub Pages, handle standard connection data such as IP addresses.
 
 ## Development
 
-Load the repository folder with **Load unpacked**. Run the tests with Node.js.
+`content/` and `popup/` hold the code of both versions. `bookmark/` holds the page and the code that only the bookmark needs.
+
+To run the extension, load the repository folder with **Load unpacked**. To build the bookmark page into `dist/bookmark`, run:
+
+```sh
+node bookmark/build.mjs
+```
+
+Run the tests with Node.js:
 
 ```sh
 node --test tests/settings.test.js
