@@ -1,5 +1,7 @@
 # QEC Auto Filler
 
+[Portfolio](https://www.ahmadkaleem.tech/) | [LinkedIn](https://www.linkedin.com/in/ahmadkaleembhatti/) | [GitHub](https://github.com/AhmaadKaleeem)
+
 QEC Auto Filler fills and submits the QEC evaluation forms of Air University students. You choose your answers once.
 
 There are two versions. Both use the same settings and fill the same forms.
@@ -112,3 +114,4 @@ node --test tests/settings.test.js
 This project is provided "as is" for educational purposes. You can use and change it for your personal needs.
 
 Developed by [Ahmad Kaleem Bhatti](https://www.ahmadkaleem.tech/) (BSCSeve-F-24-A).
+Read [how it was built](https://www.ahmadkaleem.tech/case/qec-auto-filler).
