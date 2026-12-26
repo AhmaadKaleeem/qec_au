@@ -460,7 +460,7 @@ input[type="radio"] {
   display: none !important;
 }
 
-.finished {
+.source {
   display: block;
   margin-top: 4px;
   color: var(--color-accent);

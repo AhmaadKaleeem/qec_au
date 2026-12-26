@@ -8,7 +8,6 @@ const MAX_SLIDES = 8;
 const SLIDE_MS = 5000;
 const LONG_REVIEW_CHARS = 120;
 const MIN_REVIEW_CHARS = 10;
-const FINISHED_LABEL = 'Posted after a finished run';
 
 const section = document.getElementById('reviews');
 const list = document.getElementById('reviewList');
@@ -37,17 +36,15 @@ let slideIndex = 0;
 let slideTimer;
 let isPaused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function addLabel(author, isFinished) {
-  if (isFinished) {
-    const label = document.createElement('span');
-    label.className = 'finished';
-    label.textContent = FINISHED_LABEL;
-    author.append(label);
-  }
+function sourceText(used, isFinished) {
+  return isFinished ? `Through a live ${used} run` : `Through the ${used}`;
 }
 
-function sourceText(used, isFinished) {
-  return isFinished ? `through a live ${used} run` : `through the ${used}`;
+function addSource(author, used, isFinished) {
+  const source = document.createElement('span');
+  source.className = 'source';
+  source.textContent = sourceText(used, isFinished);
+  author.append(source);
 }
 
 function reviewItem({ name, department, text, used, finished, date }) {
@@ -56,8 +53,8 @@ function reviewItem({ name, department, text, used, finished, date }) {
   quote.textContent = text;
   const author = document.createElement('p');
   author.className = 'author';
-  author.textContent = `${name}, ${department}, ${sourceText(used, finished)}, ${dateFormat.format(new Date(date))}`;
-  addLabel(author, finished);
+  author.textContent = `${name}, ${department}, ${dateFormat.format(new Date(date))}`;
+  addSource(author, used, finished);
   item.append(quote, author);
   return item;
 }
@@ -70,8 +67,8 @@ function reviewSlide({ name, department, text, used, finished }) {
   quote.classList.toggle('long', text.length > LONG_REVIEW_CHARS);
   quote.append(paragraph);
   const author = document.createElement('figcaption');
-  author.textContent = `${name}, ${department}, ${sourceText(used, finished)}`;
-  addLabel(author, finished);
+  author.textContent = `${name}, ${department}`;
+  addSource(author, used, finished);
   slide.append(quote, author);
   return slide;
 }
@@ -90,8 +87,7 @@ function showSlide(index) {
 function updateSlideTimer() {
   clearInterval(slideTimer);
   pauseButton.textContent = isPaused ? 'Play' : 'Pause';
-  const isBusy = slides.matches(':hover') || slideControls.matches(':hover');
-  if (!isPaused && !isBusy && isInView && !document.hidden && slides.children.length > 1) {
+  if (!isPaused && isInView && !document.hidden && slides.children.length > 1) {
     slideTimer = setInterval(() => showSlide(slideIndex + 1), SLIDE_MS);
   }
 }
@@ -221,7 +217,7 @@ form.addEventListener('submit', async (event) => {
       save({ id, ...result });
       useSaved(result);
       formStatus.textContent = result.finished
-        ? `Your review is on the page with the label “${FINISHED_LABEL}”. Thank you.`
+        ? `Your review is on the page with the label “${sourceText(form.elements.used.value, true)}”. Thank you.`
         : 'Your review is on the page. Thank you.';
       await loadReviews();
     } else {
@@ -261,10 +257,6 @@ pauseButton.addEventListener('click', () => {
   isPaused = !isPaused;
   updateSlideTimer();
 });
-for (const part of [slides, slideControls]) {
-  part.addEventListener('mouseenter', updateSlideTimer);
-  part.addEventListener('mouseleave', updateSlideTimer);
-}
 
 showAll.addEventListener('click', () => {
   isExpanded = true;
