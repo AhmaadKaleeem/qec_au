@@ -23,7 +23,7 @@ Use one version, not both. You need a laptop or PC. Neither version works on a p
 ### Use it
 
 1. On your laptop, open [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/).
-2. Drag the blue **QEC Auto Filler** button to your bookmarks bar. If you do not see the bar, press `Ctrl` + `Shift` + `B`.
+2. Drag the blue **QEC Auto Filler** button to your bookmarks bar. If you do not see the bar, press `Ctrl` + `Shift` + `B`. In Opera and Opera GX, press `Alt` + `P`, search for “bookmarks bar” and turn on **Show bookmarks bar**.
 3. Click the bookmark. It opens the QEC portal.
 4. Log in to the portal.
 5. Find the QEC form in the menu on the left side and open it.

@@ -52,7 +52,7 @@
             <div class="on-laptop">
               <a class="button" id="bookmark" draggable="true" href="{{BOOKMARK_LINK}}">QEC Auto Filler</a>
               <p id="dragHint" role="status">Hold this button and drag it to the bookmarks bar, under the web address.</p>
-              <p>Can’t see the bar? Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd></p>
+              <p id="barHint">Can’t see the bar? Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd></p>
             </div>
             <div class="on-phone">
               <button type="button" class="button" id="copyPage">Copy this page link</button>
@@ -242,7 +242,7 @@
           </details>
           <details>
             <summary>What is a bookmark, and where is the bookmarks bar?</summary>
-            <p>A bookmark is a button that you save in your browser. The bookmarks bar is the strip under the box where you type a web address. If you do not see it, press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd>. The same keys hide it again.</p>
+            <p>A bookmark is a button that you save in your browser. The bookmarks bar is the strip under the box where you type a web address. If you do not see it, press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd>. The same keys hide it again. In Opera and Opera GX, press <kbd>Alt</kbd> <kbd>P</kbd>, search for “bookmarks bar” and turn on <b>Show bookmarks bar</b>.</p>
           </details>
           <details>
             <summary>What are the QEC forms at Air University?</summary>
@@ -319,6 +319,11 @@
   <script>
     const bookmark = document.getElementById('bookmark');
     const dragHint = document.getElementById('dragHint');
+
+    // Opera hides the bar, and Ctrl Shift B opens its bookmarks manager.
+    if (navigator.userAgent.includes('OPR/')) {
+      document.getElementById('barHint').innerHTML = 'Can’t see the bar? In Opera, press <kbd>Alt</kbd> <kbd>P</kbd>, search for “bookmarks bar” and turn on <b>Show bookmarks bar</b>.';
+    }
 
     async function copy(text, status, done) {
       try {
