@@ -35,6 +35,7 @@ let isPaused = reducedMotion.matches;
 let isStripInView = false;
 let isMoving = false;
 let stepTimer;
+const stripItems = new Map();
 
 function sourceText(used, isFinished) {
   return isFinished ? `Through a live ${used} run` : `Through the ${used}`;
@@ -67,7 +68,6 @@ function reviewItem({ name, department, text, used, finished, date }) {
 
 function stripItem({ name, department, text, used, finished }) {
   const item = document.createElement('li');
-  item.className = 'from-server';
   const quote = document.createElement('blockquote');
   quote.classList.toggle('long', text.length > LONG_REVIEW_CHARS);
   const paragraph = document.createElement('p');
@@ -80,10 +80,31 @@ function stripItem({ name, department, text, used, finished }) {
 }
 
 // The reviews that came by message are in the page. The reviews from the server follow them.
+// A review that arrives later slides in as the first one.
 async function renderStrip() {
   await Promise.all(track.getAnimations().map((animation) => animation.finished));
-  track.querySelectorAll('.from-server').forEach((item) => item.remove());
-  track.append(...reviews.map(stripItem));
+  const isFirstLoad = !stripItems.size;
+  const latest = new Map(reviews.map((review) => [JSON.stringify(review), review]));
+  for (const [key, item] of stripItems) {
+    if (!latest.has(key)) {
+      item.remove();
+      stripItems.delete(key);
+    }
+  }
+  const added = [];
+  for (const [key, review] of latest) {
+    if (!stripItems.has(key)) {
+      const item = stripItem(review);
+      stripItems.set(key, item);
+      added.push(item);
+    }
+  }
+  if (isFirstLoad) {
+    track.append(...added);
+  } else if (added.length) {
+    track.append(...added.reverse());
+    moveStrip(false);
+  }
 }
 
 // The reviews go in a row on a laptop and in a column on a phone, so measure both directions.
@@ -133,12 +154,9 @@ async function loadReviews() {
       throw new Error(`Status ${response.status}`);
     }
     const { reviews: latest } = await response.json();
-    const isNew = JSON.stringify(latest) !== JSON.stringify(reviews);
     reviews = latest;
     render();
-    if (isNew) {
-      renderStrip();
-    }
+    renderStrip();
   } catch {
     // Keep the reviews that are on the page. The next refresh tries again.
     if (!reviews.length) {
@@ -306,7 +324,7 @@ showAll.addEventListener('click', () => {
 // Ask the server only while a person can see the reviews.
 function updateRefresh() {
   clearInterval(refreshTimer);
-  if (isInView && !document.hidden) {
+  if ((isInView || isStripInView) && !document.hidden) {
     loadReviews();
     refreshTimer = setInterval(loadReviews, REFRESH_MS);
   }
@@ -317,9 +335,7 @@ new IntersectionObserver(([entry]) => {
 }, { rootMargin: '300px' }).observe(section);
 new IntersectionObserver(([entry]) => {
   isStripInView = entry.isIntersecting;
-  if (isStripInView && !reviews.length) {
-    loadReviews();
-  }
+  updateRefresh();
   updateStepTimer();
 }).observe(strip);
 document.addEventListener('visibilitychange', () => {
