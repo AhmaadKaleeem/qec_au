@@ -34,6 +34,7 @@
   color: var(--color-dark);
   background: var(--color-light);
   scroll-behavior: smooth;
+  scrollbar-color: var(--color-dark) var(--color-light);
   scroll-padding-top: var(--nav-height);
   -webkit-font-smoothing: antialiased;
 }
@@ -186,7 +187,8 @@ section {
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  min-height: calc(100svh - var(--nav-height) - 20px - clamp(28px, 5svh, 56px));
+  /* The last part leaves the start of the reviews in view. */
+  min-height: calc(100svh - var(--nav-height) - 20px - 110px - clamp(28px, 5svh, 56px));
 }
 
 /* The title is 7.7 em long in Young Serif, so it reaches both edges. */
@@ -198,6 +200,7 @@ h1 {
 
 .hero-foot {
   display: flex;
+  flex: 1;
   align-items: flex-end;
   justify-content: space-between;
   gap: 32px 5vw;
@@ -212,7 +215,7 @@ h1 {
 .panel {
   display: block;
   width: auto;
-  height: min(100svh - var(--nav-height) - 94vw / 7.8 - 110px, 644px);
+  height: min(100svh - var(--nav-height) - 94vw / 7.8 - 190px, 644px);
   min-height: 380px;
 }
 
@@ -308,57 +311,77 @@ video {
   margin-top: 14px;
 }
 
-blockquote {
-  margin-block: clamp(28px, 4vw, 64px) 24px;
-  font-size: clamp(30px, 4.1vw, 76px);
-  line-height: 1.08;
+.review-strip {
+  padding-block: clamp(28px, 3vw, 56px);
 }
 
-blockquote p {
-  max-width: 24em;
-}
-
-blockquote p + p {
-  margin-top: .5em;
-}
-
-blockquote.long {
-  font-size: clamp(24px, 2.6vw, 48px);
-  line-height: 1.2;
-}
-
-/* The slides share one cell, so the tallest one sets the height and the page does not move. */
-.slides {
-  display: grid;
-  overflow: hidden;
-}
-
-.slides figure {
-  grid-area: 1 / 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  transition: transform .6s ease-in-out, visibility .6s;
-}
-
-.slides .before,
-.slides .after {
-  visibility: hidden;
-}
-
-.slides .before {
-  transform: translateX(-100%);
-}
-
-.slides .after {
-  transform: translateX(100%);
-}
-
-.slide-controls {
+.strip-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  margin-top: 28px;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.strip-head h2 {
+  font-size: clamp(28px, 2.9vw, 46px);
+}
+
+.strip-controls {
+  display: flex;
+  gap: 12px;
+}
+
+.strip-controls .button {
+  min-height: 48px;
+  margin: 0;
+  padding-inline: 18px;
+  font-size: 17px;
+}
+
+.strip-window {
+  margin-top: clamp(20px, 2vw, 36px);
+  overflow: hidden;
+}
+
+.strip-track {
+  --strip-gap: clamp(24px, 3vw, 56px);
+
+  display: grid;
+  grid-auto-columns: calc((100% - 2 * var(--strip-gap)) / 3);
+  grid-auto-flow: column;
+  gap: var(--strip-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strip-track li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 2px solid;
+  overflow-wrap: anywhere;
+}
+
+.strip-track blockquote {
+  margin: 0;
+  font-size: clamp(24px, 2.2vw, 40px);
+  line-height: 1.15;
+}
+
+.strip-track .author {
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  font-size: 17px;
+}
+
+.strip-track .author .source {
+  padding: 0;
+  text-align: right;
 }
 
 .text-link {
@@ -500,10 +523,6 @@ input[type="radio"] {
   text-decoration: none;
 }
 
-.slides .name {
-  font-size: 1.2em;
-}
-
 .tone-main h2 + .lead,
 .tone-light h2 + .lead {
   max-width: 28em;
@@ -564,12 +583,6 @@ form .button {
   margin-top: 0;
 }
 
-.slide-controls .button {
-  min-height: 48px;
-  margin-top: 0;
-  padding: 8px 18px;
-}
-
 details .button {
   margin-top: 0;
 }
@@ -612,6 +625,23 @@ footer .page-width {
   .panel {
     width: min(100%, 400px);
     height: auto;
+  }
+
+  /* Three reviews stay in view, so each one is there for 6 seconds. */
+  .strip-window {
+    height: 516px;
+  }
+
+  .strip-track {
+    grid-auto-flow: row;
+    grid-auto-rows: 160px;
+    grid-auto-columns: auto;
+    gap: 18px;
+  }
+
+  .strip-track li {
+    gap: 8px;
+    padding-top: 14px;
   }
 
   .steps li {
@@ -674,7 +704,6 @@ footer .page-width {
   }
 
   .button,
-  .slides figure,
   summary::after {
     transition: none;
   }

@@ -4,8 +4,9 @@ const REVIEW_KEY = 'qecReview';
 const REFRESH_MS = 30000;
 const REQUEST_TIMEOUT_MS = 10000;
 const FIRST_SHOWN = 6;
-const SLIDE_MS = 4000;
-const LONG_REVIEW_CHARS = 120;
+const STEP_MS = 2000;
+const MOVE_MS = 600;
+const SWIPE_PX = 40;
 const MIN_REVIEW_CHARS = 10;
 
 const section = document.getElementById('reviews');
@@ -17,23 +18,22 @@ const nameInput = document.getElementById('reviewName');
 const textInput = document.getElementById('reviewText');
 const departmentInput = document.getElementById('reviewDepartment');
 const usedField = document.getElementById('reviewUsed');
-const slides = document.getElementById('reviewSlides');
-const slideControls = document.getElementById('slideControls');
-const slideCount = document.getElementById('slideCount');
+const strip = document.getElementById('reviewStrip');
+const track = document.getElementById('stripTrack');
 const pauseButton = document.getElementById('pauseReviews');
 const formStatus = document.getElementById('reviewStatus');
 const submitButton = form.querySelector('button');
-// These reviews came by message, so they are in the page and not on the server.
-const messageSlides = [...slides.children];
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 let reviews = [];
 let isExpanded = false;
 let isInView = false;
 let refreshTimer;
-let slideIndex = 0;
-let slideTimer;
-let isPaused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let isPaused = reducedMotion.matches;
+let isStripInView = false;
+let isMoving = false;
+let stepTimer;
 
 function sourceText(used, isFinished) {
   return isFinished ? `Through a live ${used} run` : `Through the ${used}`;
@@ -64,43 +64,38 @@ function reviewItem({ name, department, text, used, finished, date }) {
   return item;
 }
 
-function reviewSlide({ name, department, text, used, finished }) {
-  const slide = document.createElement('figure');
-  const quote = document.createElement('blockquote');
-  const paragraph = document.createElement('p');
-  paragraph.textContent = `“${text}”`;
-  quote.classList.toggle('long', text.length > LONG_REVIEW_CHARS);
-  quote.append(paragraph);
-  const author = document.createElement('figcaption');
-  fillAuthor(author, name, department, sourceText(used, finished));
-  slide.append(quote, author);
-  return slide;
-}
-
-function showSlide(index) {
-  const all = [...slides.children];
-  slideIndex = (index + all.length) % all.length;
-  all.forEach((slide, i) => {
-    slide.classList.toggle('before', i < slideIndex);
-    slide.classList.toggle('after', i > slideIndex);
-    slide.inert = i !== slideIndex;
-  });
-  slideCount.textContent = `${slideIndex + 1} of ${all.length}`;
-}
-
-function updateSlideTimer() {
-  clearInterval(slideTimer);
-  pauseButton.textContent = isPaused ? 'Play' : 'Pause';
-  if (!isPaused && isInView && !document.hidden && slides.children.length > 1) {
-    slideTimer = setInterval(() => showSlide(slideIndex + 1), SLIDE_MS);
+// The reviews go in a row on a laptop and in a column on a phone, so measure both directions.
+async function moveStrip(isForward) {
+  if (isMoving) {
+    return;
   }
+  isMoving = true;
+  const [first, second] = track.children;
+  const from = first.getBoundingClientRect();
+  const to = second.getBoundingClientRect();
+  const away = `translate(${from.left - to.left}px, ${from.top - to.top}px)`;
+  const options = { duration: reducedMotion.matches ? 0 : MOVE_MS, easing: 'cubic-bezier(.22, 1, .36, 1)' };
+  if (isForward) {
+    await track.animate({ transform: ['none', away] }, options).finished;
+    track.append(first);
+  } else {
+    track.prepend(track.lastElementChild);
+    await track.animate({ transform: [away, 'none'] }, options).finished;
+  }
+  isMoving = false;
 }
 
-function renderSlides() {
-  slides.replaceChildren(...reviews.map(reviewSlide), ...messageSlides);
-  slideControls.hidden = slides.children.length < 2;
-  showSlide(0);
-  updateSlideTimer();
+function updateStepTimer() {
+  clearInterval(stepTimer);
+  pauseButton.textContent = isPaused ? 'Play' : 'Pause';
+  if (!isPaused && isStripInView && !document.hidden) {
+    stepTimer = setInterval(() => {
+      // A mouse on a review means that a person reads it.
+      if (!(matchMedia('(hover: hover)').matches && track.matches(':hover'))) {
+        moveStrip(true);
+      }
+    }, STEP_MS);
+  }
 }
 
 function render() {
@@ -116,13 +111,8 @@ async function loadReviews() {
       throw new Error(`Status ${response.status}`);
     }
     const { reviews: latest } = await response.json();
-    const isNew = JSON.stringify(latest) !== JSON.stringify(reviews);
     reviews = latest;
     render();
-    // An unchanged list must not send the slides back to the start.
-    if (isNew) {
-      renderSlides();
-    }
   } catch {
     // Keep the reviews that are on the page. The next refresh tries again.
     if (!reviews.length) {
@@ -250,16 +240,28 @@ for (const [input, findError] of [[nameInput, nameError], [departmentInput, depa
 usedField.addEventListener('change', () => showError(usedField, ''));
 
 document.getElementById('previousReview').addEventListener('click', () => {
-  showSlide(slideIndex - 1);
-  updateSlideTimer();
+  moveStrip(false);
+  updateStepTimer();
 });
 document.getElementById('nextReview').addEventListener('click', () => {
-  showSlide(slideIndex + 1);
-  updateSlideTimer();
+  moveStrip(true);
+  updateStepTimer();
 });
 pauseButton.addEventListener('click', () => {
   isPaused = !isPaused;
-  updateSlideTimer();
+  updateStepTimer();
+});
+
+let touchStart;
+track.addEventListener('touchstart', ({ touches: [touch] }) => {
+  touchStart = touch.clientX;
+}, { passive: true });
+track.addEventListener('touchend', ({ changedTouches: [touch] }) => {
+  const distance = touch.clientX - touchStart;
+  if (Math.abs(distance) > SWIPE_PX) {
+    moveStrip(distance < 0);
+    updateStepTimer();
+  }
 });
 
 showAll.addEventListener('click', () => {
@@ -269,7 +271,6 @@ showAll.addEventListener('click', () => {
 
 // Ask the server only while a person can see the reviews.
 function updateRefresh() {
-  updateSlideTimer();
   clearInterval(refreshTimer);
   if (isInView && !document.hidden) {
     loadReviews();
@@ -280,9 +281,15 @@ new IntersectionObserver(([entry]) => {
   isInView = entry.isIntersecting;
   updateRefresh();
 }, { rootMargin: '300px' }).observe(section);
-document.addEventListener('visibilitychange', updateRefresh);
+new IntersectionObserver(([entry]) => {
+  isStripInView = entry.isIntersecting;
+  updateStepTimer();
+}).observe(strip);
+document.addEventListener('visibilitychange', () => {
+  updateRefresh();
+  updateStepTimer();
+});
 
-renderSlides();
 useSaved(readSaved());
 const address = new URL(location.href);
 const usedNow = address.searchParams.get('used');
