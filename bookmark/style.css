@@ -622,16 +622,7 @@ input[type="radio"] {
 }
 
 .latest-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: 16px;
-}
-
-.latest-head h3 {
-  margin: 0;
+  margin: 0 0 16px;
 }
 
 /* The hide button stays in view in the long list. */
