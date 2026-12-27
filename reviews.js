@@ -35,7 +35,6 @@ const classInput = document.getElementById('reviewClass');
 const usedField = document.getElementById('reviewUsed');
 const strip = document.getElementById('reviewStrip');
 const track = document.getElementById('stripTrack');
-const pauseButtons = [document.getElementById('pauseReviews'), document.getElementById('pauseLatest')];
 const reviewCount = document.getElementById('reviewCount');
 const formStatus = document.getElementById('reviewStatus');
 const submitButton = form.querySelector('[type="submit"]');
@@ -49,7 +48,6 @@ let isQueueMoving = false;
 let queueTimer;
 let refreshTimer;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let isPaused = reducedMotion.matches;
 let isStripInView = false;
 let isMoving = false;
 let stepTimer;
@@ -162,10 +160,7 @@ async function moveStrip(isForward) {
 
 function updateStepTimer() {
   clearInterval(stepTimer);
-  for (const button of pauseButtons) {
-    button.textContent = isPaused ? 'Play' : 'Pause';
-  }
-  if (!isPaused && isStripInView && !document.hidden) {
+  if (!reducedMotion.matches && isStripInView && !document.hidden) {
     stepTimer = setInterval(() => moveStrip(true), STEP_MS);
   }
 }
@@ -187,7 +182,6 @@ function fitQueue() {
   showAll.hidden = items.length <= LATEST_SHOWN;
   showAll.textContent = isExpanded ? 'Hide all reviews' : 'Show all reviews';
   showAll.ariaExpanded = String(isExpanded);
-  pauseButtons[1].hidden = !isQueue;
   // A link in a review that is out of view must not get the focus.
   items.forEach((item, index) => { item.inert = isQueue && index >= LATEST_SHOWN; });
   if (!isQueue) {
@@ -230,7 +224,7 @@ async function moveQueue() {
 
 function updateQueueTimer() {
   clearInterval(queueTimer);
-  if (!isPaused && !isExpanded && isInView && !document.hidden) {
+  if (!reducedMotion.matches && !isExpanded && isInView && !document.hidden) {
     queueTimer = setInterval(() => {
       // A link with the keyboard focus must not move away.
       if (list.children.length > LATEST_SHOWN && !latestWindow.querySelector(':focus-visible')) {
@@ -393,13 +387,6 @@ document.getElementById('nextReview').addEventListener('click', () => {
   moveStrip(true);
   updateStepTimer();
 });
-for (const button of pauseButtons) {
-  button.addEventListener('click', () => {
-    isPaused = !isPaused;
-    updateStepTimer();
-    updateQueueTimer();
-  });
-}
 
 new ResizeObserver(() => {
   if (!isQueueMoving) {
