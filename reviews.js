@@ -264,6 +264,14 @@ track.addEventListener('touchend', ({ changedTouches: [touch] }) => {
   }
 });
 
+// The browser's own jump can stop at the wrong place while the fonts load.
+document.getElementById('writeYours').addEventListener('click', async (event) => {
+  event.preventDefault();
+  nameInput.focus({ preventScroll: true });
+  await document.fonts.ready;
+  form.scrollIntoView();
+});
+
 showAll.addEventListener('click', () => {
   isExpanded = true;
   render();

@@ -25,6 +25,9 @@
   --color-accent: #1721f2;
   --color-light: #cf9987;
   --color-dark: #601f09;
+  --color-ink: #2b0d03;
+  --color-cream: #ffe9dd;
+  --color-highlight: #ffc24b;
   --font-display: "Young Serif", "Georgia Display", serif;
   --nav-height: 64px;
   --space-section: clamp(56px, 8vw, 120px);
@@ -101,28 +104,55 @@ section {
   padding-block: var(--space-section);
 }
 
+/* Each section has a background, a heading color and a text color. */
 .tone-main {
-  color: var(--color-dark);
+  --heading: var(--color-dark);
+  --subheading: var(--color-dark);
+
+  color: var(--color-ink);
   background: var(--color-main);
 }
 
 .tone-light {
-  color: var(--color-dark);
+  --heading: var(--color-accent);
+  --subheading: var(--color-dark);
+
+  color: var(--color-ink);
   background: var(--color-light);
 }
 
 .tone-dark {
-  color: var(--color-light);
+  --heading: var(--color-main);
+  --subheading: var(--color-highlight);
+
+  color: var(--color-cream);
   background: var(--color-dark);
 }
 
-.tone-dark h2 {
-  color: var(--color-main);
+.tone-accent {
+  --heading: var(--color-cream);
+  --subheading: var(--color-highlight);
+
+  color: var(--color-cream);
+  background: var(--color-accent);
 }
 
-.tone-accent {
-  color: var(--color-light);
-  background: var(--color-accent);
+h1,
+h2,
+.steps li::before {
+  color: var(--heading);
+}
+
+h3,
+.person .name {
+  color: var(--subheading);
+}
+
+.lead strong {
+  padding-inline: .15em;
+  white-space: nowrap;
+  color: var(--color-ink);
+  background: var(--color-highlight);
 }
 
 .skip-link {
@@ -228,7 +258,7 @@ h1 {
   padding: 10px 32px;
   white-space: nowrap;
   border: 0;
-  color: var(--color-light);
+  color: var(--color-cream);
   background: var(--color-accent);
   font: inherit;
   text-decoration: none;
@@ -330,13 +360,19 @@ video {
 .strip-controls {
   display: flex;
   gap: 12px;
+  margin-left: auto;
 }
 
-.strip-controls .button {
+.strip-head .button {
   min-height: 48px;
   margin: 0;
   padding-inline: 18px;
   font-size: 17px;
+}
+
+.strip-head > .button {
+  color: var(--color-ink);
+  background: var(--color-highlight);
 }
 
 .strip-window {
@@ -574,6 +610,10 @@ details[open] summary::after {
   rotate: 45deg;
 }
 
+details[open] summary {
+  color: var(--subheading);
+}
+
 details p {
   padding-bottom: 20px;
   font-weight: 500;
@@ -625,6 +665,10 @@ footer .page-width {
   .panel {
     width: min(100%, 400px);
     height: auto;
+  }
+
+  .strip-controls {
+    margin-left: 0;
   }
 
   /* Three reviews stay in view, so each one is there for 6 seconds. */
