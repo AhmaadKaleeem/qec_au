@@ -436,6 +436,7 @@ video {
 
 .strip-track .author .source {
   padding: 0;
+  overflow-wrap: normal;
   text-align: right;
 }
 
