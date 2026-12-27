@@ -517,6 +517,75 @@ input[type="radio"] {
   scroll-margin-top: 340px;
 }
 
+.department-box {
+  position: relative;
+}
+
+.department-box input {
+  padding-right: 60px;
+  text-overflow: ellipsis;
+}
+
+.department-box button {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.department-box button::before {
+  content: "";
+  position: absolute;
+  inset: 19px 22px auto auto;
+  width: 11px;
+  height: 11px;
+  border: solid var(--color-dark);
+  border-width: 0 3px 3px 0;
+  rotate: 45deg;
+}
+
+.department-box ul {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% - 2px) 0 auto;
+  max-height: 336px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 2px solid var(--color-dark);
+  background: var(--color-cream);
+  list-style: none;
+  font-weight: 500;
+}
+
+.department-box li {
+  padding: 11px 16px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.department-box .note {
+  padding-bottom: 4px;
+  font-size: .8em;
+  font-weight: 700;
+  cursor: default;
+}
+
+.department-box .add {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.department-box li[role="option"]:hover,
+.department-box li[aria-selected="true"] {
+  color: var(--color-cream);
+  background: var(--color-dark);
+}
+
 [aria-invalid="true"] {
   border-width: 4px;
 }
@@ -550,6 +619,37 @@ input[type="radio"] {
 
 [hidden] {
   display: none !important;
+}
+
+.latest-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+
+.latest-head h3 {
+  margin: 0;
+}
+
+/* The hide button stays in view in the long list. */
+#showAllReviews[aria-expanded="true"] {
+  position: sticky;
+  bottom: 16px;
+  background: var(--color-dark);
+  color: var(--color-cream);
+}
+
+/* The dark bar is the tunnel: the oldest review in view goes under it. */
+.latest-window.moving {
+  overflow: hidden;
+  border-block: 10px solid var(--color-dark);
+}
+
+.latest-window.moving li:first-child {
+  border-top-color: transparent;
 }
 
 .author {

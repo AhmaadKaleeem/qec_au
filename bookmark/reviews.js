@@ -1,41 +1,52 @@
 // Shows the reviews from the server and sends a new one.
+import { departmentError, isNewDepartment, setAddedDepartments } from './department-box.js';
 import { orderReviews } from './review-order.js';
 
 const REVIEWS_URL = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/reviews';
 const REVIEW_KEY = 'qecReview';
 const REFRESH_MS = 30000;
 const REQUEST_TIMEOUT_MS = 10000;
-const FIRST_SHOWN = 6;
+const LATEST_SHOWN = 6;
 const STEP_MS = 2000;
 const LONG_REVIEW_CHARS = 90;
 const MOVE_MS = 600;
+// One step of the list, with its move.
+const QUEUE_STEP_MS = 3000;
+const QUEUE_MOVE_MS = 1100;
 const SWIPE_PX = 40;
 // Spaces do not count.
 const MIN_NAME_CHARS = 2;
 const MAX_NAME_CHARS = 100;
-const MIN_REVIEW_CHARS = 10;
+const MIN_REVIEW_CHARS = 5;
 
 const section = document.getElementById('reviews');
 const list = document.getElementById('reviewList');
+const latestWindow = list.parentElement;
+const pageReviews = document.getElementById('pageReviews');
+// These came by message, so the server does not have them. They go after the reviews from the server.
+const pageItems = [...pageReviews.children];
 const listStatus = document.getElementById('reviewListStatus');
 const showAll = document.getElementById('showAllReviews');
 const form = document.getElementById('write-review');
 const nameInput = document.getElementById('reviewName');
 const textInput = document.getElementById('reviewText');
 const departmentInput = document.getElementById('reviewDepartment');
+const classInput = document.getElementById('reviewClass');
 const usedField = document.getElementById('reviewUsed');
 const strip = document.getElementById('reviewStrip');
 const track = document.getElementById('stripTrack');
-const pauseButton = document.getElementById('pauseReviews');
+const pauseButtons = [document.getElementById('pauseReviews'), document.getElementById('pauseLatest')];
 const reviewCount = document.getElementById('reviewCount');
 const formStatus = document.getElementById('reviewStatus');
-const submitButton = form.querySelector('button');
+const submitButton = form.querySelector('[type="submit"]');
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 let reviews = [];
 let postedCount = 0;
 let isExpanded = false;
 let isInView = false;
+let isQueueMoving = false;
+let queueTimer;
 let refreshTimer;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let isPaused = reducedMotion.matches;
@@ -64,17 +75,21 @@ function fillAuthor(author, name, details, source) {
   author.append(person, textSpan('source', source));
 }
 
-function reviewItem({ name, department, text, used, finished, date }) {
+function placeText({ department, class: className }) {
+  return className ? `${department}, ${className}` : department;
+}
+
+function reviewItem({ name, text, used, finished, date, ...place }) {
   const item = document.createElement('li');
   const quote = document.createElement('p');
   quote.textContent = text;
   const author = document.createElement('p');
-  fillAuthor(author, name, `${department}, ${dateFormat.format(new Date(date))}`, sourceText(used, finished));
+  fillAuthor(author, name, `${placeText(place)}, ${dateFormat.format(new Date(date))}`, sourceText(used, finished));
   item.append(quote, author);
   return item;
 }
 
-function stripItem({ name, department, text, used, finished }) {
+function stripItem({ name, text, used, finished, ...place }) {
   const item = document.createElement('li');
   const quote = document.createElement('blockquote');
   quote.classList.toggle('long', text.length > LONG_REVIEW_CHARS);
@@ -82,7 +97,7 @@ function stripItem({ name, department, text, used, finished }) {
   paragraph.textContent = `“${text}”`;
   quote.append(paragraph);
   const author = document.createElement('p');
-  fillAuthor(author, name, department, sourceText(used, finished));
+  fillAuthor(author, name, placeText(place), sourceText(used, finished));
   item.append(quote, author);
   return item;
 }
@@ -147,16 +162,82 @@ async function moveStrip(isForward) {
 
 function updateStepTimer() {
   clearInterval(stepTimer);
-  pauseButton.textContent = isPaused ? 'Play' : 'Pause';
+  for (const button of pauseButtons) {
+    button.textContent = isPaused ? 'Play' : 'Pause';
+  }
   if (!isPaused && isStripInView && !document.hidden) {
     stepTimer = setInterval(() => moveStrip(true), STEP_MS);
   }
 }
 
 function render() {
-  list.replaceChildren(...reviews.slice(0, isExpanded ? reviews.length : FIRST_SHOWN).map(reviewItem));
+  list.getAnimations().forEach((animation) => animation.cancel());
+  list.replaceChildren(...reviews.map(reviewItem), ...pageItems);
+  pageReviews.hidden = true;
   listStatus.textContent = '';
-  showAll.hidden = isExpanded || reviews.length <= FIRST_SHOWN;
+  fitQueue();
+}
+
+// The window is as high as the six reviews in it. The space around it is as high as the six longest
+// neighbours, so the page below never moves.
+function fitQueue() {
+  const items = [...list.children];
+  const isQueue = !isExpanded && items.length > LATEST_SHOWN;
+  latestWindow.classList.toggle('moving', isQueue);
+  showAll.hidden = items.length <= LATEST_SHOWN;
+  showAll.textContent = isExpanded ? 'Hide all reviews' : 'Show all reviews';
+  showAll.ariaExpanded = String(isExpanded);
+  pauseButtons[1].hidden = !isQueue;
+  // A link in a review that is out of view must not get the focus.
+  items.forEach((item, index) => { item.inert = isQueue && index >= LATEST_SHOWN; });
+  if (!isQueue) {
+    latestWindow.style.height = '';
+    latestWindow.parentElement.style.minHeight = '';
+    return;
+  }
+  const heights = items.map((item) => item.offsetHeight);
+  const sumFrom = (start) => heights.reduce((sum, _, i) => (i < LATEST_SHOWN ? sum + heights[(start + i) % heights.length] : sum), 0);
+  const frame = latestWindow.offsetHeight - latestWindow.clientHeight;
+  latestWindow.style.height = `${sumFrom(0) + frame}px`;
+  latestWindow.parentElement.style.minHeight = `${Math.max(...heights.map((_, i) => sumFrom(i))) + frame}px`;
+}
+
+// The first review goes into the tunnel at the top, and the next one comes in at the bottom.
+async function moveQueue() {
+  if (isQueueMoving) {
+    return;
+  }
+  isQueueMoving = true;
+  const first = list.firstElementChild;
+  const next = list.children[LATEST_SHOWN];
+  const options = { duration: reducedMotion.matches ? 0 : QUEUE_MOVE_MS, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' };
+  const height = latestWindow.offsetHeight;
+  const animations = [
+    list.animate({ transform: ['none', `translateY(${-first.offsetHeight}px)`] }, options),
+    latestWindow.animate({ height: [`${height}px`, `${height - first.offsetHeight + next.offsetHeight}px`] }, options),
+    first.animate({ transform: ['none', 'scale(.9)'], opacity: [1, 0] }, options),
+    next.animate({ opacity: [0, 1] }, options)
+  ];
+  // A new list from the server cancels the move.
+  const isDone = await Promise.all(animations.map((animation) => animation.finished)).then(() => true, () => false);
+  if (isDone && !isExpanded) {
+    list.append(first);
+    fitQueue();
+  }
+  animations.forEach((animation) => animation.cancel());
+  isQueueMoving = false;
+}
+
+function updateQueueTimer() {
+  clearInterval(queueTimer);
+  if (!isPaused && !isExpanded && isInView && !document.hidden) {
+    queueTimer = setInterval(() => {
+      // A link with the keyboard focus must not move away.
+      if (list.children.length > LATEST_SHOWN && !latestWindow.querySelector(':focus-visible')) {
+        moveQueue();
+      }
+    }, QUEUE_STEP_MS);
+  }
 }
 
 async function loadReviews() {
@@ -165,10 +246,15 @@ async function loadReviews() {
     if (!response.ok) {
       throw new Error(`Status ${response.status}`);
     }
-    const { reviews: latest, posted } = await response.json();
+    const { reviews: latest, posted, departments = [] } = await response.json();
+    setAddedDepartments(departments);
+    // The same reviews keep their place in the queue. A new one starts it again from the top.
+    const isChanged = JSON.stringify(latest) !== JSON.stringify(reviews);
     reviews = latest;
     postedCount = posted;
-    render();
+    if (isChanged) {
+      render();
+    }
     renderStrip();
   } catch {
     // Keep the reviews that are on the page. The next refresh tries again.
@@ -206,10 +292,6 @@ function nameError() {
   return isValid ? '' : `Enter your name in ${MIN_NAME_CHARS} to ${MAX_NAME_CHARS} letters or symbols, without numbers.`;
 }
 
-function departmentError() {
-  return departmentInput.value.trim().length >= 2 ? '' : 'Enter your department in 2 to 50 letters.';
-}
-
 function textError() {
   return textInput.value.trim().length >= MIN_REVIEW_CHARS ? '' : `Write ${MIN_REVIEW_CHARS} characters or more.`;
 }
@@ -218,13 +300,14 @@ function usedError() {
   return form.elements.used.value ? '' : 'Choose the bookmark or the extension.';
 }
 
-function useSaved({ name, department, text, used }) {
+function useSaved({ name, department, class: className, text, used }) {
   if (used) {
     form.elements.used.value = used;
   }
   if (name && text) {
     nameInput.value = name;
     departmentInput.value = department || '';
+    classInput.value = className || '';
     textInput.value = text;
     submitButton.textContent = 'Update your review';
   }
@@ -238,6 +321,7 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   showError(nameInput, nameError());
   showError(departmentInput, departmentError());
+  showError(classInput, '');
   showError(usedField, usedError());
   showError(textInput, textError());
   const invalid = form.querySelector('[aria-invalid="true"]');
@@ -260,6 +344,8 @@ form.addEventListener('submit', async (event) => {
         run: readSaved().run,
         name: nameInput.value,
         department: departmentInput.value,
+        addDepartment: isNewDepartment(),
+        class: classInput.value,
         text: textInput.value,
         used: form.elements.used.value
       }),
@@ -276,7 +362,7 @@ form.addEventListener('submit', async (event) => {
     } else {
       formStatus.textContent = result.field ? '' : result.error;
       if (result.field) {
-        const input = { name: nameInput, department: departmentInput, used: usedField, text: textInput }[result.field];
+        const input = { name: nameInput, department: departmentInput, class: classInput, used: usedField, text: textInput }[result.field];
         showError(input, result.error);
         focusField(input);
       }
@@ -297,6 +383,7 @@ for (const [input, findError] of [[nameInput, nameError], [departmentInput, depa
 }
 
 usedField.addEventListener('change', () => showError(usedField, ''));
+departmentInput.addEventListener('change', () => showError(departmentInput, departmentError()));
 
 document.getElementById('previousReview').addEventListener('click', () => {
   moveStrip(false);
@@ -306,10 +393,19 @@ document.getElementById('nextReview').addEventListener('click', () => {
   moveStrip(true);
   updateStepTimer();
 });
-pauseButton.addEventListener('click', () => {
-  isPaused = !isPaused;
-  updateStepTimer();
-});
+for (const button of pauseButtons) {
+  button.addEventListener('click', () => {
+    isPaused = !isPaused;
+    updateStepTimer();
+    updateQueueTimer();
+  });
+}
+
+new ResizeObserver(() => {
+  if (!isQueueMoving) {
+    fitQueue();
+  }
+}).observe(list);
 
 let touchStart;
 track.addEventListener('touchstart', ({ touches: [touch] }) => {
@@ -332,8 +428,13 @@ document.getElementById('writeYours').addEventListener('click', async (event) =>
 });
 
 showAll.addEventListener('click', () => {
-  isExpanded = true;
+  isExpanded = !isExpanded;
   render();
+  updateQueueTimer();
+  if (!isExpanded) {
+    // The page is much shorter now, so go back to the start of the list.
+    document.querySelector('.latest-head').scrollIntoView({ block: 'start' });
+  }
 });
 
 // Ask the server only while a person can see the reviews.
@@ -347,6 +448,7 @@ function updateRefresh() {
 new IntersectionObserver(([entry]) => {
   isInView = entry.isIntersecting;
   updateRefresh();
+  updateQueueTimer();
 }, { rootMargin: '300px' }).observe(section);
 new IntersectionObserver(([entry]) => {
   isStripInView = entry.isIntersecting;
@@ -356,6 +458,7 @@ new IntersectionObserver(([entry]) => {
 document.addEventListener('visibilitychange', () => {
   updateRefresh();
   updateStepTimer();
+  updateQueueTimer();
 });
 
 useSaved(readSaved());

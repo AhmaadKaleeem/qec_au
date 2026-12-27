@@ -156,13 +156,20 @@
         <div class="review-columns">
           <form id="write-review" novalidate aria-labelledby="writeTitle">
             <h3 id="writeTitle">How did QEC Auto-Filler work for you?</h3>
-            <p id="reviewNote">One line is enough, and it helps me choose what to build next. A review is optional. It shows on this page at once with your name and department. Please review this tool only, not your teachers, courses or semester.</p>
+            <p id="reviewNote">Two words are enough, good or bad. They tell the next student if this works. A review is optional. It shows on this page at once with your name, department and class. Please review this tool only, not your teachers, courses or semester.</p>
             <label for="reviewName">Your name</label>
             <input id="reviewName" name="name" autocomplete="name" maxlength="200" required aria-describedby="reviewNameError">
             <p class="error" id="reviewNameError"></p>
-            <label for="reviewDepartment">Your department, for example Computer Science</label>
-            <input id="reviewDepartment" name="department" maxlength="50" required aria-describedby="reviewDepartmentError">
+            <label for="reviewDepartment">Your department. Search the list, or add yours if it is missing</label>
+            <div class="department-box">
+              <input id="reviewDepartment" name="department" maxlength="100" required autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="departmentList" aria-describedby="reviewDepartmentError">
+              <button type="button" id="openDepartments" tabindex="-1" aria-label="Show all departments"></button>
+              <ul id="departmentList" role="listbox" aria-label="Departments" hidden></ul>
+            </div>
             <p class="error" id="reviewDepartmentError"></p>
+            <label for="reviewClass">Your class, for example BSCS-5A. Optional, you can leave it empty</label>
+            <input id="reviewClass" name="class" maxlength="30" autocomplete="off" aria-describedby="reviewClassError">
+            <p class="error" id="reviewClassError"></p>
             <fieldset id="reviewUsed" aria-describedby="reviewUsedError">
               <legend>What did you use?</legend>
               <label><input type="radio" name="used" value="bookmark" required> Bookmark</label>
@@ -176,10 +183,15 @@
             <p id="reviewStatus" role="status"></p>
           </form>
           <div>
-            <h3>Latest</h3>
+            <div class="latest-head">
+              <h3>Latest</h3>
+              <button type="button" class="button button-line" id="pauseLatest" hidden>Pause</button>
+            </div>
             <p id="reviewListStatus" role="status">Loading the reviews.</p>
-            <ul class="review-list" id="reviewList"></ul>
-            <ul class="review-list">
+            <div class="latest-space">
+              <div class="latest-window"><ul class="review-list" id="reviewList"></ul></div>
+            </div>
+            <ul class="review-list" id="pageReviews">
               <li>
                 <p>Just wanted to thank you for your QEC extension, really saved my time and taught me a new way of thinking to approach problems in the software domain</p>
                 <p class="author"><span class="person"><span class="name">Hassaan Khan</span>Associate Software Engineer</span><a class="source" href="https://www.linkedin.com/in/ahmadkaleembhatti/">Through LinkedIn</a></p>
@@ -278,7 +290,7 @@
           <details>
             <summary>Can you see my answers or my login?</summary>
             <p>No. Your answers and comments stay in your browser and go only to the portal, when a form is submitted. The bookmark does not read your password.</p>
-            <p>The first time you open it on the portal, it sends one random ID to my usage counter, which stores that ID, the date and that you used the bookmark. If you post a review, the same server stores your name, your department, your text, the product you used and the time under a different random ID. When a run finishes, the bookmark also asks for a one-time code, which your review uses for the label. To remove your review, <a href="https://www.linkedin.com/in/ahmadkaleembhatti/">message me on LinkedIn</a>.</p>
+            <p>The first time you open it on the portal, it sends one random ID to my usage counter, which stores that ID, the date and that you used the bookmark. If you post a review, the same server stores your name, your department, your class if you write it, your text, the product you used and the time under a different random ID. When a run finishes, the bookmark also asks for a one-time code, which your review uses for the label. When you type your department in that review, the server searches its list and does not store that text. To remove your review, <a href="https://www.linkedin.com/in/ahmadkaleembhatti/">message me on LinkedIn</a>.</p>
             <p>This page also counts visits. Your browser remembers the day of your last visit and tells the server only if this visit is your first, your first today or a repeat. The server keeps daily totals, with no name or ID.</p>
             <p>GitHub and Cloudflare host the page and the server, and they handle standard connection data such as IP addresses.</p>
           </details>
