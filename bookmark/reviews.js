@@ -6,7 +6,7 @@ const REVIEW_KEY = 'qecReview';
 const REFRESH_MS = 30000;
 const REQUEST_TIMEOUT_MS = 10000;
 const FIRST_SHOWN = 6;
-const STEP_MS = 3000;
+const STEP_MS = 2000;
 const LONG_REVIEW_CHARS = 90;
 const MOVE_MS = 600;
 const SWIPE_PX = 40;
@@ -141,12 +141,7 @@ function updateStepTimer() {
   clearInterval(stepTimer);
   pauseButton.textContent = isPaused ? 'Play' : 'Pause';
   if (!isPaused && isStripInView && !document.hidden) {
-    stepTimer = setInterval(() => {
-      // A mouse on a review means that a person reads it.
-      if (!(matchMedia('(hover: hover)').matches && track.matches(':hover'))) {
-        moveStrip(true);
-      }
-    }, STEP_MS);
+    stepTimer = setInterval(() => moveStrip(true), STEP_MS);
   }
 }
 
