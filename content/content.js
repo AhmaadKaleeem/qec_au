@@ -97,12 +97,12 @@ function showToast(msg, type = 'info', duration = 3500) {
 }
 
 function showFinished() {
-  showToast('All your forms are done. A review is optional and much appreciated.', 'success', FINISH_TOAST_MS);
+  showToast("All your forms are done. I'm Ahmad, a student here, and I made this. How did QEC Auto-Filler work for you? One line is enough. Your review helps me choose what to build next.", 'success', FINISH_TOAST_MS);
   const link = document.createElement('a');
   link.href = REVIEW_URL;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  link.textContent = 'Write a review';
+  link.textContent = 'Write a quick review';
   const skip = document.createElement('button');
   skip.type = 'button';
   skip.textContent = 'No thanks';
