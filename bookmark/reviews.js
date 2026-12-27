@@ -4,8 +4,7 @@ const REVIEW_KEY = 'qecReview';
 const REFRESH_MS = 30000;
 const REQUEST_TIMEOUT_MS = 10000;
 const FIRST_SHOWN = 6;
-const MAX_SLIDES = 8;
-const SLIDE_MS = 5000;
+const SLIDE_MS = 4000;
 const LONG_REVIEW_CHARS = 120;
 const MIN_REVIEW_CHARS = 10;
 
@@ -98,7 +97,7 @@ function updateSlideTimer() {
 }
 
 function renderSlides() {
-  slides.replaceChildren(...reviews.slice(0, MAX_SLIDES).map(reviewSlide), ...messageSlides);
+  slides.replaceChildren(...reviews.map(reviewSlide), ...messageSlides);
   slideControls.hidden = slides.children.length < 2;
   showSlide(0);
   updateSlideTimer();
