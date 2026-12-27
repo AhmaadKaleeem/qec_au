@@ -82,6 +82,10 @@ function startBookmark() {
         const response = await post('/runs');
         return response.status === 201 ? response.text() : undefined;
       }
+      if (message.type === 'QEC_REVIEW') {
+        const response = await post('/reviews', JSON.stringify(message.review));
+        return response.json();
+      }
     }
   };
   const popupChrome = {
@@ -211,7 +215,7 @@ function startBookmark() {
     frame.className = 'run';
     frame.title = 'QEC forms';
     // No allow-modals: a portal alert must not block the page before this script can read it.
-    // The popup permissions let the review link open a normal tab.
+    // The popup permissions let the link to the reviews open a normal tab.
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
     frame.addEventListener('load', onFrameLoad);
     // An empty frame fires its own load event, so set the address first.

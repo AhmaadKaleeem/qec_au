@@ -16,9 +16,7 @@ const MAX_REDIRECTS = 2;
 const STOP_TOAST_MS = 15000;
 const PAGE_TIMEOUT_MS = 30000;
 const POLL_MS = 500;
-const FINISH_TOAST_MS = 120000;
-// The bookmark has no extension ID. The review form selects the product from this address.
-const REVIEW_URL = `https://qec.ahmadkaleem.tech/?used=${chrome.runtime.id ? 'extension' : 'bookmark'}#write-review`;
+const REVIEWS_URL = 'https://qec.ahmadkaleem.tech/#reviews';
 let isLeaving = false;
 let lastChoice = '';
 let fab, toast;
@@ -96,27 +94,53 @@ function showToast(msg, type = 'info', duration = 3500) {
   toast._timer = setTimeout(() => { toast.className = ''; }, duration);
 }
 
-function showFinished() {
-  showToast("All your forms are done. I'm Ahmad, a student here, and I made this. How did QEC Auto-Filler work for you? One line is enough. Your review helps me choose what to build next.", 'success', FINISH_TOAST_MS);
-  const link = document.createElement('a');
-  link.href = REVIEW_URL;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.textContent = 'Write a quick review';
-  const skip = document.createElement('button');
-  skip.type = 'button';
-  skip.textContent = 'No thanks';
-  skip.addEventListener('click', () => { toast.className = ''; });
-  toast.append(link, skip);
-  return link;
+// The student writes the review here, so nobody has to open another page.
+function showFinished(runCode) {
+  showToast("All your forms are done. I'm Ahmad, a student here, and I made this. How did QEC Auto-Filler work for you? One line is enough. Your review helps me choose what to build next.", 'success');
+  // The form stays open until the student posts it or closes it.
+  clearTimeout(toast._timer);
+  const form = document.createElement('form');
+  form.innerHTML = `
+    <label>Your review<textarea name="text" rows="2" minlength="10" maxlength="280" required></textarea></label>
+    <label>Your name<input name="name" autocomplete="name" minlength="2" maxlength="40" required></label>
+    <label>Your department<input name="department" minlength="2" maxlength="50" required></label>
+    <small>Optional. It shows on qec.ahmadkaleem.tech with your name and department. Review this tool only, not your teachers or courses.</small>
+    <p role="alert"></p>
+    <button class="qec-post">Post review</button>
+    <button type="button">No thanks</button>`;
+  form.lastElementChild.addEventListener('click', () => { toast.className = ''; });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    postReview(form, runCode);
+  });
+  toast.append(form);
 }
 
-// The server gives one code for a finished run. The review page sends it back with the review.
-async function addRunCode(link) {
-  const code = await chrome.runtime.sendMessage({ type: 'QEC_RUN_DONE' }).catch(() => undefined);
-  if (code) {
-    link.href = REVIEW_URL.replace('#', `&run=${code}#`);
+async function postReview(form, runCode) {
+  const postButton = form.querySelector('.qec-post');
+  const error = form.querySelector('[role="alert"]');
+  postButton.disabled = true;
+  error.textContent = 'Posting your review.';
+  // One ID per browser: a second try or a later review replaces the first.
+  const id = (await getValue('qecReviewId')) || crypto.randomUUID();
+  await setValues({ qecReviewId: id });
+  const { text, name, department } = Object.fromEntries(new FormData(form));
+  // The bookmark has no extension ID.
+  const used = chrome.runtime.id ? 'extension' : 'bookmark';
+  const review = { id, run: await runCode, text, name, department, used };
+  const result = await chrome.runtime.sendMessage({ type: 'QEC_REVIEW', review }).catch(() => undefined);
+  if (!result || result.error) {
+    error.textContent = result?.error || 'Your review was not posted. Check your connection, then try again.';
+    postButton.disabled = false;
+    return;
   }
+  showToast('Your review is posted. Thank you.', 'success', STOP_TOAST_MS);
+  const link = document.createElement('a');
+  link.href = REVIEWS_URL;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'See it on the page';
+  toast.append(link);
 }
 
 // ── Detection Helpers ──────────────────────────────────────
@@ -202,7 +226,7 @@ function setComment(textarea, comment) {
 function fillTextAreas(names, form, settings) {
   if (!form) return;
   const { boxes } = QecSettings.FORMS[form];
-  const textareas = Array.from(document.querySelectorAll('textarea')).filter(ta => ta.getClientRects().length > 0);
+  const textareas = Array.from(document.querySelectorAll('textarea')).filter(ta => ta.getClientRects().length > 0 && !toast.contains(ta));
   textareas.forEach((ta, i) => {
     if (!boxes[i] || ta.value.trim()) return;
     const comment = QecSettings.resolveComment(settings, names, boxes[i]);
@@ -333,11 +357,9 @@ async function runAutonomousLoop(currentCat) {
       });
     } else {
       const hasSubmitted = await getFlag('qecAutoLastSubmit');
-      const link = showFinished();
+      // The server gives one code for a finished run. The review sends it back.
+      showFinished(hasSubmitted ? chrome.runtime.sendMessage({ type: 'QEC_RUN_DONE' }).catch(() => undefined) : undefined);
       stopAutoMode();
-      if (hasSubmitted) {
-        addRunCode(link);
-      }
     }
     return;
   }

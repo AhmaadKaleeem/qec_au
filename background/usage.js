@@ -1,5 +1,6 @@
 const usageEndpoint = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/profile';
 const runEndpoint = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/runs';
+const reviewEndpoint = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/reviews';
 let pendingCount;
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
@@ -18,6 +19,25 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   requestRunCode().then(respond, () => respond());
   return true;
 });
+
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message?.type !== 'QEC_REVIEW') return;
+
+  postReview(message.review).then(respond, () => respond());
+  return true;
+});
+
+// The server answers with the saved review, or with an error to show.
+async function postReview(review) {
+  const response = await fetch(reviewEndpoint, {
+    method: 'POST',
+    body: JSON.stringify(review),
+    credentials: 'omit',
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000)
+  });
+  return response.json();
+}
 
 async function requestRunCode() {
   const response = await fetch(runEndpoint, {
