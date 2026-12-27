@@ -75,7 +75,7 @@
 
   startAutonomousBtn.addEventListener('click', () => {
     saveSettings();
-    chrome.storage.local.set({ qecAutoMode: true, qecAutoPaused: false, qecAutoStarted: true, qecAutoCat: 0, qecAutoRedirects: 0, qecAutoLastSubmit: '' }, () => {
+    chrome.storage.local.set({ qecAutoMode: true, qecAutoPaused: false, qecAutoStarted: true, qecAutoStartedAt: Date.now(), qecAutoCat: 0, qecAutoRedirects: 0, qecAutoLastSubmit: '' }, () => {
       startAutonomousBtn.hidden = true;
       pauseBtn.hidden = false;
       pauseBtn.textContent = 'Pause';

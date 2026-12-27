@@ -16,6 +16,7 @@ const MAX_REDIRECTS = 2;
 const STOP_TOAST_MS = 15000;
 const PAGE_TIMEOUT_MS = 30000;
 const POLL_MS = 500;
+const BY_HAND_MINUTES = 30;
 const REVIEWS_URL = 'https://qec.ahmadkaleem.tech/#reviews';
 let isLeaving = false;
 let lastChoice = '';
@@ -95,7 +96,7 @@ function showToast(msg, type = 'info', duration = 3500) {
 }
 
 // The student writes the review here, so nobody has to open another page.
-function showFinished(runCode) {
+function showFinished(runCode, runMs) {
   showToast("All your forms are done. I'm Ahmad, a student here, and I made this. How did QEC Auto-Filler work for you? One line is enough. Your review helps me choose what to build next.", 'success');
   // The form stays open until the student posts it or closes it.
   clearTimeout(toast._timer);
@@ -114,6 +115,15 @@ function showFinished(runCode) {
     postReview(form, runCode);
   });
   toast.append(form);
+  if (runMs) {
+    const time = document.createElement('p');
+    time.className = 'qec-time';
+    // Rounds the run time up, so the box never claims too much.
+    const savedMinutes = BY_HAND_MINUTES - Math.ceil(runMs / 60000);
+    const saved = savedMinutes > 1 ? `<strong>You saved about ${savedMinutes} minutes</strong> ` : '';
+    time.innerHTML = `${saved}Done in ${formatTime(runMs)}. All the forms take about ${BY_HAND_MINUTES} minutes by hand.`;
+    toast.prepend(time);
+  }
 }
 
 async function postReview(form, runCode) {
@@ -311,9 +321,7 @@ async function runAutonomousLoop(currentCat) {
   const paused = await getFlag('qecAutoPaused');
   if (paused) {
     showToast('Paused. Waiting to resume...', 'info', 5000);
-    while (await getFlag('qecAutoPaused') && await getFlag('qecAutoMode')) {
-      await sleep(2000);
-    }
+    await waitWhilePaused();
     if (!(await getFlag('qecAutoMode'))) {
       stopAutoMode();
       return;
@@ -358,7 +366,10 @@ async function runAutonomousLoop(currentCat) {
     } else {
       const hasSubmitted = await getFlag('qecAutoLastSubmit');
       // The server gives one code for a finished run. The review sends it back.
-      showFinished(hasSubmitted ? chrome.runtime.sendMessage({ type: 'QEC_RUN_DONE' }).catch(() => undefined) : undefined);
+      const runCode = hasSubmitted ? chrome.runtime.sendMessage({ type: 'QEC_RUN_DONE' }).catch(() => undefined) : undefined;
+      const startedAt = await getValue('qecAutoStartedAt');
+      // A run that submitted nothing saved no time.
+      showFinished(runCode, hasSubmitted && startedAt ? Date.now() - startedAt : 0);
       stopAutoMode();
     }
     return;
@@ -377,7 +388,7 @@ async function runAutonomousLoop(currentCat) {
     if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
     if (await getFlag('qecAutoPaused')) {
       showToast('Paused.', 'info', 5000);
-      while (await getFlag('qecAutoPaused') && await getFlag('qecAutoMode')) { await sleep(2000); }
+      await waitWhilePaused();
       if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
       showToast('Resumed.', 'info');
     }
@@ -446,6 +457,24 @@ async function runAutonomousLoop(currentCat) {
 // ── Helpers ────────────────────────────────────────────────
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// Moves the start time, so the run time does not include a pause.
+async function waitWhilePaused() {
+  const pausedAt = Date.now();
+  while (await getFlag('qecAutoPaused') && await getFlag('qecAutoMode')) {
+    await sleep(2000);
+  }
+  const startedAt = await getValue('qecAutoStartedAt');
+  if (startedAt) {
+    await setValues({ qecAutoStartedAt: startedAt + Date.now() - pausedAt });
+  }
+}
+
+function formatTime(ms) {
+  const seconds = Math.max(1, Math.round(ms / 1000));
+  const minutes = Math.floor(seconds / 60);
+  return minutes ? `${minutes} min ${seconds % 60} s` : `${seconds} s`;
+}
 
 function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
