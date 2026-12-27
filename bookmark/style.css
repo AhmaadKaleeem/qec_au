@@ -357,6 +357,15 @@ video {
   font-size: clamp(28px, 2.9vw, 46px);
 }
 
+/* The empty line keeps its height, so the page does not move when the number comes. */
+.review-count {
+  min-height: 1.45em;
+  margin: 6px 0 0;
+  color: var(--color-highlight);
+  font-size: clamp(18px, 1.3vw, 22px);
+  font-weight: 700;
+}
+
 .strip-controls {
   display: flex;
   gap: 12px;

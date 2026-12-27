@@ -5,6 +5,7 @@ const REVIEWS_URL = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/reviews'
 const REVIEW_KEY = 'qecReview';
 const REFRESH_MS = 30000;
 const REQUEST_TIMEOUT_MS = 10000;
+const SERVER_LIMIT = 50;
 const FIRST_SHOWN = 6;
 const STEP_MS = 2000;
 const LONG_REVIEW_CHARS = 90;
@@ -24,6 +25,7 @@ const usedField = document.getElementById('reviewUsed');
 const strip = document.getElementById('reviewStrip');
 const track = document.getElementById('stripTrack');
 const pauseButton = document.getElementById('pauseReviews');
+const reviewCount = document.getElementById('reviewCount');
 const formStatus = document.getElementById('reviewStatus');
 const submitButton = form.querySelector('button');
 
@@ -114,6 +116,9 @@ async function renderStrip() {
     track.append(...added.reverse());
     moveStrip(false);
   }
+  // shortcut: the server sends 50 reviews at most, send the real total when there are more.
+  const more = reviews.length < SERVER_LIMIT ? '' : '+';
+  reviewCount.textContent = `${track.children.length}${more} reviews so far`;
 }
 
 // The reviews go in a row on a laptop and in a column on a phone, so measure both directions.
