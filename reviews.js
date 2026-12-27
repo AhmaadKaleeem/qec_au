@@ -5,7 +5,6 @@ const REVIEWS_URL = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/reviews'
 const REVIEW_KEY = 'qecReview';
 const REFRESH_MS = 30000;
 const REQUEST_TIMEOUT_MS = 10000;
-const SERVER_LIMIT = 50;
 const FIRST_SHOWN = 6;
 const STEP_MS = 2000;
 const LONG_REVIEW_CHARS = 90;
@@ -31,6 +30,7 @@ const submitButton = form.querySelector('button');
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 let reviews = [];
+let postedCount = 0;
 let isExpanded = false;
 let isInView = false;
 let refreshTimer;
@@ -116,9 +116,9 @@ async function renderStrip() {
     track.append(...added.reverse());
     moveStrip(false);
   }
-  // shortcut: the server sends 50 reviews at most, send the real total when there are more.
-  const more = reviews.length < SERVER_LIMIT ? '' : '+';
-  reviewCount.textContent = `${track.children.length}${more} reviews so far`;
+  // The reviews that came by message are only in the page. The server counts all the others.
+  const fromPage = track.children.length - stripItems.size;
+  reviewCount.textContent = `${fromPage + postedCount} reviews so far`;
 }
 
 // The reviews go in a row on a laptop and in a column on a phone, so measure both directions.
@@ -162,8 +162,9 @@ async function loadReviews() {
     if (!response.ok) {
       throw new Error(`Status ${response.status}`);
     }
-    const { reviews: latest } = await response.json();
+    const { reviews: latest, posted } = await response.json();
     reviews = latest;
+    postedCount = posted;
     render();
     renderStrip();
   } catch {

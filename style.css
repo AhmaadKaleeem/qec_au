@@ -366,6 +366,11 @@ video {
   font-weight: 700;
 }
 
+.review-thanks {
+  margin: 4px 0 0;
+  font-size: clamp(16px, 1.1vw, 19px);
+}
+
 .strip-controls {
   display: flex;
   gap: 12px;
