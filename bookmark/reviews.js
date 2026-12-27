@@ -1,4 +1,6 @@
 // Shows the reviews from the server and sends a new one.
+import { orderReviews } from './review-order.js';
+
 const REVIEWS_URL = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/reviews';
 const REVIEW_KEY = 'qecReview';
 const REFRESH_MS = 30000;
@@ -35,6 +37,7 @@ let isPaused = reducedMotion.matches;
 let isStripInView = false;
 let isMoving = false;
 let stepTimer;
+let isStripOrdered = false;
 const stripItems = new Map();
 
 function sourceText(used, isFinished) {
@@ -79,11 +82,16 @@ function stripItem({ name, department, text, used, finished }) {
   return item;
 }
 
-// The reviews that came by message are in the page. The reviews from the server follow them.
-// A review that arrives later slides in as the first one.
+// The reviews that came by message are in the page. Mix them with the reviews from the server.
+function orderStrip() {
+  const fromPage = [...track.children].map((item) => ({ item, text: item.querySelector('blockquote').textContent }));
+  const fromServer = reviews.map((review) => ({ item: stripItems.get(JSON.stringify(review)), text: review.text }));
+  track.replaceChildren(...orderReviews([...fromPage, ...fromServer], fromServer[0]).map(({ item }) => item));
+}
+
+// A review that arrives after the first load slides in as the first one.
 async function renderStrip() {
   await Promise.all(track.getAnimations().map((animation) => animation.finished));
-  const isFirstLoad = !stripItems.size;
   const latest = new Map(reviews.map((review) => [JSON.stringify(review), review]));
   for (const [key, item] of stripItems) {
     if (!latest.has(key)) {
@@ -99,8 +107,9 @@ async function renderStrip() {
       added.push(item);
     }
   }
-  if (isFirstLoad) {
-    track.append(...added);
+  if (!isStripOrdered) {
+    isStripOrdered = true;
+    orderStrip();
   } else if (added.length) {
     track.append(...added.reverse());
     moveStrip(false);
