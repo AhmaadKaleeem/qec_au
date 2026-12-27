@@ -4,7 +4,8 @@ const REVIEW_KEY = 'qecReview';
 const REFRESH_MS = 30000;
 const REQUEST_TIMEOUT_MS = 10000;
 const FIRST_SHOWN = 6;
-const STEP_MS = 2000;
+const STEP_MS = 3000;
+const LONG_REVIEW_CHARS = 90;
 const MOVE_MS = 600;
 const SWIPE_PX = 40;
 const MIN_REVIEW_CHARS = 10;
@@ -64,6 +65,27 @@ function reviewItem({ name, department, text, used, finished, date }) {
   return item;
 }
 
+function stripItem({ name, department, text, used, finished }) {
+  const item = document.createElement('li');
+  item.className = 'from-server';
+  const quote = document.createElement('blockquote');
+  quote.classList.toggle('long', text.length > LONG_REVIEW_CHARS);
+  const paragraph = document.createElement('p');
+  paragraph.textContent = `“${text}”`;
+  quote.append(paragraph);
+  const author = document.createElement('p');
+  fillAuthor(author, name, department, sourceText(used, finished));
+  item.append(quote, author);
+  return item;
+}
+
+// The reviews that came by message are in the page. The reviews from the server follow them.
+async function renderStrip() {
+  await Promise.all(track.getAnimations().map((animation) => animation.finished));
+  track.querySelectorAll('.from-server').forEach((item) => item.remove());
+  track.append(...reviews.map(stripItem));
+}
+
 // The reviews go in a row on a laptop and in a column on a phone, so measure both directions.
 async function moveStrip(isForward) {
   if (isMoving) {
@@ -111,8 +133,12 @@ async function loadReviews() {
       throw new Error(`Status ${response.status}`);
     }
     const { reviews: latest } = await response.json();
+    const isNew = JSON.stringify(latest) !== JSON.stringify(reviews);
     reviews = latest;
     render();
+    if (isNew) {
+      renderStrip();
+    }
   } catch {
     // Keep the reviews that are on the page. The next refresh tries again.
     if (!reviews.length) {
@@ -291,6 +317,9 @@ new IntersectionObserver(([entry]) => {
 }, { rootMargin: '300px' }).observe(section);
 new IntersectionObserver(([entry]) => {
   isStripInView = entry.isIntersecting;
+  if (isStripInView && !reviews.length) {
+    loadReviews();
+  }
   updateStepTimer();
 }).observe(strip);
 document.addEventListener('visibilitychange', () => {
