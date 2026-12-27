@@ -1,6 +1,7 @@
 const usageEndpoint = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/profile';
 const runEndpoint = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/runs';
 const reviewEndpoint = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/reviews';
+const departmentEndpoint = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/departments';
 let pendingCount;
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
@@ -23,15 +24,22 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.type !== 'QEC_REVIEW') return;
 
-  postReview(message.review).then(respond, () => respond());
+  postText(reviewEndpoint, JSON.stringify(message.review)).then(respond, () => respond());
   return true;
 });
 
-// The server answers with the saved review, or with an error to show.
-async function postReview(review) {
-  const response = await fetch(reviewEndpoint, {
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message?.type !== 'QEC_DEPARTMENTS') return;
+
+  postText(departmentEndpoint, message.typed).then(respond, () => respond());
+  return true;
+});
+
+// The server answers with the saved review or the departments, or with an error to show.
+async function postText(endpoint, body) {
+  const response = await fetch(endpoint, {
     method: 'POST',
-    body: JSON.stringify(review),
+    body,
     credentials: 'omit',
     redirect: 'error',
     signal: AbortSignal.timeout(15000)

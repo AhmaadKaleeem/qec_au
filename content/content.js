@@ -97,15 +97,16 @@ function showToast(msg, type = 'info', duration = 3500) {
 
 // The student writes the review here, so nobody has to open another page.
 function showFinished(runCode, runMs) {
-  showToast("All your forms are done. I'm Ahmad, a student here, and I made this. How did QEC Auto-Filler work for you? One line is enough. Your review helps me choose what to build next.", 'success');
+  showToast("Your forms are done. Did it work well for you? Tell the next student in a few words, good or bad.", 'success');
   // The form stays open until the student posts it or closes it.
   clearTimeout(toast._timer);
   const form = document.createElement('form');
   form.innerHTML = `
-    <label>Your review<textarea name="text" rows="2" minlength="10" maxlength="280" required></textarea></label>
-    <label>Your name<input name="name" autocomplete="name" minlength="2" maxlength="200" required></label>
-    <label>Your department<input name="department" minlength="2" maxlength="50" required></label>
-    <small>Optional. It shows on qec.ahmadkaleem.tech with your name and department. Review this tool only, not your teachers or courses.</small>
+    <label>Your review<textarea name="text" rows="2" minlength="5" maxlength="280" required></textarea></label>
+    <label class="qec-half">Your name<input name="name" autocomplete="name" minlength="2" maxlength="200" required></label>
+    <label class="qec-half">Class (optional)<input name="class" autocomplete="off" maxlength="30"></label>
+    <div><label>Your department (search or add)<input name="department" autocomplete="off" minlength="2" maxlength="100" required></label><div class="qec-options"></div></div>
+    <small>Optional. It shows on qec.ahmadkaleem.tech with your name, department and class. Review this tool only, not your teachers or courses.</small>
     <p role="alert"></p>
     <button class="qec-post">Post review</button>
     <button type="button">No thanks</button>`;
@@ -114,16 +115,53 @@ function showFinished(runCode, runMs) {
     event.preventDefault();
     postReview(form, runCode);
   });
+  addDepartmentSearch(form.department);
   toast.append(form);
   if (runMs) {
     const time = document.createElement('p');
     time.className = 'qec-time';
     // Rounds the run time up, so the box never claims too much.
     const savedMinutes = BY_HAND_MINUTES - Math.ceil(runMs / 60000);
-    const saved = savedMinutes > 1 ? `<strong>You saved about ${savedMinutes} minutes</strong> ` : '';
-    time.innerHTML = `${saved}Done in ${formatTime(runMs)}. All the forms take about ${BY_HAND_MINUTES} minutes by hand.`;
+    const saved = savedMinutes > 1 ? `<strong>You saved about ${savedMinutes} minutes</strong><b>A review takes less than 1 minute</b>` : '';
+    const width = Math.min(100, runMs / 600 / BY_HAND_MINUTES);
+    time.innerHTML = `${saved}<span>Your forms today</span><i style="width:${width}%"></i><span>${formatTime(runMs)}</span><span>Same forms by hand</span><i></i><span>about ${BY_HAND_MINUTES} min</span>`;
     toast.prepend(time);
   }
+}
+
+// The server has the list, because the bookmark link has no room for it.
+function addDepartmentSearch(input) {
+  const list = input.parentElement.nextElementSibling;
+  const search = async () => {
+    const typed = input.value;
+    const found = await chrome.runtime.sendMessage({ type: 'QEC_DEPARTMENTS', typed }).catch(() => undefined);
+    // An answer to older text, or after the student left the box, is of no use.
+    if (!found?.names || typed !== input.value || !list.parentElement.contains(document.activeElement)) return;
+    const { names, newName } = found;
+    list.replaceChildren(...[...names, newName].filter(Boolean).map((name) => {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.textContent = name === newName ? `Add "${name}"` : name.replace('Department of ', '');
+      option.addEventListener('click', () => {
+        clearTimeout(input._timer);
+        input.focus();
+        input.value = name;
+        input.dataset.added = newName;
+        list.replaceChildren();
+      });
+      return option;
+    }));
+  };
+  input.addEventListener('focus', search);
+  input.addEventListener('input', () => {
+    clearTimeout(input._timer);
+    input._timer = setTimeout(search, 200);
+  });
+  // The box keeps the focus, so a click does not close the list first.
+  list.addEventListener('mousedown', (event) => event.preventDefault());
+  list.parentElement.addEventListener('focusout', (event) => {
+    if (!list.parentElement.contains(event.relatedTarget)) list.replaceChildren();
+  });
 }
 
 async function postReview(form, runCode) {
@@ -134,10 +172,10 @@ async function postReview(form, runCode) {
   // One ID per browser: a second try or a later review replaces the first.
   const id = (await getValue('qecReviewId')) || crypto.randomUUID();
   await setValues({ qecReviewId: id });
-  const { text, name, department } = Object.fromEntries(new FormData(form));
+  const fields = Object.fromEntries(new FormData(form));
   // The bookmark has no extension ID.
   const used = chrome.runtime.id ? 'extension' : 'bookmark';
-  const review = { id, run: await runCode, text, name, department, used };
+  const review = { id, run: await runCode, ...fields, addDepartment: form.department.dataset.added === fields.department, used };
   const result = await chrome.runtime.sendMessage({ type: 'QEC_REVIEW', review }).catch(() => undefined);
   if (!result || result.error) {
     error.textContent = result?.error || 'Your review was not posted. Check your connection, then try again.';

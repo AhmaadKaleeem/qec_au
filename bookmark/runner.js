@@ -86,6 +86,10 @@ function startBookmark() {
         const response = await post('/reviews', JSON.stringify(message.review));
         return response.json();
       }
+      if (message.type === 'QEC_DEPARTMENTS') {
+        const response = await post('/departments', message.typed);
+        return response.json();
+      }
     }
   };
   const popupChrome = {

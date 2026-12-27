@@ -85,9 +85,9 @@ Your browser stores your answers and comments. If browser sync is on, the browse
 
 The first time you open either version, it sends one random ID to the developer's usage counter. The counter stores the ID, the date and the version you opened. It does not receive your name, answers, comments or portal pages.
 
-If you post a review from the tool or on [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/#reviews), the server stores your name, your department, your text, the version you used and the time. The review shows on the page. It has a different random ID.
+If you post a review from the tool or on [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/#reviews), the server stores your name, your department, your class if you write it, your text, the version you used and the time. The review shows on the page. It has a different random ID.
 
-When a run submits your forms and finishes, the tool shows a short review form in the same page. A review is optional. The server gives that run a one-time code, which is not linked to the usage ID. A review with an unused code shows the label **Through a live bookmark run** or **Through a live extension run**. The label does not prove the name of the person.
+When a run submits your forms and finishes, the tool shows a short review form in the same page. A review is optional. When you type your department there, the server searches its list and does not store that text. The server gives that run a one-time code, which is not linked to the usage ID. A review with an unused code shows the label **Through a live bookmark run** or **Through a live extension run**. The label does not prove the name of the person.
 
 The page [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/) counts visits. Your browser stores the day of your last visit. It tells the server only if the visit is your first, your first that day or a repeat. The server stores daily totals, with no name or ID.
 
