@@ -360,13 +360,19 @@ video {
 .strip-controls {
   display: flex;
   gap: 12px;
+  margin-left: auto;
 }
 
-.strip-controls .button {
+.strip-head .button {
   min-height: 48px;
   margin: 0;
   padding-inline: 18px;
   font-size: 17px;
+}
+
+.strip-head > .button {
+  color: var(--color-ink);
+  background: var(--color-highlight);
 }
 
 .strip-window {
@@ -659,6 +665,10 @@ footer .page-width {
   .panel {
     width: min(100%, 400px);
     height: auto;
+  }
+
+  .strip-controls {
+    margin-left: 0;
   }
 
   /* Three reviews stay in view, so each one is there for 6 seconds. */

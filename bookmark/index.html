@@ -30,9 +30,9 @@
       <a href="https://www.ahmadkaleem.tech/">Ahmad Kaleem Bhatti</a>
       <nav aria-label="On this page">
         <a href="#steps">Steps</a>
+        <a href="#reviews">Reviews</a>
         <a href="#extension">Extension</a>
         <a href="#faq">FAQ</a>
-        <a href="#reviews">Reviews</a>
       </nav>
       <nav aria-label="Ahmad on other sites">
         <a class="portfolio-link" href="https://www.ahmadkaleem.tech/">Portfolio</a>
@@ -68,6 +68,7 @@
       <div class="page-width">
         <div class="strip-head">
           <h2 id="stripTitle">What people wrote about it</h2>
+          <a class="button" id="writeYours" href="#reviewName">Write yours</a>
           <div class="strip-controls" role="group" aria-label="Moving reviews">
             <button type="button" class="button button-line" id="previousReview">Previous</button>
             <button type="button" class="button button-line" id="nextReview">Next</button>
@@ -144,6 +145,63 @@
           <div>
             <h3>Fill all forms</h3>
             <p>Fills every form you have left and sends them all to the university. You cannot undo a form after it is sent.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tone-light" id="reviews" aria-labelledby="reviewTitle">
+      <div class="page-width">
+        <h2 id="reviewTitle">Reviews and comments</h2>
+        <div class="review-columns">
+          <form id="write-review" novalidate aria-labelledby="writeTitle">
+            <h3 id="writeTitle">How did QEC Auto-Filler work for you?</h3>
+            <p id="reviewNote">One line is enough, and it helps me choose what to build next. A review is optional. It shows on this page at once with your name and department. Please review this tool only, not your teachers, courses or semester.</p>
+            <label for="reviewName">Your name</label>
+            <input id="reviewName" name="name" autocomplete="name" maxlength="40" required aria-describedby="reviewNameError">
+            <p class="error" id="reviewNameError"></p>
+            <label for="reviewDepartment">Your department, for example Computer Science</label>
+            <input id="reviewDepartment" name="department" maxlength="50" required aria-describedby="reviewDepartmentError">
+            <p class="error" id="reviewDepartmentError"></p>
+            <fieldset id="reviewUsed" aria-describedby="reviewUsedError">
+              <legend>What did you use?</legend>
+              <label><input type="radio" name="used" value="bookmark" required> Bookmark</label>
+              <label><input type="radio" name="used" value="extension" required> Extension</label>
+            </fieldset>
+            <p class="error" id="reviewUsedError"></p>
+            <label for="reviewText">Your review of the QEC Auto-Filler bookmark or extension. Up to 280 characters</label>
+            <textarea id="reviewText" name="text" rows="4" maxlength="280" required aria-describedby="reviewTextError reviewNote"></textarea>
+            <p class="error" id="reviewTextError"></p>
+            <button type="submit" class="button">Post your review</button>
+            <p id="reviewStatus" role="status"></p>
+          </form>
+          <div>
+            <h3>Latest</h3>
+            <p id="reviewListStatus" role="status">Loading the reviews.</p>
+            <ul class="review-list" id="reviewList"></ul>
+            <ul class="review-list">
+              <li>
+                <p>Just wanted to thank you for your QEC extension, really saved my time and taught me a new way of thinking to approach problems in the software domain</p>
+                <p class="author"><span class="person"><span class="name">Hassaan Khan</span>Associate Software Engineer</span><a class="source" href="https://www.linkedin.com/in/ahmadkaleembhatti/">Through LinkedIn</a></p>
+              </li>
+              <li>
+                <p>It honestly made filling out the form so easy it was actually done in under 2 minutes</p>
+                <p class="author"><span class="person"><span class="name">Muhammad Hamza Khan</span>Software Engineering student</span><a class="source" href="https://www.linkedin.com/in/ahmadkaleembhatti/">Through LinkedIn</a></p>
+              </li>
+              <li>
+                <p>Impressive</p>
+                <p class="author"><span class="person"><span class="name">air_university_gallery</span>Unofficial Air University page</span><a class="source" href="https://www.instagram.com/_ahmadkaleem/">Through Instagram</a></p>
+              </li>
+              <li>
+                <p>What a solid idea, keep it up boss</p>
+                <p class="author"><span class="person"><span class="name">myairspace.app</span>Unofficial page</span><a class="source" href="https://www.instagram.com/_ahmadkaleem/">Through Instagram</a></p>
+              </li>
+              <li>
+                <p>Curious about how you made it want to learn make useful things like this to solve people's and our problems</p>
+                <p class="author"><span class="person"><span class="name">duke5429b</span></span><a class="source" href="https://www.instagram.com/_ahmadkaleem/">Through Instagram</a></p>
+              </li>
+            </ul>
+            <button type="button" class="button button-line" id="showAllReviews" hidden>Show all reviews</button>
           </div>
         </div>
       </div>
@@ -229,63 +287,6 @@
             <summary>Is this from Air University?</summary>
             <p>No. I am a student and I made it.</p>
           </details>
-        </div>
-      </div>
-    </section>
-
-    <section class="tone-light" id="reviews" aria-labelledby="reviewTitle">
-      <div class="page-width">
-        <h2 id="reviewTitle">Reviews and comments</h2>
-        <div class="review-columns">
-          <form id="write-review" novalidate aria-labelledby="writeTitle">
-            <h3 id="writeTitle">How did QEC Auto-Filler work for you?</h3>
-            <p id="reviewNote">One line is enough, and it helps me choose what to build next. A review is optional. It shows on this page at once with your name and department. Please review this tool only, not your teachers, courses or semester.</p>
-            <label for="reviewName">Your name</label>
-            <input id="reviewName" name="name" autocomplete="name" maxlength="40" required aria-describedby="reviewNameError">
-            <p class="error" id="reviewNameError"></p>
-            <label for="reviewDepartment">Your department, for example Computer Science</label>
-            <input id="reviewDepartment" name="department" maxlength="50" required aria-describedby="reviewDepartmentError">
-            <p class="error" id="reviewDepartmentError"></p>
-            <fieldset id="reviewUsed" aria-describedby="reviewUsedError">
-              <legend>What did you use?</legend>
-              <label><input type="radio" name="used" value="bookmark" required> Bookmark</label>
-              <label><input type="radio" name="used" value="extension" required> Extension</label>
-            </fieldset>
-            <p class="error" id="reviewUsedError"></p>
-            <label for="reviewText">Your review of the QEC Auto-Filler bookmark or extension. Up to 280 characters</label>
-            <textarea id="reviewText" name="text" rows="4" maxlength="280" required aria-describedby="reviewTextError reviewNote"></textarea>
-            <p class="error" id="reviewTextError"></p>
-            <button type="submit" class="button">Post your review</button>
-            <p id="reviewStatus" role="status"></p>
-          </form>
-          <div>
-            <h3>Latest</h3>
-            <p id="reviewListStatus" role="status">Loading the reviews.</p>
-            <ul class="review-list" id="reviewList"></ul>
-            <ul class="review-list">
-              <li>
-                <p>Just wanted to thank you for your QEC extension, really saved my time and taught me a new way of thinking to approach problems in the software domain</p>
-                <p class="author"><span class="person"><span class="name">Hassaan Khan</span>Associate Software Engineer</span><a class="source" href="https://www.linkedin.com/in/ahmadkaleembhatti/">Through LinkedIn</a></p>
-              </li>
-              <li>
-                <p>It honestly made filling out the form so easy it was actually done in under 2 minutes</p>
-                <p class="author"><span class="person"><span class="name">Muhammad Hamza Khan</span>Software Engineering student</span><a class="source" href="https://www.linkedin.com/in/ahmadkaleembhatti/">Through LinkedIn</a></p>
-              </li>
-              <li>
-                <p>Impressive</p>
-                <p class="author"><span class="person"><span class="name">air_university_gallery</span>Unofficial Air University page</span><a class="source" href="https://www.instagram.com/_ahmadkaleem/">Through Instagram</a></p>
-              </li>
-              <li>
-                <p>What a solid idea, keep it up boss</p>
-                <p class="author"><span class="person"><span class="name">myairspace.app</span>Unofficial page</span><a class="source" href="https://www.instagram.com/_ahmadkaleem/">Through Instagram</a></p>
-              </li>
-              <li>
-                <p>Curious about how you made it want to learn make useful things like this to solve people's and our problems</p>
-                <p class="author"><span class="person"><span class="name">duke5429b</span></span><a class="source" href="https://www.instagram.com/_ahmadkaleem/">Through Instagram</a></p>
-              </li>
-            </ul>
-            <button type="button" class="button button-line" id="showAllReviews" hidden>Show all reviews</button>
-          </div>
         </div>
       </div>
     </section>
