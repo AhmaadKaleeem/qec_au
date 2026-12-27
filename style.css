@@ -504,7 +504,8 @@ input[type="radio"] {
   font-size: 1.2em;
 }
 
-.tone-main h2 + .lead {
+.tone-main h2 + .lead,
+.tone-light h2 + .lead {
   max-width: 28em;
   margin-top: 28px;
 }
