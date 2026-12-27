@@ -103,7 +103,7 @@ function showFinished(runCode, runMs) {
   const form = document.createElement('form');
   form.innerHTML = `
     <label>Your review<textarea name="text" rows="2" minlength="10" maxlength="280" required></textarea></label>
-    <label>Your name<input name="name" autocomplete="name" minlength="2" maxlength="40" required></label>
+    <label>Your name<input name="name" autocomplete="name" minlength="2" maxlength="200" required></label>
     <label>Your department<input name="department" minlength="2" maxlength="50" required></label>
     <small>Optional. It shows on qec.ahmadkaleem.tech with your name and department. Review this tool only, not your teachers or courses.</small>
     <p role="alert"></p>

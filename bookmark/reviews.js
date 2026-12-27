@@ -10,6 +10,8 @@ const STEP_MS = 2000;
 const LONG_REVIEW_CHARS = 90;
 const MOVE_MS = 600;
 const SWIPE_PX = 40;
+// Spaces do not count.
+const MAX_NAME_LETTERS = 100;
 const MIN_REVIEW_CHARS = 10;
 
 const section = document.getElementById('reviews');
@@ -198,7 +200,9 @@ function showError(input, message) {
 }
 
 function nameError() {
-  return /^\p{L}[\p{L}\p{M} .'’-]+$/u.test(nameInput.value.trim()) ? '' : 'Enter your name in 2 to 40 letters.';
+  const name = nameInput.value.trim();
+  const isValid = /^\p{L}[\p{L}\p{M} .'’-]+$/u.test(name) && name.replace(/\s/g, '').length <= MAX_NAME_LETTERS;
+  return isValid ? '' : `Enter your name in 2 to ${MAX_NAME_LETTERS} letters, without numbers or symbols.`;
 }
 
 function departmentError() {
