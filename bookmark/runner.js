@@ -151,15 +151,15 @@ function startBookmark() {
     :host { all: initial; }
     .run { position: fixed; inset: 0; z-index: 2147483000; width: 100%; height: 100%; border: 0; background: #fff; }
     .panel { position: fixed; top: 12px; left: 12px; z-index: 2147483001; width: 408px; max-width: calc(100vw - 24px);
-      overflow: hidden; border: 1px solid #8c7665; border-radius: 10px; background: #191715; color: #f0dfca;
-      box-shadow: 0 8px 28px rgb(25 23 21 / 40%); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+      overflow: hidden; border: 1px solid #7f6ea8; border-radius: 10px; background: #07050b; color: #f5f1ff;
+      box-shadow: 0 8px 28px rgb(7 5 11 / 40%); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
     .bar { display: flex; align-items: center; gap: 4px; padding-left: 14px; }
     .bar b { flex: 1; }
-    button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #ffb787; font: inherit; font-weight: 600; cursor: pointer; }
+    button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #ddccff; font: inherit; font-weight: 600; cursor: pointer; }
     button:hover { text-decoration: underline; }
-    button:focus-visible { outline: 2px solid #ff9d5e; outline-offset: -4px; }
-    .message { margin: 0; padding: 10px 14px; background: #392622; color: #ffa596; }
-    .popup { display: block; width: 100%; height: min(600px, calc(100vh - 72px)); border: 0; background: #201e1c; }
+    button:focus-visible { outline: 2px solid #c3a6ff; outline-offset: -4px; }
+    .message { margin: 0; padding: 10px 14px; background: #1a1427; color: #ff9c93; }
+    .popup { display: block; width: 100%; height: min(600px, calc(100vh - 72px)); border: 0; background: #0d0a14; }
     [hidden] { display: none !important; }
   </style>
   <section class="panel" aria-label="QEC Auto Filler">

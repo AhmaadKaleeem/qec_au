@@ -1,9 +1,14 @@
 /* Controls added by the extension to the portal. */
 #qec-autofill-fab, #qec-toast {
-  --qec-charcoal: #201e1c;
-  --qec-orange: #ff9d5e;
-  --qec-orange-hover: #ffb787;
-  --qec-ink: #29180e;
+  --qec-black: #0d0a14;
+  --qec-neon: #e4ff1a;
+  --qec-neon-hover: #f0ff70;
+  --qec-button-ink: #14101d;
+  --qec-surface: #1a1427;
+  --qec-line: #7f6ea8;
+  --qec-text: #f5f1ff;
+  --qec-purple: #c3a6ff;
+  --qec-danger: #ff9c93;
 
   position: fixed;
   right: 20px;
@@ -21,18 +26,18 @@
   padding: 8px 14px;
   border: 0;
   border-radius: 8px;
-  background: var(--qec-orange);
-  color: var(--qec-ink);
+  background: var(--qec-neon);
+  color: var(--qec-button-ink);
   font-weight: 650;
   cursor: pointer;
 }
 
-#qec-autofill-fab:hover { background: var(--qec-orange-hover); }
-#qec-autofill-fab:active { background: #ec8c50; }
+#qec-autofill-fab:hover { background: var(--qec-neon-hover); }
+#qec-autofill-fab:active { background: var(--qec-neon-hover); }
 #qec-autofill-fab:focus-visible {
-  outline: 2px solid var(--qec-orange);
+  outline: 2px solid var(--qec-neon);
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--qec-charcoal);
+  box-shadow: 0 0 0 3px var(--qec-black);
 }
 
 #qec-toast {
@@ -41,10 +46,10 @@
   max-height: calc(100vh - 110px);
   overflow-y: auto;
   padding: 10px 14px;
-  border: 1px solid #8c7665;
+  border: 1px solid var(--qec-line);
   border-radius: 8px;
-  background: var(--qec-charcoal);
-  color: #f0dfca;
+  background: var(--qec-black);
+  color: var(--qec-text);
   overflow-wrap: anywhere;
   opacity: 0;
   pointer-events: none;
@@ -58,15 +63,15 @@
   min-height: 44px;
   margin-top: 10px;
   border-radius: 8px;
-  background: var(--qec-orange);
-  color: var(--qec-ink);
+  background: var(--qec-neon);
+  color: var(--qec-button-ink);
   font-weight: 650;
   text-decoration: none;
   visibility: hidden;
 }
 #qec-toast form { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; margin: 10px 0 0; visibility: hidden; }
 #qec-toast form > :not(.qec-half) { grid-column: 1 / -1; }
-#qec-toast label { display: block; margin: 0; color: #f0dfca; font: inherit; }
+#qec-toast label { display: block; margin: 0; color: var(--qec-text); font: inherit; }
 #qec-toast :is(input, textarea) {
   box-sizing: border-box;
   display: block;
@@ -74,23 +79,23 @@
   min-height: 40px;
   margin: 4px 0 0;
   padding: 8px 10px;
-  border: 1px solid #8c7665;
+  border: 1px solid var(--qec-line);
   border-radius: 8px;
-  background: #fff;
-  color: var(--qec-ink);
+  background: var(--qec-surface);
+  color: var(--qec-text);
   font: inherit;
   resize: vertical;
 }
-#qec-toast small { color: #f0dfca; font-size: 12px; }
-#qec-toast p { margin: 0; color: #ffa596; }
+#qec-toast small { color: var(--qec-text); font-size: 12px; }
+#qec-toast p { margin: 0; color: var(--qec-danger); }
 #qec-toast p:empty { display: none; }
-#qec-toast .qec-time { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; margin-bottom: 14px; color: #f0dfca; }
+#qec-toast .qec-time { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; margin-bottom: 14px; color: var(--qec-text); }
 #qec-toast .qec-time :is(strong, b) { grid-column: 1 / -1; }
-#qec-toast .qec-time strong { color: var(--qec-orange-hover); font-size: 23px; line-height: 1.2; }
+#qec-toast .qec-time strong { color: var(--qec-neon-hover); font-size: 23px; line-height: 1.2; }
 #qec-toast .qec-time b { margin-bottom: 6px; font-size: 16px; }
 #qec-toast .qec-time span { font-size: 13px; }
-#qec-toast .qec-time i { min-width: 6px; height: 8px; border-radius: 4px; background: #8c7665; }
-#qec-toast .qec-time i[style] { background: var(--qec-orange); }
+#qec-toast .qec-time i { min-width: 6px; height: 8px; border-radius: 4px; background: var(--qec-line); }
+#qec-toast .qec-time i[style] { background: var(--qec-neon); }
 #qec-toast button {
   display: block;
   width: 100%;
@@ -99,37 +104,35 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--qec-orange-hover);
+  color: var(--qec-purple);
   font: inherit;
   cursor: pointer;
   visibility: hidden;
 }
-#qec-toast .qec-options { max-height: 156px; overflow-y: auto; border-radius: 0 0 8px 8px; background: #fff; }
-#qec-toast .qec-options button { min-height: 40px; margin: 0; padding: 8px 10px; color: var(--qec-ink); text-align: left; }
+#qec-toast .qec-options { max-height: 156px; overflow-y: auto; border-radius: 0 0 8px 8px; background: var(--qec-surface); }
+#qec-toast .qec-options button { min-height: 40px; margin: 0; padding: 8px 10px; color: var(--qec-text); text-align: left; }
 #qec-toast .qec-options button:focus-visible { outline-offset: -3px; }
-#qec-toast .qec-post { margin: 0; border-radius: 8px; background: var(--qec-orange); color: var(--qec-ink); font-weight: 650; }
+#qec-toast .qec-post { margin: 0; border-radius: 8px; background: var(--qec-neon); color: var(--qec-button-ink); font-weight: 650; }
 #qec-toast button:disabled { opacity: 0.6; cursor: wait; }
 #qec-toast.qec-toast--visible :is(a, form, button) { visibility: visible; pointer-events: auto; }
-#qec-toast :is(a, .qec-post):hover { background: var(--qec-orange-hover); }
+#qec-toast :is(a, .qec-post):hover { background: var(--qec-neon-hover); }
 #qec-toast button:hover { text-decoration: underline; }
-#qec-toast :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--qec-orange); outline-offset: 3px; }
-#qec-toast.qec-toast--success { color: var(--qec-orange-hover); }
+#qec-toast :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--qec-neon); outline-offset: 3px; }
 #qec-toast.qec-toast--error {
-  border-color: #aa6457;
-  background: #392622;
-  color: #ffa596;
+  border-color: var(--qec-danger);
+  color: var(--qec-danger);
 }
 
 #qec-autofill-fab.qec-fab--loading {
-  background: var(--qec-charcoal);
-  color: var(--qec-orange-hover);
+  background: var(--qec-black);
+  color: var(--qec-neon-hover);
   cursor: wait;
   pointer-events: none;
 }
 #qec-autofill-fab.qec-fab--loading::before { content: "Filling…"; }
 
 .qec-filled-highlight {
-  outline: 2px solid #b75729;
+  outline: 2px solid #7f6ea8;
   outline-offset: 2px;
 }
 
