@@ -2,14 +2,14 @@
 
 [Portfolio](https://www.ahmadkaleem.tech/) | [LinkedIn](https://www.linkedin.com/in/ahmadkaleembhatti/) | [GitHub](https://github.com/AhmaadKaleeem)
 
-QEC Auto Filler fills and submits the QEC evaluation forms of Air University students. You choose your answers once.
+QEC Auto Filler fills the QEC evaluation forms of Air University students. You choose your answers once and check each form before it is sent.
 
 There are two versions. Both use the same settings and fill the same forms.
 
 | | Bookmark | Browser extension |
 | --- | --- | --- |
 | Setup | Drag one button | Download, extract and load a folder |
-| Where it opens | On the QEC portal page | From the browser toolbar |
+| Where it opens | On the portal, when you click it | By itself after you sign in, or from the toolbar |
 | Get it | [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/) | [Latest release](https://github.com/AhmaadKaleeem/qec_au/releases/latest) |
 
 Use one version, not both. You need a laptop or PC. Neither version works on a phone.
@@ -24,11 +24,12 @@ Use one version, not both. You need a laptop or PC. Neither version works on a p
 
 1. On your laptop, open [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/).
 2. Drag the blue **QEC Auto Filler** button to your bookmarks bar. If you do not see the bar, press `Ctrl` + `Shift` + `B`. In Opera and Opera GX, press `Alt` + `P`, search for “bookmarks bar” and turn on **Show bookmarks bar**.
-3. Click the bookmark. It opens the QEC portal.
-4. Log in to the portal.
-5. Find the QEC form in the menu on the left side and open it.
-6. Click the bookmark again. The panel opens on the page.
-7. Choose your answer, then click **Fill all forms**.
+3. Click the bookmark. It opens the sign-in page of the portal.
+4. Sign in with your university account.
+5. Click the bookmark again. The panel opens on the student home page and on the QEC page.
+6. Choose your rating, then click **Start review**.
+
+If you are already signed in and on one of these pages, one click opens the panel. From another website, the first click opens the QEC page. Sign-in loads a new page, and that ends a bookmark, so it needs the second click.
 
 You add the bookmark once. One student said the forms were "actually done in under 2 minutes".
 
@@ -59,25 +60,31 @@ Do not delete the folder. The browser needs it while the extension is installed.
 
 ### Use it
 
-1. Log in to the QEC portal.
-2. Find the QEC form in the menu on the left side and open it.
-3. Open the extension and choose your answer.
-4. Click **Fill all forms**.
+1. Sign in to the portal and open **QEC Feedback**. The panel opens by itself in Chrome 127 or later. If it does not open, click the extension in the toolbar.
+2. Choose your rating.
+3. Click **Start review**.
 
 ## Fill the forms
 
-Both versions fill all three forms: course evaluation, teacher evaluation and online learning. In a recorded run of the extension on the portal, each form took 6 to 7 seconds.
+Both versions fill all three forms: course evaluation, teacher evaluation and online learning. In a recorded run of an earlier extension version, each form took 6 to 7 seconds.
 
-* **Fill all forms** submits every evaluation. **You cannot undo a submitted form.** Check your answers first.
-* **Fill QEC** is a button on the form page. It fills the open form and does not submit it.
-* **Pause** and **Stop** work at any time.
+Choose how to fill them:
+
+* **Review each** fills one form and waits. Check the ratings, change your remarks, then click **Send and continue**. This is the default.
+* **One form** fills the form that is open and does not submit it. The **Fill QEC** button on the form page does the same.
+* **Auto-send all** fills and submits every remaining form without a stop.
+
+**You cannot undo a submitted form.** Check your answers first.
+
+* **Filling speed** is Slow, Normal or Fast.
+* **Pause**, **Resume** and **Stop** work during a run.
 * The run stops by itself when the portal shows an error or does not save a form.
 
 ### Change some answers
 
-Open a form under **Your three forms** to change a question or a comment. A changed question turns yellow. All other questions keep your main answer.
+Open **Edit remarks and individual ratings** and choose a form to change a question or a comment. A changed question turns yellow. All other questions keep your main answer.
 
-To rate one course or teacher differently, click **Add an exception**. Choose the form: Course, Teacher or Online class. Pick the name from your own list. Choose the answer, the questions or the comments that differ. Click **Save**. An exception applies to one form only. Sign in to the portal first, or the list is empty.
+To rate one course or teacher differently, click **Add an exception for a course or teacher**. Choose the form: Course, Teacher or Online class. Pick the name from your own list, or click **Enter manually** and type it. Choose the answer, the questions or the comments that differ. Click **Save exception**. An exception applies to one form only. Sign in to the portal first, or the list is empty.
 
 ## Your data
 
@@ -106,7 +113,7 @@ node bookmark/build.mjs
 Run the tests with Node.js:
 
 ```sh
-node --test tests/settings.test.js
+node --test tests/*.test.*
 ```
 
 ## License
