@@ -191,55 +191,6 @@ h3,
   text-decoration: none;
 }
 
-.signature {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
-  padding-right: 16px;
-  color: var(--color-cream);
-  background: var(--color-ink);
-  isolation: isolate;
-  font-size: min(15px, 4vw);
-  font-weight: 600;
-  line-height: 16px;
-}
-
-/* The black background of the photo takes the color of the card, and the right side fades out. */
-.signature img {
-  flex: none;
-  align-self: stretch;
-  width: min(92px, 23vw);
-  height: 86px;
-  object-fit: cover;
-  mix-blend-mode: lighten;
-  mask-image: linear-gradient(to right, #000 68%, transparent);
-}
-
-.signature a {
-  display: block;
-  width: fit-content;
-}
-
-.signature .name {
-  color: var(--color-main);
-  font: 400 min(22px, 5.6vw)/25px var(--font-display);
-  text-decoration: none;
-}
-
-.signature .name:hover {
-  text-decoration: underline 2px;
-  text-underline-offset: 4px;
-}
-
-.signature .help {
-  color: var(--color-highlight);
-  font-weight: 800;
-  line-height: 18px;
-  text-decoration: underline 2px;
-  text-underline-offset: 2px;
-}
-
 .header a:hover {
   text-decoration: underline;
 }
@@ -353,7 +304,6 @@ kbd {
 
   position: relative;
   flex: none;
-  container-type: inline-size;
   width: min(48vw, 720px);
   overflow: hidden;
   border-radius: 12px;
@@ -442,7 +392,9 @@ kbd {
 
 /* The place for the saved button. It is empty in step 1. */
 .guide-slot {
+  order: 1;
   display: none;
+  margin-left: auto;
   width: 134px;
   height: 28px;
 }
@@ -511,23 +463,20 @@ kbd {
   display: none;
 }
 
-.guide-button,
+.guide-nishan {
+  top: 122px;
+  right: 24px;
+  width: 188px;
+  height: calc(100% - 122px);
+  overflow: visible;
+}
+
 .guide-chip {
   color: var(--color-cream);
   background: var(--color-accent);
   white-space: nowrap;
-}
-
-.guide-button {
-  top: 226px;
-  right: 24px;
-  padding: 12px 24px;
-  font-size: 18px;
-}
-
-.guide-chip {
   top: calc(var(--strip-top) + 5px);
-  left: 16px;
+  right: 16px;
   width: 134px;
   font-size: 15px;
   line-height: 28px;
@@ -536,7 +485,7 @@ kbd {
 
 .guide-mouse {
   top: calc(var(--strip-top) + 18px);
-  left: 84px;
+  right: 50px;
   fill: var(--color-ink);
   stroke: var(--color-cream);
   stroke-width: 1.5;
@@ -555,8 +504,8 @@ kbd {
 
 [data-step="find"] .guide-bar b,
 .guide:not([data-step="find"]) :is(.guide-slot, .guide-chip),
-:is([data-step="drag"], [data-step="use"]) .guide-mouse,
-[data-step="drag"] .guide-button,
+[data-step="use"] .guide-mouse,
+[data-step="drag"] .guide-nishan,
 [data-step="use"] .guide-panel {
   display: block;
 }
@@ -567,10 +516,6 @@ kbd {
 
 :is([data-step="check"], [data-step="hand"]) .guide-bar {
   background: var(--color-highlight);
-}
-
-[data-step="drag"] :is(.guide-chip, .guide-mouse) {
-  animation: guide-drag 3.4s cubic-bezier(.5, 0, .1, 1) infinite;
 }
 
 [data-step="use"] .guide-panel {
@@ -597,19 +542,6 @@ kbd {
   from {
     opacity: 0;
     transform: translateY(10px);
-  }
-}
-
-/* Both start on the button in the picture and stop in the strip. */
-@keyframes guide-drag {
-  0%,
-  18% {
-    transform: translate(calc(100cqw - 205px), 151px);
-  }
-
-  62%,
-  100% {
-    transform: none;
   }
 }
 
@@ -660,6 +592,149 @@ kbd {
 
 .on-phone {
   display: none;
+}
+
+/* Nishan stands beside the button and points at it. */
+.button-spot {
+  position: relative;
+  width: fit-content;
+}
+
+.nishan {
+  position: absolute;
+  bottom: -86px;
+  left: 100%;
+  display: none;
+  height: 234px;
+  overflow: visible;
+  cursor: grab;
+  touch-action: none;
+}
+
+.nishan:active {
+  cursor: grabbing;
+}
+
+@media (min-width: 1200px) {
+  .nishan {
+    display: block;
+  }
+
+  /* The head of Nishan needs this room below the text. */
+  .button-spot .button {
+    margin-top: 48px;
+  }
+
+  /* The legs of Nishan go below the button. */
+  .button-spot {
+    margin-bottom: 86px;
+  }
+
+  .on-laptop {
+    position: relative;
+  }
+
+  .hints {
+    max-width: 350px;
+  }
+
+  /* Without the guide, Nishan says how to save the button. The bubble is on the right of Nishan. */
+  .hero-foot:has(.guide[hidden]) .hints {
+    position: absolute;
+    bottom: -78px;
+    left: 530px;
+    width: clamp(250px, 26vw - 56px, 400px);
+    max-width: none;
+    padding: 14px 20px 8px;
+    border-radius: 14px;
+    color: var(--color-ink);
+    background: var(--color-cream);
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .hero-foot:has(.guide[hidden]) .hints::before {
+    position: absolute;
+    top: 40px;
+    right: 100%;
+    border: 11px solid transparent;
+    border-right: 20px solid var(--color-cream);
+    border-left: 0;
+    content: "";
+  }
+
+  #barHint {
+    margin-top: 6px;
+  }
+}
+
+/* A low laptop screen still shows the heading of the reviews. */
+@media (min-width: 1200px) and (max-height: 820px) {
+  .hero {
+    padding-block: 8px 16px;
+  }
+}
+
+/* In step 2 of the guide, Nishan is inside the guide. */
+.hero-foot:has([data-step="drag"]:not([hidden])) .nishan {
+  visibility: hidden;
+}
+
+.steps-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 40px 5vw;
+}
+
+.practice svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.practice fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+.practice legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.practice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.practice span {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 52px;
+  border: 2px solid var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-cream);
+  cursor: pointer;
+}
+
+.practice :checked + span {
+  color: var(--color-cream);
+  background: var(--color-accent);
+}
+
+.practice :focus-visible + span {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.practice p {
+  font-size: 17px;
 }
 
 .steps {
@@ -1347,6 +1422,7 @@ footer .page-width {
     grid-column: 2;
   }
 
+  .steps-head,
   .choices,
   .review-columns,
   .maker {
@@ -1402,9 +1478,6 @@ footer .page-width {
     display: block;
   }
 
-  .signature {
-    margin-top: 16px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
