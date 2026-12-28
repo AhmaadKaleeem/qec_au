@@ -29,7 +29,7 @@ function replaceOnce(text, from, to) {
 async function buildPopup() {
   const css = read('popup/popup.css').replace(/@font-face\s*{[^}]*}/, '')
     + '.developer { grid-template-columns: 1fr; }';
-  const popupSource = `(chrome => { ${read('content/settings.js')}\n${read('popup/popup.js')} })(parent.qecBookmark.popupChrome);`;
+  const popupSource = `(chrome => { ${read('popup/popup.js')} })(parent.qecBookmark.popupChrome);`;
   const [style, script] = await Promise.all([minify(css, 'css'), minify(popupSource)]);
   let html = read('popup/popup.html');
   html = replaceOnce(html, '<link rel="stylesheet" href="popup.css">', `<style>${style}</style>`);
@@ -46,20 +46,25 @@ async function buildPopup() {
   if (/extension/i.test(html)) {
     throw new Error('The popup text still names the extension.');
   }
-  return replaceOnce(html, '</body>', `<script>${script}</script></body>`);
+  return replaceOnce(html, '</body>', `<script>{SETTINGS_JS${script}}</script></body>`);
 }
 
 async function buildLink() {
-  const content = `(chrome => { ${read('content/settings.js')}\n${read('content/content.js')} })(parent.qecBookmark.contentChrome);`;
-  const [popupHtml, contentJs, injectJs, contentCss] = await Promise.all([
+  const mascot = replaceOnce(read('bookmark/nishan.js'), 'export function', 'function');
+  const mascotStatus = replaceOnce(read('content/nishan-status.js'), "const { makeNishan } = await import(chrome.runtime.getURL('bookmark/nishan.js'));", '');
+  const content = `(chrome => { ${read('content/content.js')}\n${mascot}\n${mascotStatus} })(parent.qecBookmark.contentChrome);`;
+  const [settingsJs, popupHtml, contentJs, injectJs, contentCss] = await Promise.all([
+    minify(read('content/settings.js')),
     buildPopup(),
     minify(content),
     minify(read('content/inject.js')),
-    minify(read('content/content.css'), 'css')
+    minify(read('content/content.css') + read('content/nishan-status.css'), 'css')
   ]);
-  const parts = { POPUP_HTML: popupHtml, CONTENT_JS: contentJs, INJECT_JS: `${injectJs}\n`, CONTENT_CSS: contentCss };
-  const constants = Object.entries(parts).map(([name, text]) => `const ${name} = ${JSON.stringify(text)};`).join('\n');
-  const code = await minify(`(() => { ${constants}\n${read('bookmark/runner.js')} })();`);
+  const parts = { SETTINGS_JS: settingsJs, POPUP_HTML: popupHtml, CONTENT_JS: contentJs, INJECT_JS: `${injectJs}\n`, CONTENT_CSS: contentCss };
+  // The link writes each " as %22, so the texts have ~ for " and " for ~. The link changes them back.
+  const swapQuotes = text => text.replace(/["~]/g, mark => (mark === '~' ? '"' : '~'));
+  const constants = Object.entries(parts).map(([name, text]) => `const ${name} = swapQuotes(${JSON.stringify(swapQuotes(text))});`).join('\n');
+  const code = await minify(`(() => { const swapQuotes = ${swapQuotes};\n${constants}\n${read('bookmark/runner.js')} })();`);
   const link = `javascript:${code.replace(/[%#"\t\r\n]/g, encodeURIComponent)}`;
   if (link.length > MAX_LINK_CHARS) {
     throw new Error(`The link has ${link.length} characters. The limit is ${MAX_LINK_CHARS}.`);

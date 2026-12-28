@@ -4,7 +4,7 @@
    build.mjs puts this file and the extension's own popup and
    content scripts into one javascript: link. The runner gives
    those scripts the chrome.* calls that they need.
-   The build defines POPUP_HTML, CONTENT_JS, INJECT_JS, CONTENT_CSS.
+   The build defines SETTINGS_JS, POPUP_HTML, CONTENT_JS, INJECT_JS, CONTENT_CSS.
    ============================================================ */
 
 const PORTAL_ORIGIN = 'https://portals.au.edu.pk';
@@ -31,6 +31,7 @@ function startBookmark() {
   let hasSubmitted = false;
   let knownAlerts = new Set();
   let pendingCount;
+  let tellRunChange = () => {}; // The newest page listens here, so Nishan knows when a run ends.
 
   // ── Storage ──────────────────────────────────────────────
   const isRunKey = key => key.startsWith('qecAuto');
@@ -55,6 +56,9 @@ function startBookmark() {
       (isRunKey(key) ? runState : saved)[key] = value;
     }
     updatePauseButton();
+    if ('qecAutoMode' in values) {
+      tellRunChange({ qecAutoMode: { newValue: values.qecAutoMode } });
+    }
     let lastError;
     if (Object.keys(saved).length) {
       try {
@@ -103,6 +107,7 @@ function startBookmark() {
   const contentChrome = {
     runtime,
     storage: {
+      onChanged: { addListener(listener) { tellRunChange = listener; } },
       sync: { get, set },
       local: {
         get,
@@ -190,7 +195,7 @@ function startBookmark() {
 
   // A new document makes the popup read the run state again.
   function loadPopup() {
-    popup.srcdoc = POPUP_HTML;
+    popup.srcdoc = POPUP_HTML.replace('SETTINGS_JS', () => SETTINGS_JS);
   }
 
   toggle.addEventListener('click', () => showPopup(popup.hidden));
@@ -281,7 +286,7 @@ function startBookmark() {
     const style = page.createElement('style');
     style.textContent = CONTENT_CSS;
     const script = page.createElement('script');
-    script.textContent = before + CONTENT_JS;
+    script.textContent = `${before}{${SETTINGS_JS}${CONTENT_JS}}`;
     page.head.append(style, script);
   }
 
@@ -292,6 +297,7 @@ function startBookmark() {
 
   function stopRun(message) {
     runState = {};
+    tellRunChange({ qecAutoMode: {} });
     updatePauseButton();
     showMessage(message);
     if (message) {
