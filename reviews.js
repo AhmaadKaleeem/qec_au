@@ -46,6 +46,7 @@ let postedCount = 0;
 let isExpanded = false;
 let isInView = false;
 let isQueueMoving = false;
+let latestItems = [];
 let queueTimer;
 let refreshTimer;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -175,13 +176,14 @@ function updateStepTimer() {
 function render() {
   list.getAnimations().forEach((animation) => animation.cancel());
   list.replaceChildren(...reviews.map(reviewItem), ...pageItems);
+  latestItems = [...list.children].slice(0, LATEST_SHOWN);
   pageReviews.hidden = true;
   listStatus.textContent = '';
   fitQueue();
 }
 
-// The window is as high as the six reviews in it. The space around it is as high as the six longest
-// neighbours, so the page below never moves.
+// The window keeps one height, so the page below never moves: the height of the six latest reviews.
+// Next to the form it stops where the form stops, so neither side has an empty space.
 function fitQueue() {
   const items = [...list.children];
   const isQueue = !isExpanded && items.length > LATEST_SHOWN;
@@ -189,18 +191,17 @@ function fitQueue() {
   showAll.hidden = items.length <= LATEST_SHOWN;
   showAll.textContent = isExpanded ? 'Hide all reviews' : 'Show all reviews';
   showAll.ariaExpanded = String(isExpanded);
-  // A link in a review that is out of view must not get the focus.
-  items.forEach((item, index) => { item.inert = isQueue && index >= LATEST_SHOWN; });
-  if (!isQueue) {
-    latestWindow.style.height = '';
-    latestWindow.parentElement.style.minHeight = '';
-    return;
-  }
-  const heights = items.map((item) => item.offsetHeight);
-  const sumFrom = (start) => heights.reduce((sum, _, i) => (i < LATEST_SHOWN ? sum + heights[(start + i) % heights.length] : sum), 0);
   const frame = latestWindow.offsetHeight - latestWindow.clientHeight;
-  latestWindow.style.height = `${sumFrom(0) + frame}px`;
-  latestWindow.parentElement.style.minHeight = `${Math.max(...heights.map((_, i) => sumFrom(i))) + frame}px`;
+  const sixLatest = latestItems.reduce((sum, item) => sum + item.offsetHeight, 0);
+  // Above the reviews, as on a phone, the form gives a negative number.
+  const besideForm = submitButton.offsetTop + submitButton.offsetHeight - latestWindow.offsetTop
+    - frame - showAll.offsetHeight - parseFloat(getComputedStyle(showAll).marginTop);
+  const height = besideForm > 0 ? Math.min(sixLatest, besideForm) : sixLatest;
+  latestWindow.style.height = isQueue ? `${height + frame}px` : '';
+  // A link in a review that is out of view must not get the focus.
+  let top = 0;
+  const tops = items.map((item) => (top += item.offsetHeight) - item.offsetHeight);
+  items.forEach((item, index) => { item.inert = isQueue && tops[index] >= height; });
 }
 
 // The first review goes into the tunnel at the top, and the next one comes in at the bottom.
@@ -210,14 +211,10 @@ async function moveQueue() {
   }
   isQueueMoving = true;
   const first = list.firstElementChild;
-  const next = list.children[LATEST_SHOWN];
   const options = { duration: reducedMotion.matches ? 0 : QUEUE_MOVE_MS, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' };
-  const height = latestWindow.offsetHeight;
   const animations = [
     list.animate({ transform: ['none', `translateY(${-first.offsetHeight}px)`] }, options),
-    latestWindow.animate({ height: [`${height}px`, `${height - first.offsetHeight + next.offsetHeight}px`] }, options),
-    first.animate({ transform: ['none', 'scale(.9)'], opacity: [1, 0] }, options),
-    next.animate({ opacity: [0, 1] }, options)
+    first.animate({ transform: ['none', 'scale(.9)'], opacity: [1, 0] }, options)
   ];
   // A new list from the server cancels the move.
   const isDone = await Promise.all(animations.map((animation) => animation.finished)).then(() => true, () => false);
@@ -395,11 +392,13 @@ document.getElementById('nextReview').addEventListener('click', () => {
   updateStepTimer();
 });
 
-new ResizeObserver(() => {
+const sizes = new ResizeObserver(() => {
   if (!isQueueMoving) {
     fitQueue();
   }
-}).observe(list);
+});
+sizes.observe(list);
+sizes.observe(form);
 
 let touchStart;
 track.addEventListener('touchstart', ({ touches: [touch] }) => {
