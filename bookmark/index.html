@@ -52,10 +52,15 @@
           <div class="hero-text">
             <p class="lead">Choose your answer once. This free button fills your Air University QEC forms in <strong>about 2 minutes</strong>. By hand, they take about 30.</p>
             <div class="on-laptop">
-              <a class="button" id="bookmark" draggable="true" href="{{BOOKMARK_LINK}}">QEC Auto Filler</a>
-              <p id="dragHint" role="status">Hold this button and drag it to the bookmarks bar, under the web address.</p>
-              <p id="barHint">Can’t see the bar? Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd></p>
-              <button type="button" class="guide-open" id="openGuide">First time? Show me step by step</button>
+              <div class="button-spot">
+                <a class="button" id="bookmark" draggable="true" href="{{BOOKMARK_LINK}}">QEC Auto Filler</a>
+                <svg class="nishan" id="nishan" viewBox="-130 -262 240 266" aria-hidden="true"></svg>
+              </div>
+              <div class="hints">
+                <p id="dragHint" role="status">Hold this button and drag it to the bookmarks bar, under the web address.</p>
+                <p id="barHint">Can’t see the bar? Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd></p>
+                <button type="button" class="guide-open" id="openGuide">First time? Show me step by step</button>
+              </div>
             </div>
             <div class="on-phone">
               <button type="button" class="button" id="copyPage">Copy this page link</button>
@@ -114,7 +119,7 @@
               </div>
             </div>
             <div class="guide-show" aria-hidden="true">
-              <span class="guide-button">QEC Auto Filler</span>
+              <svg class="guide-nishan" id="guideNishan"><g></g></svg>
               <img class="guide-panel" src="panel.webp" alt="">
               <span class="guide-chip">QEC Auto Filler</span>
               <svg class="guide-mouse" viewBox="0 0 24 24" width="34" height="34"><path d="M5 2v17l4.6-4.2 2.9 6.7 3-1.3-2.9-6.5H19z"/></svg>
@@ -168,8 +173,23 @@
 
     <section class="tone-light" id="steps" aria-labelledby="stepsTitle">
       <div class="page-width">
-        <h2 id="stepsTitle">Three steps</h2>
-        <p class="lead">A bookmark is a button that you save at the top of your browser. Most bookmarks open a website. This one fills your QEC forms, and you have nothing to install.</p>
+        <div class="steps-head">
+          <div>
+            <h2 id="stepsTitle">Three steps</h2>
+            <p class="lead">A bookmark is a button that you save at the top of your browser. Most bookmarks open a website. This one fills your QEC forms, and you have nothing to install.</p>
+          </div>
+          <div class="practice" id="practice" hidden>
+            <svg viewBox="-348 -264 456 268" aria-hidden="true"></svg>
+            <fieldset>
+              <legend>Pick one answer. Nishan fills the forms with it.</legend>
+              <label><input type="radio" name="practice" value="A" checked><span>A</span></label>
+              <label><input type="radio" name="practice" value="B"><span>B</span></label>
+              <label><input type="radio" name="practice" value="C"><span>C</span></label>
+              <label><input type="radio" name="practice" value="D"><span>D</span></label>
+            </fieldset>
+            <p>This is only a practice form. It sends nothing.</p>
+          </div>
+        </div>
         <ol class="steps">
           <li>
             <h3>Save the button</h3>
@@ -383,6 +403,7 @@
 
   <script src="reviews.js" type="module"></script>
   <script src="maker.js" type="module"></script>
+  <script src="mascot.js" type="module"></script>
   <script src="visits.js" type="module"></script>
   <script>
     const bookmark = document.getElementById('bookmark');
