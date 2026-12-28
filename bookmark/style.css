@@ -770,7 +770,7 @@ video {
 
 .choices {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 40px 5vw;
   margin-top: clamp(28px, 4vw, 64px);
 }
