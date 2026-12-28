@@ -102,11 +102,11 @@ function showFinished(runCode, runMs) {
   clearTimeout(toast._timer);
   const form = document.createElement('form');
   form.innerHTML = `
-    <label>Your review<textarea name="text" rows="2" minlength="5" maxlength="280" required></textarea></label>
+    <label>How well did QEC Auto-Filler work?<textarea name="text" rows="2" minlength="5" maxlength="280" required></textarea></label>
     <label class="qec-half">Your name<input name="name" autocomplete="name" minlength="2" maxlength="200" required></label>
     <label class="qec-half">Class (optional)<input name="class" autocomplete="off" maxlength="30"></label>
     <div><label>Your department (search or add)<input name="department" autocomplete="off" minlength="2" maxlength="100" required></label><div class="qec-options"></div></div>
-    <small>Optional. It shows on qec.ahmadkaleem.tech with your name, department and class. Review this tool only, not your teachers or courses.</small>
+    <small>Optional. It shows on qec.ahmadkaleem.tech with your name, department and class. This is not a review of your teachers or university.</small>
     <p role="alert"></p>
     <button class="qec-post">Post review</button>
     <button type="button">No thanks</button>`;
