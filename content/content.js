@@ -83,6 +83,13 @@ function onReady() {
   rememberQuestions(QecSettings.formOf(window.location.href), discoverQuestions());
   activeRun().then(run => {
     if (!run) {
+      // The portal returns here after sign-in. Form postbacks must not reopen settings.
+      if (chrome.runtime.onMessage && location.pathname.toLowerCase().endsWith('/student-perfomas.aspx')
+          && !document.querySelector('input[type=password]') && document.querySelector('a[href$="p1.aspx" i]')) {
+        const open = () => chrome.runtime.sendMessage({ type: 'QEC_OPEN_PANEL' });
+        if (document.visibilityState === 'visible') open();
+        else document.addEventListener('visibilitychange', open, { once: true });
+      }
       return;
     }
     runStartedAt = run.qecAutoStartedAt;

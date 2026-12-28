@@ -20,6 +20,10 @@ chrome.runtime.onInstalled.addListener((details) => {
 
 // Listen for messages from content script (e.g. status updates)
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === 'QEC_OPEN_PANEL' && sender.tab && sender.frameId === 0) {
+    openPanel(sender.tab).then(sendResponse, () => sendResponse(false));
+    return true;
+  }
   if (message.type === 'QEC_TAB_ID') {
     sendResponse(sender.tab?.id);
   }
@@ -41,3 +45,11 @@ chrome.tabs.onRemoved.addListener(async tabId => {
     await chrome.storage.local.set({ qecAutoMode: false, qecAutoStarted: false, qecAutoPaused: false });
   }
 });
+
+async function openPanel(tab) {
+  const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  const { qecAutoMode } = await chrome.storage.local.get('qecAutoMode');
+  if (active?.id !== tab.id || qecAutoMode) return false;
+  await chrome.action.openPopup({ windowId: tab.windowId });
+  return true;
+}
