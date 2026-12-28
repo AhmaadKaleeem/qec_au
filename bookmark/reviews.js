@@ -11,7 +11,7 @@ const STEP_MS = 2000;
 const LONG_REVIEW_CHARS = 90;
 const MOVE_MS = 600;
 // One step of the list, with its move.
-const QUEUE_STEP_MS = 3000;
+const QUEUE_STEP_MS = 4000;
 const QUEUE_MOVE_MS = 1100;
 const SWIPE_PX = 40;
 // Spaces do not count.
