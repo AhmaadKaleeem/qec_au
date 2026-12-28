@@ -15,6 +15,10 @@ const POLL_MS = 500;
 const BY_HAND_MINUTES = 30;
 const REVIEWS_URL = 'https://qec.ahmadkaleem.tech/#reviews';
 let isLeaving = false;
+let runStartedAt;
+const tabId = chrome.runtime.onMessage
+  ? chrome.runtime.sendMessage({ type: 'QEC_TAB_ID' })
+  : Promise.resolve(0);
 let lastChoice = '';
 let fab, toast;
 
@@ -28,7 +32,7 @@ window.addEventListener('message', async (event) => {
   if (isSaved) {
     isLeaving = true;
   }
-  const isAuto = await getFlag('qecAutoMode');
+  const isAuto = await activeRun();
   if (isAuto && isSaved) {
     // Not reload(): on a POST result it asks "Confirm Form Resubmission".
     setTimeout(() => window.location.replace(window.location.href.split('#')[0]), 1000);
@@ -54,20 +58,62 @@ if (document.readyState === 'loading') {
   onReady();
 }
 
+async function handlePortalRequest(message) {
+  if (message.type === 'QEC_SINGLE') return doManualFill();
+  if (message.type !== 'QEC_OPTIONS') return;
+  if (!message.refresh && QecSettings.formOf(location.href) === message.form) {
+    const options = QecSettings.readOptions(document, message.form);
+    if (options?.length) return options;
+  }
+  return QecSettings.fetchOptions(message.form);
+}
+
+if (chrome.runtime.onMessage) {
+  chrome.runtime.onMessage.addListener((message, sender, respond) => {
+    if (!['QEC_SINGLE', 'QEC_OPTIONS'].includes(message.type)) return;
+    handlePortalRequest(message).then(respond, () => respond(null));
+    return true;
+  });
+} else {
+  chrome.runtime.portal = handlePortalRequest;
+}
+
 function onReady() {
   initUI();
   rememberQuestions(QecSettings.formOf(window.location.href), discoverQuestions());
-  chrome.storage.local.get(['qecAutoMode', 'qecAutoStarted', 'qecAutoCat'], (data) => {
-    if (data.qecAutoMode && data.qecAutoStarted) {
-      // Only auto-run if the user already triggered the first fill
-      runAutonomousLoop(data.qecAutoCat || 0);
+  activeRun().then(run => {
+    if (!run) {
+      return;
     }
+    runStartedAt = run.qecAutoStartedAt;
+    runAutonomousLoop(run.qecAutoCat || 0);
   });
+}
+
+async function activeRun() {
+  const id = await tabId;
+  const keys = ['qecAutoMode', 'qecAutoTab', 'qecAutoStartedAt', 'qecAutoCat', 'qecAutoPaused'];
+  const run = await new Promise(resolve => chrome.storage.local.get(keys, resolve));
+  if (run.qecAutoMode && run.qecAutoTab === id &&
+      (!runStartedAt || run.qecAutoStartedAt === runStartedAt)) return run;
+}
+
+async function canContinue() {
+  const run = await activeRun();
+  if (!run) return false;
+  if (!run.qecAutoPaused) return true;
+  showToast('Paused. Press Resume to continue.', 'info', 5000);
+  await waitWhilePaused();
+  if (!await activeRun()) return false;
+  showToast('Resumed.', 'info');
+  return true;
 }
 
 // ── UI ─────────────────────────────────────────────────────
 function initUI() {
-  if (document.getElementById('qec-autofill-fab')) return;
+  fab = document.getElementById('qec-autofill-fab');
+  toast = document.getElementById('qec-toast');
+  if (fab && toast) return;
 
   fab = document.createElement('button');
   fab.id = 'qec-autofill-fab';
@@ -199,6 +245,7 @@ function detectNames() {
     .join(' ');
   return {
     form: QecSettings.formOf(window.location.href),
+    primaryValue: options[0]?.value,
     chosen: options.map(option => option.text),
     teacher: `${chosen} ${cellValue(/^teacher name\s*:?$/i)}`,
     subject: `${chosen} ${cellValue(/^course (no|code|title)\s*:?$/i)}`
@@ -266,11 +313,15 @@ function setComment(textarea, comment) {
   }
 }
 
+function remarkFields() {
+  return Array.from(document.querySelectorAll('textarea')).filter(field =>
+    !field.disabled && !field.readOnly && field.getClientRects().length > 0 && !toast.contains(field));
+}
+
 function fillTextAreas(names, form, settings) {
   if (!form) return;
   const { boxes } = QecSettings.FORMS[form];
-  const textareas = Array.from(document.querySelectorAll('textarea')).filter(ta => ta.getClientRects().length > 0 && !toast.contains(ta));
-  textareas.forEach((ta, i) => {
+  remarkFields().forEach((ta, i) => {
     if (!boxes[i] || ta.value.trim()) return;
     const comment = QecSettings.resolveComment(settings, names, boxes[i]);
     setComment(ta, comment.slice(0, QecSettings.MAX_COMMENT_CHARS));
@@ -286,9 +337,9 @@ function rememberQuestions(form, questions) {
   chrome.storage.local.set({ [`qecQuestions_${form}`]: texts });
 }
 
-async function executeFillPass() {
+async function executeFillPass(pace) {
   const settings = await new Promise(r => {
-    chrome.storage.sync.get(['globalDefault', 'globalDefaultComment', 'comments', 'questions', 'exceptions'], d => {
+    chrome.storage.sync.get(['fillSpeed', 'globalDefault', 'globalDefaultComment', 'comments', 'questions', 'exceptions'], d => {
       r({ ...d, exceptions: d.exceptions || [] });
     });
   });
@@ -302,15 +353,22 @@ async function executeFillPass() {
   const own = QecSettings.matchingExceptions(settings.exceptions, names).find(e => e.matchType !== 'all');
   if (own) showToast(`Using your exception for ${QecSettings.shortName(own.matchValue)}.`, 'info', 5000);
 
+  const delay = (pace || QecSettings.paceFor(settings.fillSpeed)).question;
   let filled = 0;
   for (const q of questions) {
+    if (pace && !await canContinue()) return 0;
     const ans = QecSettings.resolveAnswer(settings, names, form, q.questionIndex, q.questionText).toUpperCase();
     let target = null;
     for (const r of q.radioGroup) { if (r.value.toUpperCase() === ans) { target = r.element; break; } }
     if (!target) { const i = ans.charCodeAt(0) - 65; if (i >= 0 && i < q.radioGroup.length) target = q.radioGroup[i].element; }
-    if (target) { selectRadio(target); filled++; await new Promise(r => setTimeout(r, 20)); }
+    if (target) {
+      selectRadio(target);
+      filled++;
+      if (delay) await sleep(delay);
+    }
   }
 
+  if (pace && !await canContinue()) return 0;
   fillTextAreas(names, form, settings);
   return filled;
 }
@@ -318,14 +376,21 @@ async function executeFillPass() {
 // ── Manual Fill ────────────────────────────────────────────
 
 async function doManualFill() {
+  if (fab.disabled || await activeRun()) return 0;
+  if (dropdowns().some(select => !isChosen(select))) {
+    showToast('Choose a course or teacher on the portal first.', 'info');
+    return 0;
+  }
+  fab.disabled = true;
   fab.classList.add('qec-fab--loading');
   fab.innerHTML = '';
   try {
     const c = await executeFillPass();
     if (c > 0) { showToast(`Filled ${c} ${c === 1 ? 'question' : 'questions'}!`, 'success'); chrome.runtime.sendMessage({ type: 'FILL_COMPLETE', count: c }); }
     else showToast('No questions found.', 'error');
+    return c;
   } catch (err) { showToast('Error: ' + err.message, 'error'); }
-  finally { fab.classList.remove('qec-fab--loading'); fab.textContent = 'Fill QEC'; }
+  finally { fab.disabled = false; fab.classList.remove('qec-fab--loading'); fab.textContent = 'Fill QEC'; }
 }
 
 // ── Helper: trigger ASP.NET postback via inject.js ─────────
@@ -336,11 +401,12 @@ function triggerPostBack(controlName) {
 // ── Autonomous Loop ────────────────────────────────────────
 
 async function runAutonomousLoop(currentCat) {
-  if (!(await getFlag('qecAutoMode'))) {
-    stopAutoMode();
-    return;
-  }
-
+  if (!await canContinue()) return;
+  const speed = await new Promise(resolve => {
+    chrome.storage.sync.get(['fillSpeed'], data => resolve(data.fillSpeed));
+  });
+  const pace = QecSettings.paceFor(speed);
+  const category = Object.values(QecSettings.FORMS)[currentCat].label;
   const currentUrl = window.location.href.split('?')[0].toLowerCase();
   
   // Check if user is logged out
@@ -348,18 +414,6 @@ async function runAutonomousLoop(currentCat) {
     showToast('You are not logged in. Auto-fill stopped.', 'error');
     stopAutoMode();
     return;
-  }
-
-  // Check if paused
-  const paused = await getFlag('qecAutoPaused');
-  if (paused) {
-    showToast('Paused. Press Start to continue.', 'info', 5000);
-    await waitWhilePaused();
-    if (!(await getFlag('qecAutoMode'))) {
-      stopAutoMode();
-      return;
-    }
-    showToast('Resumed.', 'info');
   }
 
   const expectedUrl = AUTO_URLS[currentCat].toLowerCase();
@@ -376,13 +430,13 @@ async function runAutonomousLoop(currentCat) {
   }
   await setValues({ qecAutoRedirects: 0 });
 
-  showToast('Category ' + (currentCat + 1) + ' of ' + AUTO_URLS.length + '. Working...', 'info', 3000);
+  showToast('Checking ' + category + ' forms…', 'info', 3000);
 
-  await sleep(1500);
+  await sleep(pace.next);
   // A reload is already on its way after a save.
   if (isLeaving) return;
 
-  if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
+  if (!await canContinue()) return;
 
   const selects = dropdowns();
   const pending = selects.find(select => !isChosen(select));
@@ -392,17 +446,19 @@ async function runAutonomousLoop(currentCat) {
   if (selects.length === 0 || (pending && isFirst && findNextValidOption(pending) === -1)) {
     const next = currentCat + 1;
     if (next < AUTO_URLS.length) {
-      showToast('Category ' + (currentCat + 1) + ' done. Moving to the next one...', 'success');
-      chrome.storage.local.set({ qecAutoCat: next }, () => {
-        setTimeout(() => { window.location.href = AUTO_URLS[next]; }, 1500);
-      });
+      showToast(category + ' complete. Opening the next form…', 'success');
+      await sleep(pace.next);
+      if (!await canContinue()) return;
+      await setValues({ qecAutoCat: next });
+      window.location.href = AUTO_URLS[next];
     } else {
       const hasSubmitted = await getFlag('qecAutoLastSubmit');
       // The server gives one code for a finished run. The review sends it back.
       const runCode = hasSubmitted ? chrome.runtime.sendMessage({ type: 'QEC_RUN_DONE' }).catch(() => undefined) : undefined;
       const startedAt = await getValue('qecAutoStartedAt');
       // A run that submitted nothing saved no time.
-      showFinished(runCode, hasSubmitted && startedAt ? Date.now() - startedAt : 0);
+      if (hasSubmitted) showFinished(runCode, startedAt ? Date.now() - startedAt : 0);
+      else showToast('The portal lists no forms to fill.', 'info', 10000);
       stopAutoMode();
     }
     return;
@@ -414,20 +470,11 @@ async function runAutonomousLoop(currentCat) {
       stopWith('The portal did not list a course for this teacher. Auto-fill stopped.');
       return;
     }
-    // Short delay before selecting next subject
-    await sleep(randomInt(500, 1000));
-
-    // Re-check mode and pause after the delay
-    if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
-    if (await getFlag('qecAutoPaused')) {
-      showToast('Paused. Press Start to continue.', 'info', 5000);
-      await waitWhilePaused();
-      if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
-      showToast('Resumed.', 'info');
-    }
+    await sleep(pace.select);
+    if (!await canContinue()) return;
 
     // The same choice twice means the portal dropped it. Do not request it again.
-    const choice = `${pending.name}|${pending.options[nextIdx].value}`;
+    const choice = `${selects.indexOf(pending)}|${pending.name || pending.id}|${pending.options[nextIdx].value}`;
     if (choice === lastChoice) {
       stopWith('The portal did not keep your choice. Auto-fill stopped.');
       return;
@@ -445,46 +492,126 @@ async function runAutonomousLoop(currentCat) {
     }
     if (!hasOwnPostBack) {
       await sleep(300);
+      if (!await canContinue()) return;
       triggerPostBack(pending.name || pending.id);
     }
     // The portal replaces the dropdown in place, or loads a new page.
     // A new page ends this script, and onReady continues there.
     if (await waitForReplaced(pending)) {
       await runAutonomousLoop(currentCat);
-    } else if (await getFlag('qecAutoMode')) {
+    } else if (await activeRun()) {
       stopWith('The portal did not load the form. Auto-fill stopped.');
     }
     return;
   }
 
-  const chosen = selects.map(select => select.options[select.selectedIndex].text).join(', ');
+  const chosen = selects.map(select => QecSettings.shortName(select.options[select.selectedIndex].text)).join(' · ');
   const questions = await waitForQuestions();
+  if (!await canContinue()) return;
   if (questions.length === 0) {
     stopWith('No questions loaded. Auto-fill stopped.');
     return;
   }
+  // The same entry twice means the portal did not save it. Do not submit it again.
+  const submitKey = formKey();
+  if ((await getValue('qecAutoLastSubmit')) === submitKey) {
+    stopWith(`The portal did not save ${chosen}. Auto-fill stopped.`);
+    return;
+  }
   showToast('Filling: ' + chosen, 'info');
-  await executeFillPass();
-
-  if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
+  const filled = await executeFillPass(pace);
+  if (!await canContinue()) return;
+  if (filled !== questions.length) {
+    stopWith('The questions changed. Auto-fill stopped.');
+    return;
+  }
 
   const btn = findSubmitButton();
   if (!btn) {
     stopWith('Submit button not found. Auto-fill stopped.');
     return;
   }
-  // The same entry twice means the portal did not save it. Do not submit it again.
-  const submitKey = `${currentUrl}|${selects.map(select => select.value).join('|')}`;
-  if ((await getValue('qecAutoLastSubmit')) === submitKey) {
-    stopWith(`The portal did not save ${chosen}. Auto-fill stopped.`);
+  if (await getFlag('qecAutoReview')) {
+    if (!await reviewForm(chosen)) return;
+  } else {
+    showToast('Sending ' + chosen + '…', 'info');
+    await sleep(pace.submit);
+  }
+  if (!await canContinue()) return;
+  if (!btn.isConnected || btn.disabled || submitKey !== formKey()) {
+    stopWith('The selected form changed. Auto-fill stopped.');
     return;
   }
-  showToast('Submitting...', 'success');
-  await sleep(800);
   await setValues({ qecAutoLastSubmit: submitKey });
   btn.click();
   // The portal blocks the click when a required field is empty.
   stopIfPageStays(`The portal did not accept ${chosen}. Check the page for red messages.`);
+}
+
+function formKey() {
+  return [location.href.split('?')[0].toLowerCase(), ...dropdowns().map(select => select.value)].join('|');
+}
+
+async function reviewForm(chosen) {
+  const review = document.createElement('aside');
+  review.id = 'qec-review';
+  review.setAttribute('aria-label', 'Review this form');
+  const name = document.createElement('strong');
+  name.textContent = chosen;
+  name.setAttribute('role', 'status');
+  const send = document.createElement('button');
+  send.type = 'button';
+  send.textContent = 'Send and continue';
+  const stop = document.createElement('button');
+  stop.type = 'button';
+  stop.textContent = 'Stop';
+  const instruction = document.createElement('p');
+  const [field] = remarkFields();
+  function showInstruction(paused) {
+    if (paused) {
+      instruction.textContent = 'Paused. Press Resume to continue reviewing.';
+      return;
+    }
+    instruction.textContent = 'Check your ratings before sending.';
+    if (!field) return;
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'qec-edit-remarks';
+    edit.textContent = 'Edit remarks';
+    edit.addEventListener('click', () => {
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    instruction.append(edit);
+  }
+  showInstruction(false);
+  const actions = document.createElement('div');
+  actions.append(send, stop);
+  review.append(name, instruction, actions);
+  document.body.append(review);
+  fab.hidden = true;
+  fab.dataset.review = 'ready';
+  clearTimeout(toast._timer);
+  toast.className = '';
+  let decision;
+  send.onclick = () => { send.disabled = true; decision = true; };
+  stop.onclick = () => { decision = false; stopAutoMode(); };
+  while (decision === undefined) {
+    const run = await activeRun();
+    if (!run) break;
+    if (send.disabled !== !!run.qecAutoPaused) {
+      send.disabled = !!run.qecAutoPaused;
+      fab.dataset.review = send.disabled ? 'paused' : 'ready';
+      showInstruction(send.disabled);
+    }
+    await sleep(250);
+  }
+  review.remove();
+  fab.hidden = false;
+  delete fab.dataset.review;
+  if (decision) showToast('Sending ' + chosen + '…', 'info');
+  else showToast('Stopped. This form was not sent.', 'info');
+  return decision === true;
 }
 
 // ── Helpers ────────────────────────────────────────────────
@@ -494,12 +621,12 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 // Moves the start time, so the run time does not include a pause.
 async function waitWhilePaused() {
   const pausedAt = Date.now();
-  while (await getFlag('qecAutoPaused') && await getFlag('qecAutoMode')) {
-    await sleep(2000);
+  while ((await activeRun())?.qecAutoPaused) {
+    await sleep(200);
   }
-  const startedAt = await getValue('qecAutoStartedAt');
-  if (startedAt) {
-    await setValues({ qecAutoStartedAt: startedAt + Date.now() - pausedAt });
+  if (await activeRun()) {
+    runStartedAt += Date.now() - pausedAt;
+    await setValues({ qecAutoStartedAt: runStartedAt });
   }
 }
 
@@ -509,7 +636,6 @@ function formatTime(ms) {
   return minutes ? `${minutes} min ${seconds % 60} s` : `${seconds} s`;
 }
 
-function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
 function getValue(key) {
   return new Promise(r => {
@@ -534,6 +660,7 @@ function stopAutoMode() {
 
 async function waitForReplaced(element) {
   for (let waited = 0; waited < PAGE_TIMEOUT_MS; waited += POLL_MS) {
+    if (!await activeRun()) return false;
     if (!element.isConnected) return true;
     await sleep(POLL_MS);
   }
@@ -543,7 +670,7 @@ async function waitForReplaced(element) {
 // A new page ends this script, so the timer fires only when the page stayed.
 function stopIfPageStays(message) {
   setTimeout(async () => {
-    if (!isLeaving && await getFlag('qecAutoMode')) stopWith(message);
+    if (!isLeaving && await activeRun()) stopWith(message);
   }, PAGE_TIMEOUT_MS);
 }
 

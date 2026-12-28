@@ -24,6 +24,7 @@
   "content_scripts": [
     {
       "matches": [
+        "https://portals.au.edu.pk/QEC/*",
         "https://portals.au.edu.pk/qec/*"
       ],
       "js": ["content/inject.js"],
@@ -32,6 +33,7 @@
     },
     {
       "matches": [
+        "https://portals.au.edu.pk/QEC/*",
         "https://portals.au.edu.pk/qec/*"
       ],
       "js": ["content/settings.js", "content/content.js", "content/nishan-status.js"],

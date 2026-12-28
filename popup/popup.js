@@ -19,14 +19,16 @@
   const matchNote           = document.getElementById('matchNote');
   const overrideAnswerSelect = document.getElementById('overrideAnswer');
   const exceptionsList      = document.getElementById('exceptionsList');
-  const emptyState          = document.getElementById('emptyState');
-  const exceptionCount = document.getElementById('exceptionCount');
+  const welcome = document.getElementById('welcomeNishan');
+  if (welcome) {
+    import('../bookmark/nishan.js').then(({ greetWithNishan }) => greetWithNishan(welcome));
+  }
   const statusText          = document.getElementById('statusText');
   const exceptionEditor     = document.getElementById('exceptionEditor');
   const editorSummary       = document.getElementById('editorSummary');
   const cancelEditButton    = document.getElementById('cancelEdit');
 
-  const { FORMS, COMMENT_BOXES, MAX_COMMENT_CHARS, QEC_URL, normalizeException, defaultComment, dropdowns, isEntry, shortName } = QecSettings;
+  const { FORMS, COMMENT_BOXES, MAX_COMMENT_CHARS, QEC_URL, normalizeException, defaultComment, shortName } = QecSettings;
   const ANSWERS = ['A', 'B', 'C', 'D'];
   const SAVE_DELAY_MS = 300;
 
@@ -35,7 +37,39 @@
   let editingId = null;
   let saveTimer;
   let legacyComment = '';
-  let portalLists;
+  let listRequest = 0;
+  const typedName = document.getElementById('typedName');
+  const toggleName = document.getElementById('toggleName');
+  const refreshNames = document.getElementById('refreshNames');
+  const fillMode = document.getElementById('fillMode');
+  const fillSpeed = document.getElementById('fillSpeed');
+  const modes = {
+    review: ['Start review', 'Check each form and edit remarks before you send it.'],
+    single: ['Fill this form', 'Fill the open form. You submit it on the portal.'],
+    auto: ['Fill and send all forms', 'All remaining forms will be submitted without review.']
+  };
+
+  function selectedMode() {
+    return fillMode.querySelector(':checked').value;
+  }
+
+  function showMode() {
+    const [action, description] = modes[selectedMode()];
+    startAutonomousBtn.textContent = action;
+    document.getElementById('runDescription').textContent = description;
+  }
+
+  fillMode.addEventListener('change', showMode);
+  fillSpeed.addEventListener('change', () => {
+    saveSettings(() => flashStatus(fillMode.disabled ? 'Speed changes on the next form.' : 'Speed saved.'));
+  });
+  showMode();
+
+  async function askPortal(message) {
+    if (chrome.runtime.portal) return chrome.runtime.portal(message);
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    return chrome.tabs.sendMessage(tab.id, message);
+  }
 
   let defaultForms;
   let exceptionForms;
@@ -78,21 +112,44 @@
   overrideAnswerSelect.addEventListener('change', () => exceptionForms.refresh());
 
   startAutonomousBtn.addEventListener('click', () => {
-    saveSettings();
-    chrome.storage.local.set({ qecAutoMode: true, qecAutoPaused: false, qecAutoStarted: true, qecAutoStartedAt: Date.now(), qecAutoCat: 0, qecAutoRedirects: 0, qecAutoLastSubmit: '' }, () => {
+    if (exceptionEditor.open || editingId) {
+      exceptionEditor.open = true;
+      flashStatus('Save or cancel your exception first.', true);
+      editorSummary.scrollIntoView();
+      return;
+    }
+    startAutonomousBtn.disabled = true;
+    saveSettings(startRun);
+  });
+
+  async function startRun() {
+    if (selectedMode() === 'single') {
+      startAutonomousBtn.disabled = true;
+      try {
+        const count = await askPortal({ type: 'QEC_SINGLE' });
+        flashStatus(count ? 'Filled. Review the form on the portal.' : 'Choose a course or teacher on the portal first.', !count);
+      } catch {
+        flashStatus('Open a QEC form and refresh the tab first.', true);
+      } finally {
+        startAutonomousBtn.disabled = false;
+      }
+      return;
+    }
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab) {
+      startAutonomousBtn.disabled = false;
+      flashStatus('Open the QEC portal in this window first.', true);
+      return;
+    }
+    fillMode.disabled = true;
+    chrome.storage.local.set({ qecAutoTab: tab.id, qecAutoMode: true, qecAutoReview: selectedMode() === 'review', qecAutoPaused: false, qecAutoStarted: true, qecAutoStartedAt: Date.now(), qecAutoCat: 0, qecAutoRedirects: 0, qecAutoLastSubmit: '' }, () => {
       startAutonomousBtn.hidden = true;
       pauseBtn.hidden = false;
       pauseBtn.textContent = 'Pause';
       stopBtn.hidden = false;
-      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        if (tabs.length > 0) {
-          chrome.tabs.update(tabs[0].id, { url: QEC_URL + FORMS.p1.page });
-        } else {
-          chrome.tabs.create({ url: QEC_URL + FORMS.p1.page });
-        }
-      });
+      chrome.tabs.update(tab.id, { url: QEC_URL + FORMS.p1.page });
     });
-  });
+  }
 
   pauseBtn.addEventListener('click', () => {
     chrome.storage.local.get(['qecAutoPaused'], (data) => {
@@ -106,8 +163,8 @@
       } else {
         // Pause
         chrome.storage.local.set({ qecAutoPaused: true }, () => {
-          pauseBtn.textContent = 'Start';
-          flashStatus('Pausing after the current form.');
+          pauseBtn.textContent = 'Resume';
+          flashStatus('Paused. Press Resume to continue.');
         });
       }
     });
@@ -116,7 +173,8 @@
   stopBtn.addEventListener('click', () => {
     chrome.storage.local.set({ qecAutoMode: false, qecAutoPaused: false, qecAutoStarted: false, qecAutoCat: 0, qecAutoRedirects: 0, qecAutoLastSubmit: '' }, () => {
       startAutonomousBtn.hidden = false;
-      startAutonomousBtn.textContent = 'Fill all forms';
+      fillMode.disabled = false;
+      showMode();
       startAutonomousBtn.disabled = false;
       pauseBtn.hidden = true;
       stopBtn.hidden = true;
@@ -125,11 +183,14 @@
   });
 
   // On popup open, reflect current state
-  chrome.storage.local.get(['qecAutoMode', 'qecAutoPaused'], (data) => {
+  chrome.storage.local.get(['qecAutoMode', 'qecAutoPaused', 'qecAutoReview'], (data) => {
     if (data.qecAutoMode) {
+      fillMode.querySelector(data.qecAutoReview ? '[value=review]' : '[value=auto]').checked = true;
+      fillMode.disabled = true;
+      showMode();
       startAutonomousBtn.hidden = true;
       pauseBtn.hidden = false;
-      pauseBtn.textContent = data.qecAutoPaused ? 'Start' : 'Pause';
+      pauseBtn.textContent = data.qecAutoPaused ? 'Resume' : 'Pause';
       stopBtn.hidden = false;
     } else {
       startAutonomousBtn.hidden = false;
@@ -138,18 +199,46 @@
     }
   });
 
+  // The review card can stop the run while the panel is still open.
+  chrome.storage.onChanged?.addListener((changes, area) => {
+    if (area === 'local' && changes.qecAutoMode?.newValue === false) {
+      fillMode.disabled = false;
+      startAutonomousBtn.hidden = false;
+      startAutonomousBtn.disabled = false;
+      pauseBtn.hidden = stopBtn.hidden = true;
+      showMode();
+    }
+  });
+
   document.getElementById('exceptionForm').addEventListener('submit', (event) => {
     event.preventDefault();
     addException();
   });
   matchValueSelect.addEventListener('change', () => matchValueSelect.removeAttribute('aria-invalid'));
-  formChoice.addEventListener('change', () => showList(''));
+  formChoice.addEventListener('change', () => {
+    typedName.value = '';
+    showList();
+  });
+  refreshNames.onclick = () => showList(matchValueSelect.value, matchValueSelect.selectedOptions[0]?.dataset.course, true);
+  toggleName.onclick = () => {
+    if (typedName.hidden) enterName();
+    else showList();
+  };
   exceptionEditor.addEventListener('toggle', () => {
-    if (exceptionEditor.open && !exceptionTarget.hidden) showList(matchValueSelect.value);
+    if (!exceptionEditor.open && editingId) resetEditor();
+    if (exceptionEditor.open && !editingId) {
+      if (typedName.hidden) showList(matchValueSelect.value, matchValueSelect.selectedOptions[0]?.dataset.course);
+      editorSummary.scrollIntoView({ block: 'start' });
+    }
+  });
+  const customize = document.getElementById('customize');
+  customize.addEventListener('toggle', () => {
+    if (customize.open) customize.scrollIntoView({ block: 'start' });
   });
   cancelEditButton.addEventListener('click', () => {
     resetEditor();
     exceptionEditor.open = false;
+    editorSummary.focus();
   });
 
   // ── Functions ──────────────────────────────────────────────
@@ -159,13 +248,14 @@
    */
   function loadSettings() {
     const textKeys = Object.keys(FORMS).map(form => `qecQuestions_${form}`);
-    const settingKeys = ['globalDefault', 'globalDefaultComment', 'comments', 'questions', 'exceptions'];
+    const settingKeys = ['fillSpeed', 'globalDefault', 'globalDefaultComment', 'comments', 'questions', 'exceptions'];
     chrome.storage.local.get(textKeys, (live) => {
       chrome.storage.sync.get(settingKeys, (data) => {
         // Older or invalid settings fall back to the first answer.
         const choices = Array.from(defaultAnswers.querySelectorAll('input'));
         const savedAnswer = choices.find(choice => choice.value === data.globalDefault);
         (savedAnswer || choices[0]).checked = true;
+        if (['slow', 'normal', 'fast'].includes(data.fillSpeed)) fillSpeed.value = data.fillSpeed;
         defaultAnswers.disabled = false;
 
         defaultForms = buildForms('defaultForms', live, {
@@ -199,7 +289,9 @@
    */
   function saveSettings(onSaved) {
     clearTimeout(saveTimer);
+    saveTimer = undefined;
     chrome.storage.sync.set({
+      fillSpeed: fillSpeed.value,
       globalDefault: mainAnswer(),
       globalDefaultComment: legacyComment,
       comments: defaultForms.getComments(),
@@ -207,6 +299,7 @@
       exceptions: exceptions
     }, () => {
       if (chrome.runtime.lastError) {
+        startAutonomousBtn.disabled = false;
         console.error('[QEC Popup] Save error:', chrome.runtime.lastError);
         flashStatus('Could not save your settings.', true);
       } else {
@@ -214,6 +307,10 @@
       }
     });
   }
+
+  window.addEventListener('pagehide', () => {
+    if (saveTimer) saveSettings();
+  });
 
   // Chrome limits how often an extension can write to sync storage.
   function saveSettingsSoon() {
@@ -243,10 +340,19 @@
       const key = document.createElement('p');
       key.className = 'hint answer-key';
       key.textContent = ANSWERS.map(answer => `${answer} ${getAnswerLabel(answer)}`).join(' · ');
-      details.append(summary, key);
+      details.append(summary);
+      const heading = document.createElement('h3');
+      heading.className = 'comments-title';
+      heading.textContent = 'Remarks';
+      details.append(heading);
+      for (const box of boxes) {
+        comments[box] = createCommentField(`${containerId}-${box}`, box, isException, onChange);
+        details.append(comments[box].element);
+      }
+      details.append(key);
 
       const liveTexts = live[`qecQuestions_${form}`];
-      const count = liveTexts?.length || questions.length;
+      const count = Math.max(liveTexts?.length || 0, questions.length);
       questionRows[form] = [];
       for (let i = 0; i < count; i++) {
         const text = `${i + 1}. ${liveTexts?.[i] || questions[i]}`;
@@ -258,14 +364,6 @@
         details.append(row.element);
       }
 
-      const heading = document.createElement('h3');
-      heading.className = 'comments-title';
-      heading.textContent = 'Comments';
-      details.append(heading);
-      for (const box of boxes) {
-        comments[box] = createCommentField(`${containerId}-${box}`, box, isException, onChange);
-        details.append(comments[box].element);
-      }
       container.append(details);
 
       function updateState() {
@@ -386,11 +484,11 @@
     text.id = id;
     text.rows = 2;
     text.maxLength = MAX_COMMENT_CHARS;
-    text.placeholder = isException ? 'Same as everyone' : presets[0];
+    text.placeholder = isException ? 'Use my default remarks' : presets[0];
     const ready = document.createElement('select');
     ready.className = 'ready';
     ready.setAttribute('aria-label', `${label}: ready comments`);
-    ready.append(new Option('Pick a ready comment', ''));
+    ready.append(new Option('Choose a suggested remark', ''));
     for (const preset of presets) {
       ready.append(new Option(preset, preset));
     }
@@ -411,41 +509,62 @@
     };
   }
 
-  async function readList({ page }) {
-    const response = await fetch(QEC_URL + page, { credentials: 'include' });
-    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-    return Array.from(dropdowns(html)[0]?.options ?? []).filter(isEntry);
+  async function readList(form, refresh) {
+    try {
+      const list = await askPortal({ type: 'QEC_OPTIONS', form, refresh });
+      if (Array.isArray(list)) return list;
+    } catch { /* The extension can also open the form from another tab. */ }
+    return QecSettings.fetchOptions(form);
   }
 
-  /**
-   * Fill the dropdown with the student's own courses or teachers of the chosen form.
-   */
-  async function showList(chosen) {
+  function setManual(manual) {
+    typedName.hidden = !manual;
+    refreshNames.hidden = manual;
+    matchValueSelect.hidden = manual;
+    toggleName.textContent = manual ? 'Choose from list' : 'Enter manually';
+    document.getElementById('matchLabel').htmlFor = manual ? 'typedName' : 'matchValue';
+  }
+
+  function enterName() {
+    listRequest++;
+    setManual(true);
+    matchNote.textContent = 'Type the full name as shown on the form.';
+    typedName.focus();
+  }
+
+  async function showList(chosen = '', course = '', refresh = false) {
+    const request = ++listRequest;
     const form = formChoice.querySelector(':checked').value;
     const kind = form === 'p10' ? 'teacher' : 'course';
+    setManual(false);
     exceptionForms.showOnly(form);
-    document.getElementById('matchLabel').textContent = kind === 'teacher' ? 'Teacher' : 'Course';
+    document.getElementById('matchLabel').textContent = form === 'p10' ? 'Teacher' : 'Course';
     matchValueSelect.removeAttribute('aria-invalid');
-    matchNote.textContent = 'Reading your list from the portal.';
-    const names = new Map([['', `Choose a ${kind}`]]);
-    const fill = () => {
-      // The portal no longer lists a form that the student sent.
-      if (!names.has(chosen)) names.set(chosen, shortName(chosen));
-      matchValueSelect.replaceChildren(...Array.from(names, ([value, text]) => new Option(text, value, false, value === chosen)));
-    };
-    fill();
-
-    portalLists ??= Object.fromEntries(Object.entries(FORMS).map(([key, layout]) => [key, readList(layout).catch(() => [])]));
-    const [list, teachers] = await Promise.all([portalLists[form], portalLists.p10]);
-    if (form !== formChoice.querySelector(':checked').value) return;
-    for (const { text } of list) {
-      // The teacher form keeps the course as the value of each teacher.
-      const teacher = kind === 'course' && teachers.find(option => option.value === text)?.text;
-      names.set(text, shortName(text) + (teacher ? ` · ${teacher}` : ''));
+    matchNote.textContent = 'Reading the portal…';
+    matchValueSelect.disabled = true;
+    matchValueSelect.replaceChildren(new Option('Loading…', ''));
+    const list = await readList(form, refresh).catch(() => undefined);
+    if (request !== listRequest) return;
+    matchValueSelect.replaceChildren(new Option('Choose a ' + kind, ''));
+    function add(text, value) {
+      const option = new Option(shortName(text) + (value ? ' · ' + shortName(value) : ''), text);
+      if (value) option.dataset.course = value;
+      matchValueSelect.add(option);
+      if (text === chosen && (!course || value === course)) option.selected = true;
     }
-    fill();
-    matchNote.textContent = list.length ? '' : `No ${kind}s found. Sign in to the portal first. Forms you already sent are not listed.`;
-    if (!list.length) portalLists = undefined;
+    for (const { text, value } of list || []) add(text, form === 'p10' && value !== text ? value : '');
+    if (chosen && !matchValueSelect.value) add(chosen, course);
+    matchValueSelect.disabled = matchValueSelect.length === 1;
+    matchNote.textContent = !list ? 'Couldn’t read this form. Open it in the portal or enter a name.'
+      : list.length ? '' : 'No pending ' + kind + 's listed. Refresh or enter a name.';
+    if (kind === 'course' && list?.length) {
+      const teachers = await readList('p10', refresh).catch(() => undefined);
+      if (request !== listRequest || !teachers) return;
+      for (const option of matchValueSelect.options) {
+        const teacher = teachers.find(item => item.value === option.value);
+        if (teacher && option.value) option.text += ' · ' + teacher.text;
+      }
+    }
   }
 
   function resetEditor() {
@@ -455,8 +574,10 @@
     exceptionForms.setQuestions({});
     exceptionForms.setComments({});
     exceptionForms.close();
-    editorSummary.textContent = 'Add an exception';
-    cancelEditButton.hidden = true;
+    editorSummary.textContent = 'Add an exception for a course or teacher';
+    setManual(false);
+    matchValueSelect.replaceChildren();
+    typedName.removeAttribute('aria-invalid');
   }
 
   function editException(entry) {
@@ -466,7 +587,12 @@
     exceptionTarget.hidden = !entry.form;
     if (entry.form) {
       formChoice.querySelector(`[value=${entry.form}]`).checked = true;
-      showList(entry.matchValue);
+      if (entry.manual) {
+        exceptionForms.showOnly(entry.form);
+        document.getElementById('matchLabel').textContent = entry.form === 'p10' ? 'Teacher' : 'Course';
+        typedName.value = entry.matchValue;
+        enterName();
+      } else showList(entry.matchValue, entry.courseValue);
     } else {
       exceptionForms.showOnly();
     }
@@ -475,9 +601,9 @@
     const written = Object.keys(COMMENT_BOXES).map(box => [box, entry.comments?.[box] ?? entry.comments?.all]);
     exceptionForms.setComments(Object.fromEntries(written));
     editorSummary.textContent = `Edit ${shortName(entry.matchValue)}`;
-    cancelEditButton.hidden = false;
     exceptionEditor.open = true;
-    (entry.form ? matchValueSelect : overrideAnswerSelect).focus();
+    if (!entry.manual) overrideAnswerSelect.focus();
+    editorSummary.scrollIntoView({ block: 'start' });
   }
 
   /**
@@ -486,14 +612,23 @@
   function addException() {
     const form = formChoice.querySelector(':checked').value;
     const older = exceptions.find(entry => entry.id === editingId && !entry.form);
+    if (!older && typedName.hidden && matchValueSelect.disabled) {
+      flashStatus('Choose a name from the list or enter it manually.', true);
+      toggleName.focus();
+      return;
+    }
     const target = older
       ? { matchType: older.matchType, matchValue: older.matchValue }
-      : { form, matchType: form === 'p10' ? 'teacher' : 'subject', matchValue: matchValueSelect.value };
+      : { form, matchType: form === 'p10' ? 'teacher' : 'subject', matchValue: typedName.hidden ? matchValueSelect.value : typedName.value.trim() };
+    if (!older && !typedName.hidden) target.manual = true;
+    const course = matchValueSelect.selectedOptions[0]?.dataset.course;
+    if (!older && typedName.hidden && course) target.courseValue = course;
     const answer = overrideAnswerSelect.value;
 
     if (!target.matchValue) {
-      matchValueSelect.setAttribute('aria-invalid', 'true');
-      matchValueSelect.focus();
+      const field = typedName.hidden ? matchValueSelect : typedName;
+      field.setAttribute('aria-invalid', 'true');
+      (field.disabled ? toggleName : field).focus();
       flashStatus(`Choose a ${form === 'p10' ? 'teacher' : 'course'} first.`, true);
       return;
     }
@@ -502,12 +637,12 @@
     const comments = exceptionForms.getComments();
     if (!answer && !Object.keys(questions).length && !Object.keys(comments).length) {
       overrideAnswerSelect.focus();
-      flashStatus('Choose an answer or a comment.', true);
+      flashStatus('Choose a rating or write a remark first.', true);
       return;
     }
 
     const isSameTarget = entry => entry.id === editingId
-      || (!older && entry.form === form && entry.matchValue === target.matchValue);
+      || (!older && entry.form === form && entry.matchValue === target.matchValue && entry.courseValue === target.courseValue);
     const entry = {
       id: exceptions.find(isSameTarget)?.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       ...target,
@@ -516,11 +651,13 @@
       comments
     };
     exceptions = [...exceptions.filter(other => !isSameTarget(other)), entry];
-    saveSettings(() => flashStatus('Saved.'));
-    renderExceptions();
-    resetEditor();
-    exceptionEditor.open = false;
-    editorSummary.focus();
+    saveSettings(() => {
+      flashStatus('Exception saved.');
+      renderExceptions();
+      resetEditor();
+      exceptionEditor.open = false;
+      editorSummary.focus();
+    });
   }
 
   /**
@@ -541,8 +678,6 @@
    * Render the exceptions list in the UI.
    */
   function renderExceptions() {
-    exceptionCount.textContent = exceptions.length ? `${exceptions.length} saved` : '';
-    emptyState.hidden = exceptions.length > 0;
     exceptionsList.replaceChildren();
 
     for (const exception of exceptions) {
@@ -554,6 +689,7 @@
       const meta = document.createElement('p');
       meta.className = 'hint';
       title.textContent = shortName(exception.matchValue) || exception.questionText || 'Every form';
+      if (exception.courseValue) title.textContent += ' · ' + shortName(exception.courseValue);
       name.append(title);
       meta.textContent = describeException(exception);
       details.append(name, meta);
@@ -589,7 +725,7 @@
       parts.push(`${singles} ${singles === 1 ? 'question' : 'questions'} changed`);
     }
     if (Object.keys(exception.comments || {}).length) {
-      parts.push('Own comments');
+      parts.push('Custom remarks');
     }
     return parts.join(' · ');
   }

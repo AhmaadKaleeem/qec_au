@@ -7,7 +7,7 @@
 
 const QecSettings = (() => {
   const MAX_COMMENT_CHARS = 100;
-  const QEC_URL = 'https://portals.au.edu.pk/qec/';
+  const QEC_URL = 'https://portals.au.edu.pk/QEC/';
 
   // The question texts are fallbacks. The extension reads the live text from each form.
   const FORMS = {
@@ -144,6 +144,13 @@ const QecSettings = (() => {
     }
   };
 
+  // Only pace deliberate pauses. Portal readiness and network timeouts are independent.
+  function paceFor(speed) {
+    if (speed === 'slow') return { question: 250, select: 1200, submit: 1800, next: 2000 };
+    if (speed === 'fast') return { question: 0, select: 150, submit: 300, next: 450 };
+    return { question: 75, select: 650, submit: 800, next: 1500 };
+  }
+
   function formOf(url) {
     const page = url.split(/[?#]/)[0].toLowerCase().split('/').pop();
     if (page === 'p1.aspx') {
@@ -161,7 +168,28 @@ const QecSettings = (() => {
   }
 
   function isEntry(option) {
-    return !!(option && option.value && !option.text.includes('Select') && !option.text.includes('---'));
+    return !!(option && !option.disabled && option.text.trim()
+      && !/^(?:[-–—*\s]*(?:please\s+)?(?:select|choose)\b|[-–—\s]+$)/i.test(option.text));
+  }
+
+  async function fetchOptions(form) {
+    if (!FORMS[form]) return;
+    const response = await fetch(QEC_URL + FORMS[form].page, {
+      credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok || formOf(response.url) !== form) return;
+    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+    if (!html.querySelector('input[type=password]')) return readOptions(html, form);
+  }
+
+  function readOptions(page, form) {
+    const lists = dropdowns(page);
+    const pattern = form === 'p10' ? /teacher|faculty|instructor/i : /course|subject/i;
+    const list = lists.find(select => pattern.test(select.id + ' ' + select.name)) || lists[0];
+    if (!list) return undefined;
+    return Array.from(list.options).filter(isEntry).map(option => ({
+      text: option.text, value: option.value
+    }));
   }
 
   // The portal writes "F-26-Operating Systems-570" for the course Operating Systems.
@@ -200,7 +228,14 @@ const QecSettings = (() => {
       }
       // A student picked this one from the list of one form. Older ones have a typed name.
       if (entry.form) {
-        return entry.form === names.form && names.chosen.includes(entry.matchValue);
+        if (entry.form !== names.form) return false;
+        if (entry.manual) {
+          const wanted = entry.matchValue.trim().toLowerCase();
+          return !!wanted && names.chosen.some(text => shortName(text).toLowerCase() === wanted
+            || text.trim().toLowerCase() === wanted);
+        }
+        return (!entry.courseValue || names.primaryValue === entry.courseValue)
+          && names.chosen.includes(entry.matchValue);
       }
       const wanted = (entry.matchValue || '').trim().toLowerCase();
       const name = { teacher: names.teacher, subject: names.subject }[entry.matchType]
@@ -252,8 +287,11 @@ const QecSettings = (() => {
     FORMS,
     COMMENT_BOXES,
     formOf,
+    paceFor,
     dropdowns,
     isEntry,
+    readOptions,
+    fetchOptions,
     shortName,
     normalizeException,
     matchingExceptions,

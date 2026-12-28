@@ -11,6 +11,7 @@
   if (document.readyState === 'loading') {
     await new Promise(done => document.addEventListener('DOMContentLoaded', done, { once: true }));
   }
+  if (document.getElementById('qec-nishan')) return;
   const toast = document.getElementById('qec-toast');
   const fillButton = document.getElementById('qec-autofill-fab');
   const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,8 +30,10 @@
   let frameId = 0;
 
   function findState() {
+    if (fillButton.dataset.review === 'paused') return 'sleep';
+    if (fillButton.dataset.review === 'ready') return 'point';
     if (fillButton.classList.contains('qec-fab--loading')) return 'work';
-    // Pause finishes the current form first. The message tells when the run waits.
+    // The pause message marks the point where the run waits.
     if (isRunning && toast.textContent) return toast.textContent.startsWith('Paused') ? 'sleep' : 'work';
     if (toast.classList.contains('qec-toast--error')) return 'worried';
     return toast.classList.contains('qec-toast--success') ? 'done' : '';
@@ -64,13 +67,13 @@
   }
 
   new MutationObserver(update).observe(toast, { attributeFilter: ['class'], childList: true });
-  new MutationObserver(update).observe(fillButton, { attributeFilter: ['class'] });
+  new MutationObserver(update).observe(fillButton, { attributeFilter: ['class', 'data-review'] });
+  async function syncRun() {
+    isRunning = !!await activeRun();
+    update();
+  }
   chrome.storage.onChanged.addListener(({ qecAutoMode }) => {
-    if (qecAutoMode) {
-      isRunning = !!qecAutoMode.newValue;
-      update();
-    }
+    if (qecAutoMode) syncRun();
   });
-  isRunning = await getFlag('qecAutoMode');
-  update();
+  await syncRun();
 })();

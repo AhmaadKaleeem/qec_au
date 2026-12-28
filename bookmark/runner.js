@@ -5,14 +5,14 @@
    content scripts into one javascript: link. launcher.js
    unpacks and starts this file on a form page. The runner gives
    those scripts the chrome.* calls that they need.
-   The build defines SETTINGS_JS, POPUP_HTML, CONTENT_JS, INJECT_JS, CONTENT_CSS, LOGO, pageScale.
+   The build defines SETTINGS_JS, POPUP_HTML, CONTENT_JS, INJECT_JS, CONTENT_CSS, makeNishan, greetWithNishan, pageScale.
    ============================================================ */
 
 const PORTAL_ORIGIN = 'https://portals.au.edu.pk';
 const SERVER = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1';
+const QEC_ENTRY = PORTAL_ORIGIN + '/students/Accounts/_redirectoQEC';
 const STORE_KEY = 'qecAutoFiller';
 const LOAD_TIMEOUT_MS = 60000;
-const NARROW_PX = 840;
 const POPUP_PX = 560;
 
 if (window.qecBookmark) {
@@ -98,7 +98,7 @@ function startBookmark() {
     runtime,
     storage: { local: { get, set }, sync: { get, set } },
     tabs: {
-      query: (_, done) => done([{ id: 0 }]),
+      query: async () => [{ id: 0 }],
       update: (_, { url }) => openFrame(url)
     }
   };
@@ -157,10 +157,15 @@ function startBookmark() {
       overflow: hidden; border: 1px solid #7f6ea8; border-radius: 10px; background: #07050b; color: #f5f1ff;
       box-shadow: 0 8px 28px rgb(7 5 11 / 40%); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
     .panel:has(.popup[hidden]) { width: auto; max-width: 408px; }
+    .bar:has(.pause:not([hidden])) button { padding-inline: 6px; }
+    @media (max-width: 400px) {
+      .bar:has(.pause:not([hidden])) b { display: none; }
+    }
     .bar { display: flex; align-items: center; padding: 4px 8px 4px 14px; cursor: grab; touch-action: none; user-select: none; }
     .bar:active { cursor: grabbing; }
     .bar::before { content: ""; width: 10px; height: 18px; background: radial-gradient(#7f6ea8 1.5px, #0000 2px) 0 0 / 5px 6px; }
-    .bar img { margin: 0 8px 0 10px; filter: grayscale(1) invert(1) sepia(1) saturate(2.5); mix-blend-mode: screen; }
+    .bar svg { flex: none; width: 40px; height: 44px; margin: 0 7px; }
+    .bar:has(.pause:not([hidden])) b { font-size: 16px; }
     .bar b { flex: 1; padding-right: 8px; font: 600 20px/1 Georgia, serif; letter-spacing: -.02em; white-space: nowrap; }
     button { min-height: 44px; padding: 0 9px; border: 0; background: none; color: #ddccff; font: inherit; font-weight: 600; cursor: pointer; }
     button:hover { text-decoration: underline; }
@@ -170,7 +175,7 @@ function startBookmark() {
     [hidden] { display: none !important; }
   </style>
   <section class="panel" aria-label="QEC Auto Filler">
-    <div class="bar" title="Drag to move"><img src="${LOGO}" alt="" width="28" height="28" draggable="false"><b>QEC Auto Filler</b><button type="button" class="pause" hidden>Pause</button><button type="button" class="toggle" aria-expanded="true">Hide</button><button type="button" class="close">Close</button></div>
+    <div class="bar" title="Drag to move"><svg viewBox="-122 -266 244 270" aria-hidden="true"></svg><b>QEC Auto Filler</b><button type="button" class="pause" hidden>Pause</button><button type="button" class="toggle" aria-expanded="true">Hide</button><button type="button" class="close">Close</button></div>
     <p class="message" role="alert" hidden></p>
     <iframe class="popup" title="QEC Auto Filler settings"></iframe>
   </section>`;
@@ -195,7 +200,7 @@ function startBookmark() {
   }
 
   function fitToZoom() {
-    scale = pageScale(window);
+    scale = Math.min(pageScale(window), innerWidth / 410);
     popup.style.height = `${Math.min(POPUP_PX, innerHeight / scale - 80)}px`;
     for (const page of [document, frame?.contentDocument]) {
       page?.documentElement.style.setProperty('--qec-zoom', scale);
@@ -219,7 +224,7 @@ function startBookmark() {
 
   function showPopup(isOpen) {
     popup.hidden = !isOpen;
-    toggle.textContent = isOpen ? 'Hide' : 'Show';
+    toggle.textContent = isOpen ? 'Hide' : 'Settings';
     toggle.setAttribute('aria-expanded', String(isOpen));
     place(spot);
   }
@@ -231,7 +236,7 @@ function startBookmark() {
 
   function updatePauseButton() {
     pauseButton.hidden = !runState.qecAutoMode;
-    pauseButton.textContent = runState.qecAutoPaused ? 'Start' : 'Pause';
+    pauseButton.textContent = runState.qecAutoPaused ? 'Resume' : 'Pause';
   }
 
   // A new document makes the popup read the run state again.
@@ -244,7 +249,7 @@ function startBookmark() {
   pauseButton.addEventListener('click', () => {
     const isPausing = !runState.qecAutoPaused;
     popup.contentDocument.getElementById('pauseBtn').click();
-    showMessage(isPausing && popup.hidden ? 'Pausing after the current form.' : '');
+    showMessage(isPausing && popup.hidden ? 'Paused. Press Resume to continue.' : '');
   });
   root.querySelector('.close').addEventListener('click', () => {
     stopRun('');
@@ -256,7 +261,7 @@ function startBookmark() {
   // ── Run frame ────────────────────────────────────────────
   // The portal loads a new page after each form, and that would end a bookmark.
   // The run uses a frame, so this script stays alive in the page around it.
-  function openFrame(url) {
+  function openFrame(url, entering = false) {
     frame?.remove();
     showMessage('');
     hasSubmitted = false;
@@ -272,9 +277,8 @@ function startBookmark() {
     frame.src = url;
     root.prepend(frame);
     startLoadTimer();
-    if (innerWidth / scale < NARROW_PX) {
-      showPopup(false);
-    }
+    showPopup(false);
+    if (entering) showMessage('Opening QEC…');
   }
 
   function startLoadTimer() {
@@ -285,6 +289,16 @@ function startBookmark() {
   function onFrameLoad() {
     clearTimeout(loadTimer);
     const page = frame.contentDocument;
+    if (!runState.qecAutoMode && frame.src === QEC_ENTRY) {
+      if (!page || !page.location.pathname.toLowerCase().startsWith('/qec/')) {
+        location.href = QEC_ENTRY;
+        return;
+      }
+      showMessage('');
+      addContentScript(page, INJECT_JS);
+      showPopup(true);
+      return;
+    }
     if (!page || page.location.origin !== PORTAL_ORIGIN) {
       stopRun('The portal asked for a login or blocked this page. Log in to the portal, then click the bookmark again.');
       return;
@@ -321,9 +335,6 @@ function startBookmark() {
   }
 
   function addContentScript(page, before = '') {
-    if (page.getElementById('qec-autofill-fab')) {
-      return;
-    }
     const style = page.createElement('style');
     style.textContent = CONTENT_CSS;
     const script = page.createElement('script');
@@ -350,17 +361,25 @@ function startBookmark() {
 
   // The frame and the popup read their chrome.* object from here.
   window.qecBookmark = {
+    makeNishan,
     popupChrome,
     contentChrome,
     show() {
       if (!host.isConnected) {
         document.documentElement.append(host);
+        greetWithNishan(bar.querySelector('svg'));
         loadPopup();
       }
-      showPopup(true);
+      if (!frame && !location.pathname.toLowerCase().startsWith('/qec/')) {
+        openFrame(QEC_ENTRY, true);
+      } else {
+        showPopup(true);
+      }
     }
   };
   fitToZoom();
-  addContentScript(document);
+  const onQec = location.pathname.toLowerCase().startsWith('/qec/');
+  if (onQec) addContentScript(document);
   window.qecBookmark.show();
+
 }

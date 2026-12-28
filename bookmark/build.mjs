@@ -51,9 +51,9 @@ async function buildPopup() {
 }
 
 async function buildLink() {
-  const mascot = replaceOnce(read('bookmark/nishan.js'), 'export function', 'function');
-  const mascotStatus = replaceOnce(read('content/nishan-status.js'), "const { makeNishan } = await import(chrome.runtime.getURL('bookmark/nishan.js'));", '');
-  const content = `(chrome => { ${read('content/content.js')}\n${mascot}\n${mascotStatus} })(parent.qecBookmark.contentChrome);`;
+  const mascot = read('bookmark/nishan.js').replaceAll('export function', 'function');
+  const mascotStatus = replaceOnce(read('content/nishan-status.js'), "const { makeNishan } = await import(chrome.runtime.getURL('bookmark/nishan.js'));", 'const { makeNishan } = parent.qecBookmark;');
+  const content = `(chrome => { ${read('content/content.js')}\n${mascotStatus} })(parent.qecBookmark.contentChrome);`;
   const [settingsJs, popupHtml, contentJs, injectJs, contentCss] = await Promise.all([
     minify(read('content/settings.js')),
     buildPopup(),
@@ -61,11 +61,9 @@ async function buildLink() {
     minify(read('content/inject.js')),
     minify(read('content/content.css') + read('content/nishan-status.css'), 'css')
   ]);
-  // A bookmark has no files, so the logo goes in as data.
-  const logo = `data:image/webp;base64,${readFileSync(path.join(root, 'bookmark/logo.webp'), 'base64')}`;
-  const parts = { LOGO: logo, SETTINGS_JS: settingsJs, POPUP_HTML: popupHtml, CONTENT_JS: contentJs, INJECT_JS: `${injectJs}\n`, CONTENT_CSS: contentCss };
+  const parts = { SETTINGS_JS: settingsJs, POPUP_HTML: popupHtml, CONTENT_JS: contentJs, INJECT_JS: `${injectJs}\n`, CONTENT_CSS: contentCss };
   const constants = Object.entries(parts).map(([name, text]) => `const ${name} = ${JSON.stringify(text)};`).join('\n');
-  const code = await minify(`(() => { ${constants}\n${replaceOnce(read('bookmark/page-scale.js'), 'export function', 'function')}\n${read('bookmark/runner.js')} })();`);
+  const code = await minify(`(() => { ${mascot}\n${constants}\n${replaceOnce(read('bookmark/page-scale.js'), 'export function', 'function')}\n${read('bookmark/runner.js')} })();`);
   const launcher = await minify(replaceOnce(read('bookmark/launcher.js'), 'atob(PACKED)', `atob('${deflateRawSync(code, { level: 9 }).toString('base64')}')`));
   const link = `javascript:${launcher.replace(/[%#"\t\r\n]/g, encodeURIComponent)}`;
   if (link.length > MAX_LINK_CHARS) {

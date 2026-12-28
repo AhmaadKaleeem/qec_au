@@ -185,3 +185,30 @@ export function makeNishan(root, firstMood = 'idle') {
   draw();
   return rig;
 }
+
+/** A brief greeting when the settings open, then a still pose. */
+export function greetWithNishan(svg) {
+  const mascot = makeNishan(svg, 'hello');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let frameId;
+  function greet() {
+    cancelAnimationFrame(frameId);
+    mascot.mood = 'hello';
+    mascot.snap();
+    if (reduced.matches) return;
+    const start = performance.now();
+    let last = start;
+    function wave(now) {
+      if (!svg.isConnected) return;
+      const elapsed = now - start;
+      if (elapsed > 900) mascot.mood = 'idle';
+      mascot.step(Math.max(0, Math.min(.034, (now - last) / 1000)));
+      last = now;
+      if (elapsed < 1600) frameId = requestAnimationFrame(wave);
+      else mascot.snap();
+    }
+    frameId = requestAnimationFrame(wave);
+  }
+  greet();
+  svg.addEventListener('pointerenter', greet);
+}

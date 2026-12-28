@@ -38,7 +38,7 @@ body {
   /* Chrome uses this preferred width to size the toolbar popup. */
   width: 408px;
   max-width: 100%;
-  max-height: min(600px, 100dvh);
+  height: min(600px, 100dvh);
   margin: 0;
 }
 
@@ -62,18 +62,11 @@ a:hover { color: var(--ink); }
   align-items: center;
   gap: 12px;
   flex: none;
-  padding: 12px 20px;
+  padding: 5px 20px;
   border-bottom: 1px solid var(--line);
 }
-.header img {
-  display: block;
-  flex: none;
-  filter: grayscale(1) invert(1) sepia(1) saturate(2.5);
-  mix-blend-mode: screen;
-}
-.header p { margin-top: 3px; color: var(--muted); font-size: 13px; }
-
 main {
+  flex: 1;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -313,8 +306,7 @@ summary:hover, details[open] summary { text-decoration: underline; text-underlin
 
 @media (max-height: 420px) {
   .header { padding-block: 7px; gap: 9px; }
-  .header img { width: 28px; height: 28px; }
-  .header p { margin-top: 1px; }
+  .header svg { width: 28px; height: 30px; }
   h1 { font-size: 23px; }
   main { padding-block: 8px; }
   .answer-options { margin-top: 6px; }
@@ -328,6 +320,61 @@ summary:hover, details[open] summary { text-decoration: underline; text-underlin
 
 @media (max-height: 260px) {
   /* Let the entire popup scroll when Chrome has very little vertical space. */
-  body { display: block; max-height: none; }
+  body { display: block; height: auto; }
   main { overflow: visible; }
+}
+
+.pace { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pace label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+#fillMode { margin-top: 0; }
+#fillMode legend { font-size: 17px; font-weight: 650; padding: 0; margin-bottom: 8px; }
+#fillMode label { min-height: 38px; text-align: center; }
+#runDescription { margin-top: 6px; }
+#settingsView .group + .group { margin-top: 12px; padding-top: 12px; }
+body:has(#exceptionEditor[open]) #runControls:has(#stopBtn[hidden]) { display: none; }
+#exceptionEditor[open] .form-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper);
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+#exceptionEditor .form-actions button { margin: 0; }
+#exceptionEditor .form-actions .button { flex: 1; background: var(--action); color: var(--button-ink); }
+#exceptionEditor .form-actions .button:hover { background: var(--action-hover); }
+.pace select { width: auto; min-height: 34px; }
+#exceptionTarget .item-actions { margin-block: 5px; }
+#matchValue:disabled { opacity: .65; }
+#customize { margin-top: 8px; }
+#editorSummary, #customize > summary {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  color: var(--accent-hover);
+}
+#editorSummary:hover, #customize > summary:hover { background: var(--wash); }
+#customize > p { margin-block: 10px; }
+#customize[open] > summary, #exceptionEditor[open] > summary {
+  border-color: var(--accent);
+  background: var(--wash);
+  text-decoration: none;
+}
+#exceptionEditor, #customize, .form-section { scroll-margin-top: 8px; }
+#settingsView .group[aria-labelledby="exceptionsTitle"] { padding-top: 4px; }
+#settingsView:has(#exceptionEditor[open]) #customize { display: none; }
+#settingsView:has(#exceptionEditor[open]) > #modeChoice,
+#settingsView:has(#exceptionEditor[open]) > [aria-labelledby="defaultsTitle"] { display: none; }
+#settingsView:has(#exceptionEditor[open]) > [aria-labelledby="exceptionsTitle"] {
+  margin-top: 0;
+  border: 0;
+  padding: 0;
+}
+#exceptionEditor[open] { margin-top: 0; }
+#exceptionEditor[open] .form-actions { z-index: 1; }
+#exceptionEditor[open] .form-actions button { min-height: 42px; }
+#exceptionForms .form-section, #defaultForms .form-section { min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .chips label, .button, #customize > summary, #editorSummary { transition: background-color 120ms ease, border-color 120ms ease; }
 }

@@ -140,3 +140,53 @@
 @media (prefers-reduced-motion: reduce) {
   #qec-toast { transition: none; }
 }
+
+body:has(#qec-review) { padding-bottom: 220px; }
+#qec-review {
+  position: fixed;
+  z-index: 2147483646;
+  right: 12px;
+  bottom: 12px;
+  box-sizing: border-box;
+  width: min(330px, calc(100vw - 24px));
+  padding: 16px;
+  background: #151020;
+  color: #efe9ff;
+  border: 1px solid #78639b;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px #0004;
+  font: 14px/1.45 "Segoe UI", sans-serif;
+  text-align: left;
+}
+#qec-review strong { display: block; overflow-wrap: anywhere; font-size: 16px; }
+#qec-review strong, #qec-review p { padding-right: 58px; }
+#qec-review p { margin: 4px 0 0; color: #ddccff; font: inherit; }
+#qec-review div { display: flex; align-items: center; gap: 8px; }
+#qec-review div button:first-child { flex: 1; }
+#qec-review button:focus-visible { outline: 2px solid #c3a6ff; outline-offset: 2px; }
+#qec-review button {
+  margin: 10px 8px 0 0;
+  padding: 10px 12px;
+  background: #e4ff1a;
+  color: #160d29;
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+#qec-review div button:last-child { color: #fff; background: transparent; }
+#qec-review button:hover { text-decoration: underline; }
+#qec-review button:disabled { opacity: .55; }
+
+#qec-review .qec-edit-remarks {
+  display: block;
+  margin: 2px 0 0;
+  padding: 4px 0;
+  background: transparent;
+  color: #ddccff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#qec-review .qec-edit-remarks:hover { color: #fff; }
+#qec-review { max-height: calc(100vh - 24px); overflow-y: auto; }

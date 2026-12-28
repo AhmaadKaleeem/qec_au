@@ -20,3 +20,15 @@
 
 /* The message stays for the whole run, so a pause does not look like a stop. */
 #qec-nishan:is([data-state="work"], [data-state="sleep"]) ~ #qec-toast:not(:empty) { opacity: 1; }
+
+/* The review card replaces the floating button and status bubble. */
+#qec-autofill-fab[hidden], #qec-autofill-fab[data-review] ~ #qec-toast { display: none; }
+#qec-autofill-fab[data-review] ~ #qec-nishan {
+  display: block;
+  z-index: 2147483647;
+  width: 56px;
+  height: 62px;
+  right: 24px;
+  bottom: 70px;
+  zoom: 1;
+}

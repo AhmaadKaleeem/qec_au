@@ -91,3 +91,39 @@ test('a default for one question applies, and a teacher exception beats it', () 
   assert.strictEqual(Q.resolveAnswer(settings, other, 'p1', 0, ''), 'A');
   assert.strictEqual(Q.resolveAnswer(settings, names, 'p10', 0, ''), 'B');
 });
+
+test('picker ignores placeholders and preserves course-specific teacher choices', () => {
+  assert.equal(Q.isEntry({ text: 'SELECT TEACHER', value: '0' }), false);
+  assert.equal(Q.isEntry({ text: 'Selective Topics', value: '1' }), true);
+  const target = { form: 'p10', matchType: 'teacher', matchValue: 'Dr Sara', courseValue: 'CS101' };
+  const selected = { form: 'p10', chosen: ['Dr Sara'], primaryValue: 'CS102' };
+  assert.deepEqual(Q.matchingExceptions([target], selected), []);
+  assert.deepEqual(Q.matchingExceptions([target], { ...selected, primaryValue: 'CS101' }), [target]);
+});
+
+test('manual course names match a portal title only on the chosen form', () => {
+  const target = { form: 'p1', manual: true, matchType: 'subject', matchValue: 'operating systems' };
+  const selected = { form: 'p1', chosen: ['F-26-Operating Systems-570'] };
+  assert.deepEqual(Q.matchingExceptions([target], selected), [target]);
+  assert.deepEqual(Q.matchingExceptions([target], { ...selected, form: 'p10a' }), []);
+});
+
+test('both extension scripts run on both portal path variants', () => {
+  const manifest = require('../manifest.json');
+  for (const script of manifest.content_scripts) {
+    for (const path of ['QEC', 'qec']) {
+      assert.ok(script.matches.includes('https://portals.au.edu.pk/' + path + '/*'));
+    }
+  }
+});
+
+test('speed controls both question and form pacing, with a safe default', () => {
+  const normal = Q.paceFor('normal');
+  assert.deepEqual(Q.paceFor('unknown'), normal);
+  assert.deepEqual(Q.paceFor(undefined), normal);
+  for (const step of ['question', 'select', 'submit', 'next']) {
+    assert.ok(Q.paceFor('slow')[step] > normal[step]);
+    assert.ok(normal[step] > Q.paceFor('fast')[step]);
+    assert.ok(Q.paceFor('fast')[step] >= 0);
+  }
+});
