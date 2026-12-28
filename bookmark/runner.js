@@ -4,7 +4,7 @@
    build.mjs puts this file and the extension's own popup and
    content scripts into one javascript: link. The runner gives
    those scripts the chrome.* calls that they need.
-   The build defines SETTINGS_JS, POPUP_HTML, CONTENT_JS, INJECT_JS, CONTENT_CSS.
+   The build defines SETTINGS_JS, POPUP_HTML, CONTENT_JS, INJECT_JS, CONTENT_CSS, LOGO, pageScale.
    ============================================================ */
 
 const PORTAL_ORIGIN = 'https://portals.au.edu.pk';
@@ -13,6 +13,7 @@ const SERVER = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1';
 const STORE_KEY = 'qecAutoFiller';
 const LOAD_TIMEOUT_MS = 60000;
 const NARROW_PX = 840;
+const POPUP_PX = 560;
 
 // Other portal pages, such as the student home page, have no evaluation form.
 if (location.origin !== PORTAL_ORIGIN || !location.pathname.toLowerCase().startsWith('/qec/')) {
@@ -155,32 +156,75 @@ function startBookmark() {
   root.innerHTML = `<style>
     :host { all: initial; }
     .run { position: fixed; inset: 0; z-index: 2147483000; width: 100%; height: 100%; border: 0; background: #fff; }
-    .panel { position: fixed; top: 12px; left: 12px; z-index: 2147483001; width: 408px; max-width: calc(100vw - 24px);
+    .panel { position: fixed; top: 0; left: 0; z-index: 2147483001; width: 408px; transform-origin: 0 0;
       overflow: hidden; border: 1px solid #7f6ea8; border-radius: 10px; background: #07050b; color: #f5f1ff;
       box-shadow: 0 8px 28px rgb(7 5 11 / 40%); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
-    .bar { display: flex; align-items: center; gap: 4px; padding-left: 14px; }
-    .bar b { flex: 1; }
-    button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #ddccff; font: inherit; font-weight: 600; cursor: pointer; }
+    .panel:has(.popup[hidden]) { width: auto; max-width: 408px; }
+    .bar { display: flex; align-items: center; padding: 4px 8px 4px 14px; cursor: grab; touch-action: none; user-select: none; }
+    .bar:active { cursor: grabbing; }
+    .bar::before { content: ""; width: 10px; height: 18px; background: radial-gradient(#7f6ea8 1.5px, #0000 2px) 0 0 / 5px 6px; }
+    .bar img { margin: 0 8px 0 10px; filter: grayscale(1) invert(1) sepia(1) saturate(2.5); mix-blend-mode: screen; }
+    .bar b { flex: 1; padding-right: 8px; font: 600 20px/1 Georgia, serif; letter-spacing: -.02em; white-space: nowrap; }
+    button { min-height: 44px; padding: 0 9px; border: 0; background: none; color: #ddccff; font: inherit; font-weight: 600; cursor: pointer; }
     button:hover { text-decoration: underline; }
     button:focus-visible { outline: 2px solid #c3a6ff; outline-offset: -4px; }
     .message { margin: 0; padding: 10px 14px; background: #1a1427; color: #ff9c93; }
-    .popup { display: block; width: 100%; height: min(600px, calc(100vh - 72px)); border: 0; background: #0d0a14; }
+    .popup { display: block; width: 100%; border: 0; border-top: 1px solid #33294a; background: #0d0a14; }
     [hidden] { display: none !important; }
   </style>
   <section class="panel" aria-label="QEC Auto Filler">
-    <div class="bar"><b>QEC Bookmark</b><button type="button" class="pause" hidden>Pause</button><button type="button" class="toggle" aria-expanded="true">Hide</button><button type="button" class="close">Close</button></div>
+    <div class="bar" title="Drag to move"><img src="${LOGO}" alt="" width="28" height="28" draggable="false"><b>QEC Auto Filler</b><button type="button" class="pause" hidden>Pause</button><button type="button" class="toggle" aria-expanded="true">Hide</button><button type="button" class="close">Close</button></div>
     <p class="message" role="alert" hidden></p>
     <iframe class="popup" title="QEC Auto Filler settings"></iframe>
   </section>`;
+  const panel = root.querySelector('.panel');
+  const bar = root.querySelector('.bar');
   const popup = root.querySelector('.popup');
   const toggle = root.querySelector('.toggle');
   const messageBox = root.querySelector('.message');
   const pauseButton = root.querySelector('.pause');
 
+  // The place is in panel pixels, so the panel stays in the same place when the page zoom changes.
+  const EDGE_PX = 12;
+  let scale = 1;
+  let spot = [EDGE_PX, EDGE_PX];
+  let grab = null;
+
+  /** Moves the panel. The part that must stay in the window is the full panel, or only its bar during a drag. */
+  function place([left, top], mustShow = panel) {
+    const limit = (value, room, size) => Math.max(0, Math.min(value, room / scale - size));
+    spot = [limit(left, innerWidth, panel.offsetWidth), limit(top, innerHeight, mustShow.offsetHeight)];
+    panel.style.transform = `scale(${scale}) translate(${spot[0]}px, ${spot[1]}px)`;
+  }
+
+  function fitToZoom() {
+    scale = pageScale(window);
+    popup.style.height = `${Math.min(POPUP_PX, innerHeight / scale - 80)}px`;
+    for (const page of [document, frame?.contentDocument]) {
+      page?.documentElement.style.setProperty('--qec-zoom', scale);
+    }
+    place(spot);
+  }
+
+  bar.addEventListener('pointerdown', event => {
+    if (event.button === 0 && !event.target.closest('button')) {
+      bar.setPointerCapture(event.pointerId);
+      grab = [event.clientX / scale - spot[0], event.clientY / scale - spot[1]];
+    }
+  });
+  bar.addEventListener('pointermove', event => {
+    if (grab) {
+      place([event.clientX / scale - grab[0], event.clientY / scale - grab[1]], bar);
+    }
+  });
+  bar.addEventListener('lostpointercapture', () => { grab = null; });
+  addEventListener('resize', fitToZoom);
+
   function showPopup(isOpen) {
     popup.hidden = !isOpen;
     toggle.textContent = isOpen ? 'Hide' : 'Show';
     toggle.setAttribute('aria-expanded', String(isOpen));
+    place(spot);
   }
 
   function showMessage(text) {
@@ -231,7 +275,7 @@ function startBookmark() {
     frame.src = url;
     root.prepend(frame);
     startLoadTimer();
-    if (innerWidth < NARROW_PX) {
+    if (innerWidth / scale < NARROW_PX) {
       showPopup(false);
     }
   }
@@ -287,6 +331,7 @@ function startBookmark() {
     style.textContent = CONTENT_CSS;
     const script = page.createElement('script');
     script.textContent = `${before}{${SETTINGS_JS}${CONTENT_JS}}`;
+    page.documentElement.style.setProperty('--qec-zoom', scale);
     page.head.append(style, script);
   }
 
@@ -318,6 +363,7 @@ function startBookmark() {
       showPopup(true);
     }
   };
+  fitToZoom();
   addContentScript(document);
   window.qecBookmark.show();
 }

@@ -11,6 +11,7 @@
   --qec-danger: #ff9c93;
 
   position: fixed;
+  zoom: var(--qec-zoom, 1); /* The bookmark sets this, so the page zoom does not change the size. */
   right: 20px;
   z-index: 999999;
   font: 14px/1.4 "Segoe UI", system-ui, sans-serif;

@@ -2,6 +2,7 @@
 #qec-nishan {
   display: none;
   position: fixed;
+  zoom: var(--qec-zoom, 1);
   right: 5px;
   bottom: 62px;
   z-index: 999999;

@@ -28,6 +28,8 @@ function replaceOnce(text, from, to) {
 
 async function buildPopup() {
   const css = read('popup/popup.css').replace(/@font-face\s*{[^}]*}/, '')
+    // The bookmark has its name and logo in the bar, so the popup header goes out.
+    .replace(/^ *(h1|\.header( \w+)?) {[^}]*}/gm, '')
     + '.developer { grid-template-columns: 1fr; }';
   const popupSource = `(chrome => { ${read('popup/popup.js')} })(parent.qecBookmark.popupChrome);`;
   const [style, script] = await Promise.all([minify(css, 'css'), minify(popupSource)]);
@@ -38,9 +40,7 @@ async function buildPopup() {
   html = replaceOnce(html, 'Opening the extension counts this browser profile once.', 'Opening the bookmark on the portal counts this browser once.');
   html = replaceOnce(html, 'The extension fills', 'The bookmark fills');
   html = replaceOnce(html, 'aria-label="Extension information"', 'aria-label="Bookmark information"');
-  // A bookmark has no files, so the logo goes in as data.
-  const logo = readFileSync(path.join(root, 'icons/icon48.png'), 'base64');
-  html = replaceOnce(html, '../icons/icon48.png', `data:image/png;base64,${logo}`);
+  html = html.replace(/<header.*?<\/header>/s, '');
   // The portrait would make the link too long.
   html = html.replace(/<img src="ahmad[^>]*>/g, '').replace(/>\s+</g, '> <').replace(/\s*\n\s*/g, ' ');
   if (/extension/i.test(html)) {
@@ -60,11 +60,13 @@ async function buildLink() {
     minify(read('content/inject.js')),
     minify(read('content/content.css') + read('content/nishan-status.css'), 'css')
   ]);
-  const parts = { SETTINGS_JS: settingsJs, POPUP_HTML: popupHtml, CONTENT_JS: contentJs, INJECT_JS: `${injectJs}\n`, CONTENT_CSS: contentCss };
+  // A bookmark has no files, so the logo goes in as data.
+  const logo = `data:image/webp;base64,${readFileSync(path.join(root, 'bookmark/logo.webp'), 'base64')}`;
+  const parts = { LOGO: logo, SETTINGS_JS: settingsJs, POPUP_HTML: popupHtml, CONTENT_JS: contentJs, INJECT_JS: `${injectJs}\n`, CONTENT_CSS: contentCss };
   // The link writes each " as %22, so the texts have ~ for " and " for ~. The link changes them back.
   const swapQuotes = text => text.replace(/["~]/g, mark => (mark === '~' ? '"' : '~'));
   const constants = Object.entries(parts).map(([name, text]) => `const ${name} = swapQuotes(${JSON.stringify(swapQuotes(text))});`).join('\n');
-  const code = await minify(`(() => { const swapQuotes = ${swapQuotes};\n${constants}\n${read('bookmark/runner.js')} })();`);
+  const code = await minify(`(() => { const swapQuotes = ${swapQuotes};\n${constants}\n${replaceOnce(read('bookmark/page-scale.js'), 'export function', 'function')}\n${read('bookmark/runner.js')} })();`);
   const link = `javascript:${code.replace(/[%#"\t\r\n]/g, encodeURIComponent)}`;
   if (link.length > MAX_LINK_CHARS) {
     throw new Error(`The link has ${link.length} characters. The limit is ${MAX_LINK_CHARS}.`);
