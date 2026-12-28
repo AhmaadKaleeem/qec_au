@@ -1,11 +1,8 @@
-// Nishan, the mascot: a paper bookmark in blue clothes, with two answer circles for eyes.
+// Nishan, the mascot: a yellow bookmark with two answer circles for eyes.
 // The feet are at 0,0 and the drawing goes up from there.
 const BLUE = '#1721f2';
 const INK = '#2b0d03';
 const YELLOW = '#ffc24b';
-const CLOTHES = BLUE; // The same blue as the button that Nishan points at.
-const CREAM = '#ffe9dd';
-const FACE = CREAM; // A yellow face with blue clothes looks like a Minion.
 const EYE_RADIUS = 21;
 const BASE_Y = -44;
 const BODY_HEIGHT = 136;
@@ -38,14 +35,12 @@ const HAIR = `
   <path fill="none" stroke="#8a3f18" stroke-width="4" stroke-linecap="round" d="M-37 -17C-32 -44 -3 -55 25 -47C40 -46 52 -42 54 -34M-23 -11C-14 -32 11 -40 34 -31M-3 -8C7 -20 21 -24 35 -17"/>`;
 
 const PARTS = `
-  <g data-part="shoeL"><path fill="${YELLOW}" stroke="${INK}" stroke-width="4" stroke-linejoin="round" d="M13 -2V-14H-7Q-25 -13 -25 -2Z"/></g>
-  <g data-part="shoeR"><path fill="${YELLOW}" stroke="${INK}" stroke-width="4" stroke-linejoin="round" d="M-13 -2V-14H7Q25 -13 25 -2Z"/></g>
-  <path data-part="arms" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round"/>
-  <path data-part="body" fill="${FACE}"/>
-  <g clip-path="url(#CLIP-body)"><g data-part="clothes"><path fill="${CLOTHES}" d="M-90 0Q0 16 90 0V130H-90Z"/><path fill="none" stroke="${YELLOW}" stroke-width="3.5" stroke-dasharray="8 7" stroke-linecap="round" d="M-90 10Q0 26 90 10"/></g></g>
-  <path data-part="edge" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+  <g data-part="shoeL"><path fill="${INK}" d="M13 0V-13H-7Q-25 -12 -25 0Z"/><path stroke="#ffe9dd" stroke-width="4" d="M-25 0H13"/></g>
+  <g data-part="shoeR"><path fill="${INK}" d="M-13 0V-13H7Q25 -12 25 0Z"/><path stroke="#ffe9dd" stroke-width="4" d="M-13 0H25"/></g>
+  <path data-part="body" fill="${YELLOW}"/>
+  <path data-part="stitch" fill="none" stroke="#d98a1c" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"/>
   <g data-part="face" stroke-linecap="round" stroke-linejoin="round">
-    <ellipse fill="#ff8a5c" cx="-39" cy="27" rx="8" ry="6"/><ellipse fill="#ff8a5c" cx="39" cy="27" rx="8" ry="6"/>
+    <ellipse fill="#ff9440" cx="-39" cy="27" rx="8" ry="6"/><ellipse fill="#ff9440" cx="39" cy="27" rx="8" ry="6"/>
     <g data-part="eyeL" transform="translate(-23 0)"></g><g data-part="eyeR" transform="translate(23 0)"></g>
     <path data-part="tick" fill="none" stroke="${BLUE}" stroke-width="9" d="M9 1L20 13L41 -15"/>
     <path data-part="brows" fill="none" stroke="${INK}" stroke-width="5"/>
@@ -53,14 +48,14 @@ const PARTS = `
     <path data-part="tongue" fill="#fb5018"/>
   </g>
   <g data-part="hair">${HAIR}</g>
-  <g data-part="button"><rect x="-88" y="-46" width="176" height="46" fill="${BLUE}"/><text y="-17" text-anchor="middle" fill="${CREAM}" font-size="17">QEC Auto Filler</text></g>
-  <path data-part="sleeves" fill="none" stroke="${CLOTHES}" stroke-width="10" stroke-linecap="round"/>
-  <g data-part="pencil"><path fill="#fb5018" d="M-4.5 -14H4.5V-50H-4.5Z"/><path fill="${CREAM}" d="M-4.5 -14H4.5L0 0Z"/><path fill="${INK}" d="M-1.6 -5H1.6L0 0Z"/><path fill="${BLUE}" d="M-4.5 -50H4.5V-57H-4.5Z"/></g>
+  <g data-part="button"><rect x="-88" y="-46" width="176" height="46" fill="${BLUE}"/><text y="-17" text-anchor="middle" fill="#ffe9dd" font-size="17">QEC Auto Filler</text></g>
+  <path data-part="arms" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
+  <g data-part="pencil"><path fill="#fb5018" d="M-4.5 -14H4.5V-50H-4.5Z"/><path fill="#ffe9dd" d="M-4.5 -14H4.5L0 0Z"/><path fill="${INK}" d="M-1.6 -5H1.6L0 0Z"/><path fill="${BLUE}" d="M-4.5 -50H4.5V-57H-4.5Z"/></g>
   <g data-part="handL" stroke-linecap="round"></g><g data-part="handR" stroke-linecap="round"></g>
   <g data-part="zzz" fill="${INK}" font-family="Young Serif"><text x="66" y="-214" font-size="24">z</text><text x="88" y="-240" font-size="34">z</text></g>`;
 
 // A cream glove with a dark edge is clear on every background of the page.
-const drawGlove = (fingers, lines = '') => `<path fill="none" stroke="${INK}" stroke-width="12" d="${fingers}"/><circle r="11" fill="${CREAM}" stroke="${INK}" stroke-width="3.5"/><path fill="none" stroke="${CREAM}" stroke-width="6.5" d="${fingers}"/><path fill="none" stroke="${INK}" stroke-width="2.2" d="${lines}"/>`;
+const drawGlove = (fingers, lines = '') => `<path fill="none" stroke="${INK}" stroke-width="12" d="${fingers}"/><circle r="11" fill="#ffe9dd" stroke="${INK}" stroke-width="3.5"/><path fill="none" stroke="#ffe9dd" stroke-width="6.5" d="${fingers}"/><path fill="none" stroke="${INK}" stroke-width="2.2" d="${lines}"/>`;
 const HANDS = {
   fist: drawGlove('M-5 -4L-3 -7', 'M-2 1Q1 -2 5 0M-1 6Q2 3 5 5'),
   open: drawGlove('M-5 -5L-10 -20M1 -6L1 -23M7 -4L12 -18M-7 2L-19 -3'),
@@ -75,10 +70,10 @@ let rigCount = 0;
 /** Draws Nishan in an SVG element. Call step on each frame, or snap for a still picture. */
 export function makeNishan(root, firstMood = 'idle') {
   const clipId = `nishan-eye-${rigCount++}`;
-  root.innerHTML = `<clipPath id="${clipId}"><circle r="${EYE_RADIUS}"/></clipPath><clipPath id="${clipId}-body"><path data-part="shape"/></clipPath>${PARTS.replace('CLIP', clipId)}`;
+  root.innerHTML = `<clipPath id="${clipId}"><circle r="${EYE_RADIUS}"/></clipPath>${PARTS}`;
   const parts = Object.fromEntries([...root.querySelectorAll('[data-part]')].map(node => [node.dataset.part, node]));
   const eyes = [parts.eyeL, parts.eyeR].map((eye) => {
-    eye.innerHTML = `<g><g clip-path="url(#${clipId})"><circle r="${EYE_RADIUS}" fill="#fff"/><g><circle r="12" fill="${BLUE}"/><circle cx="4" cy="-4.5" r="4" fill="#fff"/></g><rect x="-22" width="44" height="44" fill="${FACE}"/></g><circle r="${EYE_RADIUS}" fill="none" stroke="${BLUE}" stroke-width="5"/></g><path fill="none" stroke="${INK}" stroke-width="5" d="M-16 -1Q0 14 16 -1"/>`;
+    eye.innerHTML = `<g><g clip-path="url(#${clipId})"><circle r="${EYE_RADIUS}" fill="#fff"/><g><circle r="12" fill="${BLUE}"/><circle cx="4" cy="-4.5" r="4" fill="#fff"/></g><rect x="-22" width="44" height="44" fill="${YELLOW}"/></g><circle r="${EYE_RADIUS}" fill="none" stroke="${BLUE}" stroke-width="5"/></g><path fill="none" stroke="${INK}" stroke-width="5" d="M-16 -1Q0 14 16 -1"/>`;
     const [ball, shut] = eye.children;
     return { eye, ball, shut, pupil: ball.firstElementChild.children[1], lid: ball.querySelector('rect') };
   });
@@ -101,25 +96,21 @@ export function makeNishan(root, firstMood = 'idle') {
     const middle = (s.flx + s.frx) / 4;
     const at = part => [middle + s.lean * part * part * 1.6, BASE_Y - tall * part];
     const [topX, topY] = at(1);
-    const edge = (side) => {
-      const reach = side * half;
+    const edge = (side, inset) => {
+      const reach = side * (half - inset);
       const low = [middle + reach, BASE_Y];
       const high = [topX + reach, topY + side * s.lean * .35];
       const [x, y] = at(.5);
       return { low, high, bend: [2 * (x + reach) - (low[0] + high[0]) / 2, 2 * y - (low[1] + high[1]) / 2] };
     };
-    const [left, right] = [edge(-1), edge(1)];
-    const shape = `M${left.high}L${right.high}Q${right.bend} ${right.low}L${s.frx + 12} ${s.fry - 9}L${s.frx - 9} ${s.fry - 9}L${middle} ${BASE_Y + 4}L${s.flx + 9} ${s.fly - 9}L${s.flx - 12} ${s.fly - 9}L${left.low}Q${left.bend} ${left.high}Z`;
-    for (const part of [parts.shape, parts.body, parts.edge]) {
-      set(part, 'd', shape);
-    }
-    const [neckX, neckY] = at(.25);
-    set(parts.clothes, 'transform', `translate(${neckX} ${neckY}) rotate(${s.lean * .3})`);
-    set(parts.hair, 'transform', `translate(${topX} ${topY}) rotate(${s.lean * .38}) skewX(${-s.swing * .5}) scale(${half / 49} ${s.puff})`);
+    const [left, right, seamL, seamR] = [edge(-1, 0), edge(1, 0), edge(-1, 9), edge(1, 9)];
+    set(parts.body, 'd', `M${left.high}L${right.high}Q${right.bend} ${right.low}L${s.frx + 12} ${s.fry - 9}L${s.frx - 9} ${s.fry - 9}L${middle} ${BASE_Y + 4}L${s.flx + 9} ${s.fly - 9}L${s.flx - 12} ${s.fly - 9}L${left.low}Q${left.bend} ${left.high}Z`);
+    set(parts.stitch, 'd', `M${seamL.high[0]} ${seamL.high[1] + 28}Q${seamL.bend} ${seamL.low}M${seamR.high[0]} ${seamR.high[1] + 28}Q${seamR.bend} ${seamR.low}`);
+    set(parts.hair, 'transform', `translate(${topX} ${topY}) rotate(${s.lean * .38}) skewX(${-s.swing * .5}) scale(${half / 52} ${s.puff})`);
     set(parts.shoeL, 'transform', `translate(${s.flx} ${s.fly}) rotate(${-s.fly * 3})`);
     set(parts.shoeR, 'transform', `translate(${s.frx} ${s.fry}) rotate(${s.fry * 3})`);
 
-    const [faceX, faceY] = at(.64);
+    const [faceX, faceY] = at(.6);
     set(parts.face, 'transform', `translate(${faceX + s.lookX * 5} ${faceY + s.lookY * 3}) rotate(${s.lean * .45})`);
     const isTick = rig.mood === 'done';
     eyes.forEach(({ eye, ball, shut, pupil, lid }, i) => {
@@ -142,9 +133,9 @@ export function makeNishan(root, firstMood = 'idle') {
     const deep = 33 + s.mb / 2;
     set(parts.tongue, 'd', `M${-s.mw * .5} ${deep - 2}Q0 ${deep - 9} ${s.mw * .5} ${deep - 2}Q0 ${deep + 4} ${-s.mw * .5} ${deep - 2}Z`);
 
-    const [shoulderX, shoulderY] = at(.17);
+    const [shoulderX, shoulderY] = at(.3);
     const poses = rig.hands ?? MOOD_HANDS[rig.mood] ?? ['fist', 'fist'];
-    const arms = [[-1, s.lx, s.ly], [1, s.rx, s.ry]].map(([side, x, y], i) => {
+    set(parts.arms, 'd', [[-1, s.lx, s.ly], [1, s.rx, s.ry]].map(([side, x, y], i) => {
       const from = [shoulderX + side * (half - 3), shoulderY];
       const bow = Math.min(34, 14 + Math.abs(y - shoulderY) * .2);
       const elbow = [(from[0] + x) / 2 + side * bow, (from[1] + y) / 2 + 6];
@@ -157,9 +148,7 @@ export function makeNishan(root, firstMood = 'idle') {
       const angle = poses[i] === 'point' ? side * (y < -190 ? 8 : 80) : poses[i] === 'up' ? 0 : side * 14;
       set(hand, 'transform', `translate(${x} ${y}) rotate(${angle}) scale(${side} 1)`);
       return `M${from}Q${elbow} ${x} ${y}`;
-    }).join('');
-    set(parts.arms, 'd', arms);
-    set(parts.sleeves, 'd', arms);
+    }).join(''));
     set(parts.button, 'transform', `translate(${(s.lx + s.rx) / 2} ${(s.ly + s.ry) / 2 + 9}) rotate(${s.lean * .8})`);
     // The hand holds the pencil 24 units above the point.
     set(parts.pencil, 'transform', `translate(${s.lx - 15} ${s.ly + 19}) rotate(38)`);
