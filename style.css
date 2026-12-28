@@ -641,8 +641,11 @@ input[type="radio"] {
 #showAllReviews[aria-expanded="true"] {
   position: sticky;
   bottom: 16px;
+  z-index: 3;
   background: var(--color-dark);
   color: var(--color-cream);
+  cursor: grab;
+  touch-action: none;
 }
 
 /* The dark bar is the tunnel: the oldest review in view goes under it. */
