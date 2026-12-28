@@ -14,6 +14,7 @@ const MOVE_MS = 600;
 const QUEUE_STEP_MS = 4000;
 const QUEUE_MOVE_MS = 1100;
 const SWIPE_PX = 40;
+const DRAG_PX = 6;
 // Spaces do not count.
 const MIN_NAME_CHARS = 2;
 const MAX_NAME_CHARS = 100;
@@ -420,13 +421,67 @@ document.getElementById('writeYours').addEventListener('click', async (event) =>
   form.scrollIntoView();
 });
 
-showAll.addEventListener('click', () => {
+// The hide button stays over the long list, so a person can drag it away from the text.
+let drag = null;
+let place = { x: 0, y: 0 };
+let wasDragged = false;
+
+function placeButton(x, y) {
+  place = { x, y };
+  showAll.style.translate = `${x}px ${y}px`;
+}
+
+showAll.addEventListener('pointerdown', (event) => {
+  wasDragged = false;
+  if (isExpanded && event.button === 0) {
+    drag = { x: event.clientX, y: event.clientY, place, box: showAll.getBoundingClientRect() };
+    showAll.setPointerCapture(event.pointerId);
+  }
+});
+showAll.addEventListener('pointermove', (event) => {
+  if (!drag) {
+    return;
+  }
+  const x = event.clientX - drag.x;
+  const y = event.clientY - drag.y;
+  // A small move is a shaky click.
+  wasDragged ||= Math.hypot(x, y) > DRAG_PX;
+  if (wasDragged) {
+    // Keep the full button on the screen.
+    const { left, right, top, bottom } = drag.box;
+    placeButton(
+      drag.place.x + Math.max(-left, Math.min(x, document.documentElement.clientWidth - right)),
+      drag.place.y + Math.max(-top, Math.min(y, innerHeight - bottom))
+    );
+  }
+});
+showAll.addEventListener('lostpointercapture', () => { drag = null; });
+addEventListener('resize', () => placeButton(0, 0));
+
+function toggleAll() {
+  placeButton(0, 0);
   isExpanded = !isExpanded;
   render();
   updateQueueTimer();
   if (!isExpanded) {
     // The page is much shorter now, so go back to the start of the list.
     document.querySelector('.latest-head').scrollIntoView({ block: 'start' });
+  }
+}
+
+// A browser can drop the click of a tap that comes soon after a drag, so use the end of the touch.
+showAll.addEventListener('touchend', (event) => {
+  if (isExpanded) {
+    event.preventDefault();
+    if (!wasDragged) {
+      toggleAll();
+    }
+  }
+});
+showAll.addEventListener('click', (event) => {
+  // The end of a drag is not a click. A click from the keyboard has no detail.
+  if (!wasDragged || !event.detail) {
+    toggleAll();
   }
 });
 
