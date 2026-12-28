@@ -34,9 +34,15 @@
       "matches": [
         "https://portals.au.edu.pk/qec/*"
       ],
-      "js": ["content/settings.js", "content/content.js"],
-      "css": ["content/content.css"],
+      "js": ["content/settings.js", "content/content.js", "content/nishan-status.js"],
+      "css": ["content/content.css", "content/nishan-status.css"],
       "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["bookmark/nishan.js"],
+      "matches": ["https://portals.au.edu.pk/*"]
     }
   ],
   "background": {
