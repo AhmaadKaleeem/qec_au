@@ -77,13 +77,19 @@ function placeText({ department, class: className }) {
   return className ? `${department}, ${className}` : department;
 }
 
-function reviewItem({ name, text, used, finished, date, ...place }) {
+function reviewItem({ name, text, used, finished, date, reply, ...place }) {
   const item = document.createElement('li');
   const quote = document.createElement('p');
   quote.textContent = text;
   const author = document.createElement('p');
   fillAuthor(author, name, `${placeText(place)}, ${dateFormat.format(new Date(date))}`, sourceText(used, finished));
   item.append(quote, author);
+  if (reply) {
+    const answer = document.createElement('p');
+    answer.className = 'reply';
+    answer.append(textSpan('name', 'Ahmad replied'), reply);
+    item.append(answer);
+  }
   return item;
 }
 
