@@ -553,10 +553,10 @@
    */
   function getAnswerLabel(code) {
     const labels = {
-      A: 'Strongly Agree',
+      A: 'Strongly agree',
       B: 'Agree',
       C: 'Disagree',
-      D: 'Strongly Disagree'
+      D: 'Strongly disagree'
     };
     return labels[code] || code;
   }

@@ -45,7 +45,7 @@ window.addEventListener('message', async (event) => {
   // The native popup is suppressed, so show its text. The UI may not exist yet.
   const show = () => {
     initUI();
-    showToast(isAuto ? `Auto fill stopped. The portal says: ${message}` : message, isAuto ? 'error' : 'info', STOP_TOAST_MS);
+    showToast(isAuto ? `Auto-fill stopped. The portal says: ${message}` : message, isAuto ? 'error' : 'info', STOP_TOAST_MS);
   };
   if (document.body && document.readyState !== 'loading') show();
   else document.addEventListener('DOMContentLoaded', show);
@@ -327,7 +327,7 @@ async function doManualFill() {
   fab.innerHTML = '';
   try {
     const c = await executeFillPass();
-    if (c > 0) { showToast(`Filled ${c} questions!`, 'success'); chrome.runtime.sendMessage({ type: 'FILL_COMPLETE', count: c }); }
+    if (c > 0) { showToast(`Filled ${c} ${c === 1 ? 'question' : 'questions'}!`, 'success'); chrome.runtime.sendMessage({ type: 'FILL_COMPLETE', count: c }); }
     else showToast('No questions found.', 'error');
   } catch (err) { showToast('Error: ' + err.message, 'error'); }
   finally { fab.classList.remove('qec-fab--loading'); fab.textContent = 'Fill QEC'; }
@@ -350,7 +350,7 @@ async function runAutonomousLoop(currentCat) {
   
   // Check if user is logged out
   if (document.querySelector('input[type="password"]') || currentUrl.includes('login')) {
-    showToast('User not logged in. Stopping Auto-Fill.', 'error');
+    showToast('You are not logged in. Auto-fill stopped.', 'error');
     stopAutoMode();
     return;
   }
@@ -372,7 +372,7 @@ async function runAutonomousLoop(currentCat) {
   if (!currentUrl.includes(expectedUrl)) {
     const redirects = (await getValue('qecAutoRedirects')) || 0;
     if (redirects >= MAX_REDIRECTS) {
-      stopWith('The portal keeps opening another page. Auto fill stopped.');
+      stopWith('The portal keeps opening another page. Auto-fill stopped.');
       return;
     }
     await setValues({ qecAutoRedirects: redirects + 1 });
@@ -381,7 +381,7 @@ async function runAutonomousLoop(currentCat) {
   }
   await setValues({ qecAutoRedirects: 0 });
 
-  showToast('Category ' + (currentCat + 1) + ' of ' + AUTO_URLS.length + ' — working...', 'info', 3000);
+  showToast('Category ' + (currentCat + 1) + ' of ' + AUTO_URLS.length + '. Working...', 'info', 3000);
 
   await sleep(1500);
   // A reload is already on its way after a save.
@@ -397,7 +397,7 @@ async function runAutonomousLoop(currentCat) {
   if (selects.length === 0 || (pending && isFirst && findNextValidOption(pending) === -1)) {
     const next = currentCat + 1;
     if (next < AUTO_URLS.length) {
-      showToast('Category ' + (currentCat + 1) + ' done. Moving to next...', 'success');
+      showToast('Category ' + (currentCat + 1) + ' done. Moving to the next one...', 'success');
       chrome.storage.local.set({ qecAutoCat: next }, () => {
         setTimeout(() => { window.location.href = AUTO_URLS[next]; }, 1500);
       });
@@ -416,7 +416,7 @@ async function runAutonomousLoop(currentCat) {
   if (pending) {
     const nextIdx = findNextValidOption(pending);
     if (nextIdx === -1) {
-      stopWith('The portal did not list a course for this teacher. Auto fill stopped.');
+      stopWith('The portal did not list a course for this teacher. Auto-fill stopped.');
       return;
     }
     // Short delay before selecting next subject
@@ -434,7 +434,7 @@ async function runAutonomousLoop(currentCat) {
     // The same choice twice means the portal dropped it. Do not request it again.
     const choice = `${pending.name}|${pending.options[nextIdx].value}`;
     if (choice === lastChoice) {
-      stopWith('The portal did not keep your choice. Auto fill stopped.');
+      stopWith('The portal did not keep your choice. Auto-fill stopped.');
       return;
     }
     lastChoice = choice;
@@ -457,7 +457,7 @@ async function runAutonomousLoop(currentCat) {
     if (await waitForReplaced(pending)) {
       await runAutonomousLoop(currentCat);
     } else if (await getFlag('qecAutoMode')) {
-      stopWith('The portal did not load the form. Auto fill stopped.');
+      stopWith('The portal did not load the form. Auto-fill stopped.');
     }
     return;
   }
@@ -465,7 +465,7 @@ async function runAutonomousLoop(currentCat) {
   const chosen = selects.map(select => select.options[select.selectedIndex].text).join(', ');
   const questions = await waitForQuestions();
   if (questions.length === 0) {
-    stopWith('No questions loaded. Auto fill stopped.');
+    stopWith('No questions loaded. Auto-fill stopped.');
     return;
   }
   showToast('Filling: ' + chosen, 'info');
@@ -475,13 +475,13 @@ async function runAutonomousLoop(currentCat) {
 
   const btn = findSubmitButton();
   if (!btn) {
-    stopWith('Submit button not found. Auto fill stopped.');
+    stopWith('Submit button not found. Auto-fill stopped.');
     return;
   }
   // The same entry twice means the portal did not save it. Do not submit it again.
   const submitKey = `${currentUrl}|${selects.map(select => select.value).join('|')}`;
   if ((await getValue('qecAutoLastSubmit')) === submitKey) {
-    stopWith(`The portal did not save ${chosen}. Auto fill stopped.`);
+    stopWith(`The portal did not save ${chosen}. Auto-fill stopped.`);
     return;
   }
   showToast('Submitting...', 'success');

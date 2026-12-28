@@ -49,7 +49,7 @@ Videos: [how to install](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/h
 You need Chrome, Edge or Brave, version 111 or later. The extension is not in the Chrome Web Store. Install it by hand.
 
 1. Download `qec-auto-filler.zip` from the [latest release](https://github.com/AhmaadKaleeem/qec_au/releases/latest).
-2. Right click the zip and click **Extract All**. Choose a folder that you will keep.
+2. Right-click the zip and click **Extract All**. Choose a folder that you will keep.
 3. Open `chrome://extensions`. In Edge, open `edge://extensions`.
 4. Turn on **Developer mode**.
 5. Click **Load unpacked** and select the extracted `qec-auto-filler` folder.
@@ -75,7 +75,7 @@ Both versions fill all three forms: course evaluation, teacher evaluation and on
 
 ### Change some answers
 
-Open a form under **Your three forms** to change a question or a comment. A changed question turns orange. All other questions keep your main answer.
+Open a form under **Your three forms** to change a question or a comment. A changed question turns yellow. All other questions keep your main answer.
 
 For one teacher or course, click **Add a teacher or course**. Type part of the name. Choose the answer, the questions or the comments that differ. Click **Save**.
 
@@ -87,7 +87,7 @@ The first time you open either version, it sends one random ID to the developer'
 
 If you post a review from the tool or on [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/#reviews), the server stores your name, your department, your class if you write it, your text, the version you used and the time. The review shows on the page. It has a different random ID.
 
-When a run submits your forms and finishes, the tool shows a short review form in the same page. A review is optional. When you type your department there, the server searches its list and does not store that text. The server gives that run a one-time code, which is not linked to the usage ID. A review with an unused code shows the label **Through a live bookmark run** or **Through a live extension run**. The label does not prove the name of the person.
+When a run submits your forms and finishes, the tool shows a short review form on the same page. A review is optional. When you type your department there, the server searches its list and does not store that text. The server gives that run a one-time code, which is not linked to the usage ID. A review with an unused code shows the label **Through a live bookmark run** or **Through a live extension run**. The label does not prove the name of the person.
 
 The page [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/) counts visits. Your browser stores the day of your last visit. It tells the server only if the visit is your first, your first that day or a repeat. The server stores daily totals, with no name or ID.
 

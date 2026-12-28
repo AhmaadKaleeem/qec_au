@@ -11,7 +11,7 @@ const QecSettings = (() => {
   // The question texts are fallbacks. The extension reads the live text from each form.
   const FORMS = {
     p1: {
-      label: 'Course evaluation',
+      label: 'Course Evaluation',
       boxes: ['q9', 'q10', 'q11'],
       questions: [
         'The syllabus clearly stated learning objectives, content, and grading criteria.',
@@ -25,7 +25,7 @@ const QecSettings = (() => {
       ]
     },
     p10: {
-      label: 'Teacher evaluation',
+      label: 'Teacher Evaluation',
       boxes: ['q14', 'q15', 'q16'],
       questions: [
         'The instructor explained concepts clearly and in an organized manner.',
@@ -44,7 +44,7 @@ const QecSettings = (() => {
       ]
     },
     p10a: {
-      label: 'Online learning',
+      label: 'Online Learning',
       boxes: ['online'],
       questions: [
         'The instructor uploaded course material and contents in advance, posted in the right place and linked supplementary materials.',

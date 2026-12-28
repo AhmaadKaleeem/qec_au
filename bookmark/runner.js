@@ -163,7 +163,7 @@ function startBookmark() {
     [hidden] { display: none !important; }
   </style>
   <section class="panel" aria-label="QEC Auto Filler">
-    <div class="bar"><b>QEC bookmark</b><button type="button" class="pause" hidden>Pause</button><button type="button" class="toggle" aria-expanded="true">Hide</button><button type="button" class="close">Close</button></div>
+    <div class="bar"><b>QEC Bookmark</b><button type="button" class="pause" hidden>Pause</button><button type="button" class="toggle" aria-expanded="true">Hide</button><button type="button" class="close">Close</button></div>
     <p class="message" role="alert" hidden></p>
     <iframe class="popup" title="QEC Auto Filler settings"></iframe>
   </section>`;
@@ -233,7 +233,7 @@ function startBookmark() {
 
   function startLoadTimer() {
     clearTimeout(loadTimer);
-    loadTimer = setTimeout(() => stopRun('The portal did not answer. Auto fill stopped.'), LOAD_TIMEOUT_MS);
+    loadTimer = setTimeout(() => stopRun('The portal did not answer. Auto-fill stopped.'), LOAD_TIMEOUT_MS);
   }
 
   function onFrameLoad() {
@@ -250,7 +250,7 @@ function startBookmark() {
     if (hasSubmitted && runState.qecAutoMode) {
       hasSubmitted = false;
       if (newAlerts.length && !newAlerts.some(text => /saved successfully/i.test(text))) {
-        stopRun(`Auto fill stopped. The portal says: ${newAlerts[0]}`);
+        stopRun(`Auto-fill stopped. The portal says: ${newAlerts[0]}`);
         return;
       }
       // Get a clean page. The content script stops if the portal still lists the same form.
