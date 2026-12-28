@@ -617,6 +617,18 @@ input[type="radio"] {
   margin-top: 16px;
 }
 
+.review-list .reply {
+  margin-top: 16px;
+  padding: 16px;
+  color: var(--color-light);
+  background: var(--color-dark);
+}
+
+.reply .name {
+  display: block;
+  font-weight: 800;
+}
+
 [hidden] {
   display: none !important;
 }
