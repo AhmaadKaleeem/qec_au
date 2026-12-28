@@ -297,10 +297,323 @@ kbd {
   font-size: .85em;
 }
 
+/* The first time guide takes the place of the panel picture. It is a browser window, and its page holds the step. */
+.guide {
+  --heading: var(--color-dark);
+  --strip-top: 80px;
+
+  position: relative;
+  flex: none;
+  container-type: inline-size;
+  width: min(48vw, 720px);
+  overflow: hidden;
+  border-radius: 12px;
+  color: var(--color-ink);
+  background: var(--color-cream);
+  box-shadow: 0 18px 40px -12px rgb(43 13 3 / 55%);
+}
+
+/* The blue button must not move when the guide changes its height. */
+.hero-foot:has(.guide:not([hidden])) {
+  align-items: flex-start;
+}
+
+.guide:not([hidden]) + .panel,
+.hero-foot:has(.guide:not([hidden])) :is(#barHint, #dragHint:not(.is-answer), .guide-open) {
+  display: none;
+}
+
+.guide-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  color: var(--color-cream);
+  background: var(--color-dark);
+  font-size: 15px;
+}
+
+.guide-tab {
+  margin-right: auto;
+  padding: 5px 16px;
+  white-space: nowrap;
+  border-radius: 10px 10px 0 0;
+  color: var(--color-ink);
+  background: var(--color-cream);
+}
+
+.guide-open,
+.guide-copy,
+.guide-tabs button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.guide-tabs button {
+  align-self: center;
+  min-height: 40px;
+}
+
+.guide-address,
+.guide-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  max-width: none;
+  padding-inline: 16px;
+  font-size: 15px;
+}
+
+.guide-address span {
+  flex: 1;
+  padding: 2px 16px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--color-light) 40%, var(--color-cream));
+}
+
+.guide-address svg {
+  fill: none;
+  stroke: var(--color-dark);
+  stroke-width: 2.5;
+}
+
+.guide-bar {
+  gap: 20px;
+  border-bottom: 2px solid var(--color-light);
+}
+
+/* The place for the saved button. It is empty in step 1. */
+.guide-slot {
+  display: none;
+  width: 134px;
+  height: 28px;
+}
+
+.guide-bar b {
+  display: none;
+  margin-left: auto;
+}
+
+.guide-steps {
+  display: grid;
+  min-height: 238px;
+  padding: 16px 24px 22px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.guide-steps > div {
+  animation: guide-step .35s cubic-bezier(.16, 1, .3, 1);
+}
+
+.guide-steps h2 {
+  margin-block: 2px 8px;
+  font-size: clamp(27px, 2.3vw, 38px);
+  line-height: 1.08;
+}
+
+.guide-steps h2:focus {
+  outline: 0;
+}
+
+.guide-steps p + p {
+  margin-top: 6px;
+}
+
+.guide-steps ol {
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+.guide-copy {
+  min-height: 30px;
+  font-weight: 800;
+}
+
+.guide .button {
+  min-height: 50px;
+  margin: 14px 8px 0 0;
+  padding: 6px 22px;
+  font-size: 19px;
+  vertical-align: top;
+}
+
+/* Only the button to drag is blue. */
+.guide .button:not(.button-line) {
+  background: var(--color-dark);
+}
+
+:is([data-step="drag"], [data-step="use"]) .guide-steps {
+  padding-right: 236px;
+}
+
+.guide-show > * {
+  position: absolute;
+  display: none;
+}
+
+.guide-button,
+.guide-chip {
+  color: var(--color-cream);
+  background: var(--color-accent);
+  white-space: nowrap;
+}
+
+.guide-button {
+  top: 226px;
+  right: 24px;
+  padding: 12px 24px;
+  font-size: 18px;
+}
+
+.guide-chip {
+  top: calc(var(--strip-top) + 5px);
+  left: 16px;
+  width: 134px;
+  font-size: 15px;
+  line-height: 28px;
+  text-align: center;
+}
+
+.guide-mouse {
+  top: calc(var(--strip-top) + 18px);
+  left: 84px;
+  fill: var(--color-ink);
+  stroke: var(--color-cream);
+  stroke-width: 1.5;
+}
+
+.guide-panel {
+  top: 122px;
+  right: 20px;
+  width: 200px;
+}
+
+[data-step="find"] .guide-bar {
+  background: var(--color-highlight);
+  animation: guide-look 1.1s ease-in-out infinite alternate;
+}
+
+[data-step="find"] .guide-bar b,
+.guide:not([data-step="find"]) :is(.guide-slot, .guide-chip),
+:is([data-step="drag"], [data-step="use"]) .guide-mouse,
+[data-step="drag"] .guide-button,
+[data-step="use"] .guide-panel {
+  display: block;
+}
+
+[data-step="drag"] .guide-slot {
+  outline: 2px dashed var(--color-accent);
+}
+
+:is([data-step="check"], [data-step="hand"]) .guide-bar {
+  background: var(--color-highlight);
+}
+
+[data-step="drag"] :is(.guide-chip, .guide-mouse) {
+  animation: guide-drag 3.4s cubic-bezier(.5, 0, .1, 1) infinite;
+}
+
+[data-step="use"] .guide-panel {
+  animation: guide-open 3.4s cubic-bezier(.16, 1, .3, 1) infinite;
+}
+
+/* Keeps the button below the fixed header when the page scrolls to it. */
+.hero-foot #bookmark {
+  scroll-margin-top: 24px;
+}
+
+/* The real button moves up a little to show which one to drag. */
+.hero-foot:has([data-step="drag"]:not([hidden])) #bookmark {
+  animation: guide-nudge .9s ease-in-out 4 alternate;
+}
+
+@keyframes guide-look {
+  from {
+    background: var(--color-cream);
+  }
+}
+
+@keyframes guide-step {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Both start on the button in the picture and stop in the strip. */
+@keyframes guide-drag {
+  0%,
+  18% {
+    transform: translate(calc(100cqw - 205px), 151px);
+  }
+
+  62%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes guide-open {
+  0%,
+  15% {
+    clip-path: inset(0 0 100%);
+  }
+
+  45%,
+  100% {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes guide-nudge {
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+/* Shows where to go while the button moves. The strip is just above the page. */
+.drop-here {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  max-width: none;
+  padding: 16px;
+  color: var(--color-ink);
+  background: var(--color-highlight);
+  font-size: clamp(20px, 2vw, 30px);
+  pointer-events: none;
+}
+
+.drop-here svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+}
+
+.is-dragging .drop-here {
+  display: flex;
+}
+
 .on-phone {
   display: none;
 }
 
+/* The empty line keeps its height, so the page does not move when the numbers come. */
 .steps {
   margin: clamp(28px, 4vw, 64px) 0 0;
   padding: 0;
@@ -323,9 +636,11 @@ kbd {
   font: 400 clamp(38px, 5.4vw, 88px)/1 var(--font-display);
 }
 
+/* The whole 16:9 video fits on the screen, below the fixed header. */
 video {
   display: block;
-  width: 100%;
+  width: min(100%, (100vh - 110px) * 16 / 9);
+  scroll-margin-top: 20px;
   height: auto;
   margin-top: clamp(28px, 4vw, 64px);
 }
@@ -950,6 +1265,10 @@ footer .page-width {
     height: auto;
   }
 
+  .guide {
+    width: 100%;
+  }
+
   .strip-controls {
     margin-left: 0;
   }
@@ -1030,7 +1349,8 @@ footer .page-width {
     display: none;
   }
 
-  .on-phone {
+  .on-phone,
+  .guide:not([hidden]) + .panel {
     display: block;
   }
 }
@@ -1043,5 +1363,10 @@ footer .page-width {
   .button,
   summary::after {
     transition: none;
+  }
+
+  .guide *,
+  .on-laptop .button {
+    animation: none !important;
   }
 }

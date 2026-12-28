@@ -42,6 +42,8 @@
     </div>
   </header>
 
+  <p class="drop-here" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M12 21V4M4 12l8-8 8 8"/></svg> Keep going up. Let go on the strip under the web address.</p>
+
   <main id="main">
     <section class="hero tone-main" aria-labelledby="title">
       <div class="page-width">
@@ -53,10 +55,69 @@
               <a class="button" id="bookmark" draggable="true" href="{{BOOKMARK_LINK}}">QEC Auto Filler</a>
               <p id="dragHint" role="status">Hold this button and drag it to the bookmarks bar, under the web address.</p>
               <p id="barHint">Can’t see the bar? Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd></p>
+              <button type="button" class="guide-open" id="openGuide">First time? Show me step by step</button>
             </div>
             <div class="on-phone">
               <button type="button" class="button" id="copyPage">Copy this page link</button>
               <p id="copyPageStatus" role="status">This works on a laptop or PC. Send yourself the link, for example on WhatsApp, and open it there.</p>
+            </div>
+          </div>
+          <div class="guide on-laptop" id="guide" role="group" aria-label="First time guide" hidden>
+            <div class="guide-tabs">
+              <span class="guide-tab" aria-hidden="true">QEC Auto-Filler</span>
+              <button type="button" id="guideVideo">Can’t understand? See the video</button>
+              <button type="button" id="closeGuide">Close</button>
+            </div>
+            <div class="guide-top" aria-hidden="true">
+              <p class="guide-address"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M20 12H4M11 5l-7 7 7 7"/></svg><span>qec.ahmadkaleem.tech</span></p>
+              <p class="guide-bar"><span class="guide-slot"></span><span>YouTube</span><span>Gmail</span><b>This strip</b></p>
+            </div>
+            <div class="guide-steps" aria-live="polite">
+              <div data-step="find">
+                <p>Step 1 of 4</p>
+                <h2 tabindex="-1">Find this strip at the top of your browser</h2>
+                <p>It is under the web address. It is called the bookmarks bar, or the favorites bar in Edge.</p>
+                <p id="guideKeys">Not there? Hold <kbd>Ctrl</kbd> and <kbd>Shift</kbd>, then press <kbd>B</kbd></p>
+                <button type="button" class="button" data-go="drag">I can see the strip</button>
+              </div>
+              <div data-step="drag" hidden>
+                <p>Step 2 of 4</p>
+                <h2 tabindex="-1">Drag the big blue button onto the strip</h2>
+                <p>Hold the big blue button outside this window. Move it up to your strip, then let go.</p>
+                <button type="button" class="button" data-go="check">I did it</button>
+                <button type="button" class="button button-line" data-go="find">Back</button>
+              </div>
+              <div data-step="check" hidden>
+                <p>Step 3 of 4</p>
+                <h2 tabindex="-1">Do you see QEC Auto Filler in your strip?</h2>
+                <p>Look at the top of your own browser, under the web address.</p>
+                <button type="button" class="button" data-go="use">Yes, it is there</button>
+                <button type="button" class="button button-line" data-go="hand">No</button>
+              </div>
+              <div data-step="hand" hidden>
+                <p>Step 3 of 4, without dragging</p>
+                <h2 tabindex="-1">Add it by hand</h2>
+                <ol>
+                  <li><button type="button" class="guide-copy" id="guideCopy">Copy the code</button> <span id="guideCopyStatus" role="status"></span></li>
+                  <li>Right click an empty place on your strip and choose <b>Add page</b>.</li>
+                  <li>Type QEC as the name. Empty the URL box, paste the code there and save.</li>
+                </ol>
+                <button type="button" class="button" data-go="use">It is there now</button>
+                <button type="button" class="button button-line" data-go="find">Start again</button>
+              </div>
+              <div data-step="use" hidden>
+                <p>Step 4 of 4</p>
+                <h2 tabindex="-1">Log in, then click it in the strip</h2>
+                <p>The panel opens on the QEC page. If you only see the QEC page, click it one more time.</p>
+                <a class="button" id="guidePortal" href="https://portals.au.edu.pk/qec/p1.aspx" target="_blank" rel="noopener">Open the QEC portal</a>
+                <button type="button" class="button button-line" data-go="find">Start again</button>
+              </div>
+            </div>
+            <div class="guide-show" aria-hidden="true">
+              <span class="guide-button">QEC Auto Filler</span>
+              <img class="guide-panel" src="panel.webp" alt="">
+              <span class="guide-chip">QEC Auto Filler</span>
+              <svg class="guide-mouse" viewBox="0 0 24 24" width="34" height="34"><path d="M5 2v17l4.6-4.2 2.9 6.7 3-1.3-2.9-6.5H19z"/></svg>
             </div>
           </div>
           <img class="panel" src="panel.webp" width="816" height="1288" alt="The panel that the bookmark opens: one answer for every question, your three forms, and a Fill all forms button">
@@ -330,6 +391,7 @@
     // Opera hides the bar, and Ctrl Shift B opens its bookmarks manager.
     if (navigator.userAgent.includes('OPR/')) {
       document.getElementById('barHint').innerHTML = 'Can’t see the bar? In Opera, press <kbd>Alt</kbd> <kbd>P</kbd>, search for “bookmarks bar” and turn on <b>Show bookmarks bar</b>.';
+      document.getElementById('guideKeys').innerHTML = 'Not there? In Opera, press <kbd>Alt</kbd> <kbd>P</kbd>, search for “bookmarks bar” and turn on <b>Show bookmarks bar</b>.';
     }
 
     async function copy(text, status, done) {
@@ -344,10 +406,88 @@
     bookmark.addEventListener('click', (event) => {
       event.preventDefault();
       dragHint.textContent = 'A click does nothing here. Keep the mouse button pressed and drag this up to the strip under the web address.';
+      dragHint.classList.add('is-answer');
+      if (!guide.hidden) {
+        showStep('drag');
+      }
+    });
+    // The class waits one tick, because a page change during dragstart can stop the drag.
+    bookmark.addEventListener('dragstart', () => {
+      setTimeout(() => document.body.classList.add('is-dragging'));
     });
     bookmark.addEventListener('dragend', () => {
+      setTimeout(() => document.body.classList.remove('is-dragging'));
+      if (!guide.hidden) {
+        showStep('check');
+      }
       dragHint.textContent = 'Can you see it in the strip at the top? Then log in to the portal and click it there.';
     });
+
+    // The guide opens on each visit until the person finishes it or closes it.
+    const GUIDE_KEY = 'qecGuideDone';
+    const guide = document.getElementById('guide');
+
+    function showStep(name) {
+      guide.dataset.step = name;
+      for (const step of guide.querySelectorAll('.guide-steps > div')) {
+        step.hidden = step.dataset.step !== name;
+      }
+      if (name === 'drag') {
+        // In a narrow window the button is above the guide.
+        bookmark.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function finishGuide() {
+      try {
+        localStorage.setItem(GUIDE_KEY, '1');
+      } catch {
+        // Without storage, the guide opens again on the next visit.
+      }
+    }
+
+    function openGuide() {
+      showStep('find');
+      guide.hidden = false;
+    }
+
+    let guideDone = null;
+    try {
+      guideDone = localStorage.getItem(GUIDE_KEY);
+    } catch {
+      // Without storage, each visit looks like the first one.
+    }
+    if (!guideDone) {
+      openGuide();
+    }
+
+    guide.addEventListener('click', (event) => {
+      const next = event.target.closest('[data-go]')?.dataset.go;
+      if (next) {
+        showStep(next);
+        guide.querySelector(`[data-step="${next}"] h2`).focus({ preventScroll: true });
+      }
+    });
+    document.getElementById('openGuide').addEventListener('click', () => {
+      openGuide();
+      guide.querySelector('h2').focus();
+    });
+    document.getElementById('guideVideo').addEventListener('click', () => {
+      const video = document.querySelector('video');
+      video.scrollIntoView();
+      video.focus({ preventScroll: true });
+      video.play().catch(() => {}); // The controls stay if the browser blocks the start.
+    });
+    document.getElementById('closeGuide').addEventListener('click', () => {
+      finishGuide();
+      guide.hidden = true;
+      document.getElementById('openGuide').focus();
+    });
+    document.getElementById('guidePortal').addEventListener('click', finishGuide);
+    document.getElementById('guideCopy').addEventListener('click', () => {
+      copy(bookmark.href, document.getElementById('guideCopyStatus'), 'Copied.');
+    });
+
     document.getElementById('copyCode').addEventListener('click', () => {
       copy(bookmark.href, document.getElementById('copyCodeStatus'), 'Copied. Paste it in the URL box of the new bookmark.');
     });
