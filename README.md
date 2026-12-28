@@ -12,7 +12,7 @@ There are two versions. Both use the same settings and fill the same forms.
 | Where it opens | On the portal, when you click it | By itself after you sign in, or from the toolbar |
 | Get it | [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/) | [Latest release](https://github.com/AhmaadKaleeem/qec_au/releases/latest) |
 
-Use one version, not both. They are made for a laptop or PC. The [phone question](https://qec.ahmadkaleem.tech/#phone) has steps to try the bookmark in Chrome on Android and Safari on iPhone. It is not tested on a real phone yet.
+Use one version, not both. You need a laptop or PC. Neither version works on a phone.
 
 ## Bookmark
 

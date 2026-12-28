@@ -4,7 +4,7 @@
 ## Quick answers
 - What does it do? The student picks A, B, C or D once and can change any question, comment or teacher. It waits for a check at each form, fills one form, or fills and submits every form that is left.
 - Can a student undo a submitted form? No.
-- What does it need? A laptop or PC with a bookmarks bar. It was tested in Chrome. The page has steps to try it in Chrome on Android and Safari on iPhone, but nobody has tested it on a real phone yet.
+- What does it need? A laptop or PC with a bookmarks bar. It was tested in Chrome. It does not work on a phone.
 - Is there an extension? Yes. A Chrome extension does the same job. Use the bookmark or the extension, not both.
 - When did it come out? The first version, a Chrome extension, came out in June 2026, and more than 1,000 students used it that semester. The bookmark came in December 2026.
 - What do students say? A student said the forms were "actually done in under 2 minutes". After reviews in December 2026, Ahmad made the panel movable and added a mode that stops at each form.

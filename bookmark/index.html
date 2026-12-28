@@ -64,8 +64,7 @@
             </div>
             <div class="on-phone">
               <button type="button" class="button" id="copyPage">Copy this page link</button>
-              <p id="copyPageStatus" role="status">It is easiest on a laptop or PC. Send yourself the link, for example on WhatsApp, and open it there.</p>
-              <a class="text-link" id="openPhoneSteps" href="#phone">Only have a phone? Try these steps</a>
+              <p id="copyPageStatus" role="status">This works on a laptop or PC. Send yourself the link, for example on WhatsApp, and open it there.</p>
             </div>
           </div>
           <div class="guide on-laptop" id="guide" role="group" aria-label="First-time guide" hidden>
@@ -409,29 +408,9 @@
             <summary>What does “Through a live bookmark run” mean?</summary>
             <p>The person wrote the review from the bookmark or the extension after it submitted their forms. Each finished run gives one code, and one code works for one review. It does not prove the person’s name. The extension has the same label with its own name. “Through the bookmark” and “Through the extension” show what the person chose on the form, and anyone can post those. “Through LinkedIn” means the person sent me the review in a message.</p>
           </details>
-          <details id="phone">
+          <details>
             <summary>Does it work on a phone?</summary>
-            <p>It is made for a laptop or PC, and that is the easy way. If you only have a phone, open this page in Chrome on Android or Safari on iPhone and try the steps below. I tested the panel at phone size on a computer, but not on a real phone yet.</p>
-            <p>Opera on Android blocks bookmarks like this one. Use Chrome there.</p>
-            <p><b>Android, in Chrome</b></p>
-            <ol>
-              <li>Press the button below to copy the bookmark code.</li>
-              <li>In Chrome, open the menu and tap the star. This saves the page as a bookmark.</li>
-              <li>Open <b>Bookmarks</b> from the menu, find the new bookmark and choose <b>Edit</b>. Change the name to QEC. Empty the URL box, paste the code there and go back.</li>
-              <li>Sign in to the portal and open the QEC page.</li>
-              <li>Tap the web address, type QEC and tap the result with the star. The panel opens on the page.</li>
-            </ol>
-            <p>Start it from the web address each time. A tap in the bookmarks list may do nothing.</p>
-            <p><b>iPhone, in Safari</b></p>
-            <ol>
-              <li>Press the button below to copy the bookmark code.</li>
-              <li>Tap Share, then <b>Add Bookmark</b>. Name it QEC and save it.</li>
-              <li>Open your bookmarks, tap <b>Edit</b> and choose QEC. Empty the address box, paste the code there and save.</li>
-              <li>Sign in to the portal and open the QEC page.</li>
-              <li>Open your bookmarks and tap QEC. The panel opens on the page.</li>
-            </ol>
-            <button type="button" class="button button-line" id="copyPhoneCode">Copy the code for my phone</button>
-            <p id="copyPhoneCodeStatus" role="status"></p>
+            <p>No. You need a laptop or PC with a bookmarks bar. I tested it in Chrome.</p>
           </details>
           <details>
             <summary>How do I update or remove it?</summary>
@@ -568,16 +547,6 @@
     document.getElementById('copyCode').addEventListener('click', () => {
       copy(bookmark.href, document.getElementById('copyCodeStatus'), 'Copied. Paste it in the URL box of the new bookmark.');
     });
-    document.getElementById('copyPhoneCode').addEventListener('click', () => {
-      copy(bookmark.href, document.getElementById('copyPhoneCodeStatus'), 'Copied. Now save this page as a bookmark.');
-    });
-    const phoneSteps = document.getElementById('phone');
-    document.getElementById('openPhoneSteps').addEventListener('click', () => {
-      phoneSteps.open = true;
-    });
-    if (location.hash === '#phone') {
-      phoneSteps.open = true;
-    }
     document.getElementById('copyPage').addEventListener('click', () => {
       copy(location.href, document.getElementById('copyPageStatus'), 'Copied. Open it on a laptop or PC.');
     });

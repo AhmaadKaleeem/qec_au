@@ -1371,12 +1371,9 @@ details[open] summary {
   color: var(--subheading);
 }
 
-details :is(p, li) {
-  font-weight: 500;
-}
-
 details p {
   padding-bottom: 20px;
+  font-weight: 500;
 }
 
 form .button {
