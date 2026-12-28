@@ -650,8 +650,19 @@ input[type="radio"] {
 
 /* The dark bar is the tunnel: the oldest review in view goes under it. */
 .latest-window.moving {
+  position: relative;
   overflow: hidden;
   border-block: 10px solid var(--color-dark);
+}
+
+/* The next review comes in from the dark, so a half line at the bottom does not look broken. */
+.latest-window.moving::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 96px;
+  background: linear-gradient(transparent, var(--color-light));
+  pointer-events: none;
 }
 
 .latest-window.moving li:first-child {
