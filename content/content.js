@@ -358,7 +358,7 @@ async function runAutonomousLoop(currentCat) {
   // Check if paused
   const paused = await getFlag('qecAutoPaused');
   if (paused) {
-    showToast('Paused. Waiting to resume...', 'info', 5000);
+    showToast('Paused. Press Start to continue.', 'info', 5000);
     await waitWhilePaused();
     if (!(await getFlag('qecAutoMode'))) {
       stopAutoMode();
@@ -425,7 +425,7 @@ async function runAutonomousLoop(currentCat) {
     // Re-check mode and pause after the delay
     if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
     if (await getFlag('qecAutoPaused')) {
-      showToast('Paused.', 'info', 5000);
+      showToast('Paused. Press Start to continue.', 'info', 5000);
       await waitWhilePaused();
       if (!(await getFlag('qecAutoMode'))) { stopAutoMode(); return; }
       showToast('Resumed.', 'info');
