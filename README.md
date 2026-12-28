@@ -77,7 +77,7 @@ Both versions fill all three forms: course evaluation, teacher evaluation and on
 
 Open a form under **Your three forms** to change a question or a comment. A changed question turns yellow. All other questions keep your main answer.
 
-For one teacher or course, click **Add a teacher or course**. Type part of the name. Choose the answer, the questions or the comments that differ. Click **Save**.
+To rate one course or teacher differently, click **Add an exception**. Choose the form: Course, Teacher or Online class. Pick the name from your own list. Choose the answer, the questions or the comments that differ. Click **Save**. An exception applies to one form only. Sign in to the portal first, or the list is empty.
 
 ## Your data
 

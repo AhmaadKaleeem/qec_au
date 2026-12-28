@@ -70,6 +70,21 @@ test('a name matches a teacher or a course', () => {
   assert.strictEqual(Q.resolveAnswer(settings, other, 'p1', 0, ''), 'A');
 });
 
+test('a picked exception applies to one form and to the exact name', () => {
+  const course = 'F-26-Full Stack Web Development-576';
+  const settings = { exceptions: [{ form: 'p1', matchType: 'subject', matchValue: course, answer: 'C', comments: { q9: 'Mine.' } }] };
+  const on = (form, ...chosen) => ({ form, chosen, teacher: chosen.join(' '), subject: chosen.join(' ') });
+  assert.strictEqual(Q.resolveAnswer(settings, on('p1', course), 'p1', 0, ''), 'C');
+  assert.strictEqual(Q.resolveComment(settings, on('p1', course), 'q9'), 'Mine.');
+  assert.strictEqual(Q.resolveAnswer(settings, on('p1', `${course} Lab`), 'p1', 0, ''), 'A');
+  assert.strictEqual(Q.resolveAnswer(settings, on('p10', 'Mr. A', course), 'p10', 0, ''), 'A');
+});
+
+test('the short name drops the portal codes only', () => {
+  assert.strictEqual(Q.shortName('F-26-Operating Systems-570'), 'Operating Systems');
+  assert.strictEqual(Q.shortName('Mr. Ali'), 'Mr. Ali');
+});
+
 test('a default for one question applies, and a teacher exception beats it', () => {
   const settings = { globalDefault: 'A', questions: { p1: { 2: 'D' }, p10: { 1: 'D' } }, exceptions: [sara] };
   assert.strictEqual(Q.resolveAnswer(settings, other, 'p1', 1, ''), 'D');

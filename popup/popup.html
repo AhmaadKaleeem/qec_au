@@ -40,18 +40,29 @@
 
       <section class="group" aria-labelledby="exceptionsTitle">
         <div class="section-title">
-          <h2 id="exceptionsTitle">Rate a teacher differently</h2>
+          <h2 id="exceptionsTitle">Rate a course or teacher differently</h2>
           <span id="exceptionCount" class="hint" aria-hidden="true"></span>
         </div>
-        <p class="hint" id="emptyState">Everyone you do not add gets your answer.</p>
-        <ul class="exceptions" id="exceptionsList" aria-label="Teachers and courses rated differently"></ul>
+        <p class="hint" id="emptyState">All the others get your answer.</p>
+        <ul class="exceptions" id="exceptionsList" aria-label="Saved exceptions"></ul>
 
         <details id="exceptionEditor">
-          <summary id="editorSummary">Add a teacher or course</summary>
+          <summary id="editorSummary">Add an exception</summary>
           <form id="exceptionForm" class="exception-form" novalidate>
-            <label for="matchValue">Teacher or course name</label>
-            <input id="matchValue" placeholder="e.g. Linear Algebra, or a name">
-            <label for="overrideAnswer">Answer for them</label>
+            <div id="exceptionTarget">
+              <fieldset class="question">
+                <legend>Which form?</legend>
+                <div class="chips form-chips" id="formChoice">
+                  <label><input type="radio" name="exceptionForm" value="p1" checked>Course</label>
+                  <label><input type="radio" name="exceptionForm" value="p10">Teacher</label>
+                  <label><input type="radio" name="exceptionForm" value="p10a">Online class</label>
+                </div>
+              </fieldset>
+              <label for="matchValue" id="matchLabel">Course</label>
+              <select id="matchValue" aria-describedby="matchNote"></select>
+              <p class="hint" id="matchNote" role="status"></p>
+            </div>
+            <label for="overrideAnswer">Answer</label>
             <select id="overrideAnswer">
               <option value="">Same as everyone</option>
               <option value="A">A · Strongly agree</option>
@@ -59,7 +70,7 @@
               <option value="C">C · Disagree</option>
               <option value="D">D · Strongly disagree</option>
             </select>
-            <p class="hint form-note">Optional: change one question or comment for them.</p>
+            <p class="hint form-note">Optional: change one question or comment.</p>
             <div id="exceptionForms"></div>
             <div class="form-actions">
               <button class="button secondary" type="submit">Save</button>

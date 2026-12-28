@@ -7,11 +7,13 @@
 
 const QecSettings = (() => {
   const MAX_COMMENT_CHARS = 100;
+  const QEC_URL = 'https://portals.au.edu.pk/qec/';
 
   // The question texts are fallbacks. The extension reads the live text from each form.
   const FORMS = {
     p1: {
       label: 'Course Evaluation',
+      page: 'p1.aspx',
       boxes: ['q9', 'q10', 'q11'],
       questions: [
         'The syllabus clearly stated learning objectives, content, and grading criteria.',
@@ -26,6 +28,7 @@ const QecSettings = (() => {
     },
     p10: {
       label: 'Teacher Evaluation',
+      page: 'p10.aspx',
       boxes: ['q14', 'q15', 'q16'],
       questions: [
         'The instructor explained concepts clearly and in an organized manner.',
@@ -45,6 +48,7 @@ const QecSettings = (() => {
     },
     p10a: {
       label: 'Online Learning',
+      page: 'p10a_learning_online_form.aspx',
       boxes: ['online'],
       questions: [
         'The instructor uploaded course material and contents in advance, posted in the right place and linked supplementary materials.',
@@ -151,6 +155,20 @@ const QecSettings = (() => {
     return page.startsWith('p10a') ? 'p10a' : '';
   }
 
+  // The first dropdown of a form lists what the student still has to evaluate.
+  function dropdowns(page) {
+    return Array.from(page.querySelectorAll('select')).filter(select => !select.id.toLowerCase().includes('theme'));
+  }
+
+  function isEntry(option) {
+    return !!(option && option.value && !option.text.includes('Select') && !option.text.includes('---'));
+  }
+
+  // The portal writes "F-26-Operating Systems-570" for the course Operating Systems.
+  function shortName(name) {
+    return name.replace(/^[A-Z]+-\d+-(.+)-\d+$/, '$1');
+  }
+
   // Converts an exception that version 1.0 saved. A current exception passes through.
   function normalizeException(saved) {
     if (saved.overrideAnswer === undefined) {
@@ -179,6 +197,10 @@ const QecSettings = (() => {
     const matched = exceptions.map(normalizeException).reverse().filter((entry) => {
       if (entry.matchType === 'all') {
         return true;
+      }
+      // A student picked this one from the list of one form. Older ones have a typed name.
+      if (entry.form) {
+        return entry.form === names.form && names.chosen.includes(entry.matchValue);
       }
       const wanted = (entry.matchValue || '').trim().toLowerCase();
       const name = { teacher: names.teacher, subject: names.subject }[entry.matchType]
@@ -226,9 +248,13 @@ const QecSettings = (() => {
 
   return {
     MAX_COMMENT_CHARS,
+    QEC_URL,
     FORMS,
     COMMENT_BOXES,
     formOf,
+    dropdowns,
+    isEntry,
+    shortName,
     normalizeException,
     matchingExceptions,
     resolveAnswer,

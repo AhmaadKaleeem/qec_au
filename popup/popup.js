@@ -13,7 +13,10 @@
   const startAutonomousBtn  = document.getElementById('startAutonomousBtn');
   const pauseBtn            = document.getElementById('pauseBtn');
   const stopBtn             = document.getElementById('stopBtn');
-  const matchValueInput     = document.getElementById('matchValue');
+  const exceptionTarget     = document.getElementById('exceptionTarget');
+  const formChoice          = document.getElementById('formChoice');
+  const matchValueSelect    = document.getElementById('matchValue');
+  const matchNote           = document.getElementById('matchNote');
   const overrideAnswerSelect = document.getElementById('overrideAnswer');
   const exceptionsList      = document.getElementById('exceptionsList');
   const emptyState          = document.getElementById('emptyState');
@@ -23,7 +26,7 @@
   const editorSummary       = document.getElementById('editorSummary');
   const cancelEditButton    = document.getElementById('cancelEdit');
 
-  const { FORMS, COMMENT_BOXES, MAX_COMMENT_CHARS, normalizeException, defaultComment } = QecSettings;
+  const { FORMS, COMMENT_BOXES, MAX_COMMENT_CHARS, QEC_URL, normalizeException, defaultComment, dropdowns, isEntry, shortName } = QecSettings;
   const ANSWERS = ['A', 'B', 'C', 'D'];
   const SAVE_DELAY_MS = 300;
 
@@ -32,6 +35,7 @@
   let editingId = null;
   let saveTimer;
   let legacyComment = '';
+  let portalLists;
 
   let defaultForms;
   let exceptionForms;
@@ -82,9 +86,9 @@
       stopBtn.hidden = false;
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs.length > 0) {
-          chrome.tabs.update(tabs[0].id, { url: "https://portals.au.edu.pk/qec/p1.aspx" });
+          chrome.tabs.update(tabs[0].id, { url: QEC_URL + FORMS.p1.page });
         } else {
-          chrome.tabs.create({ url: "https://portals.au.edu.pk/qec/p1.aspx" });
+          chrome.tabs.create({ url: QEC_URL + FORMS.p1.page });
         }
       });
     });
@@ -138,7 +142,11 @@
     event.preventDefault();
     addException();
   });
-  matchValueInput.addEventListener('input', () => matchValueInput.removeAttribute('aria-invalid'));
+  matchValueSelect.addEventListener('change', () => matchValueSelect.removeAttribute('aria-invalid'));
+  formChoice.addEventListener('change', () => showList(''));
+  exceptionEditor.addEventListener('toggle', () => {
+    if (exceptionEditor.open && !exceptionTarget.hidden) showList(matchValueSelect.value);
+  });
   cancelEditButton.addEventListener('click', () => {
     resetEditor();
     exceptionEditor.open = false;
@@ -279,7 +287,7 @@
         const chosen = {};
         for (const [form, rows] of Object.entries(questionRows)) {
           rows.forEach((row, i) => {
-            if (row.get()) {
+            if (row.get() && !row.element.parentElement.hidden) {
               (chosen[form] ??= {})[i + 1] = row.get();
             }
           });
@@ -296,7 +304,7 @@
       getComments() {
         const written = {};
         for (const [box, field] of Object.entries(comments)) {
-          if (field.get()) {
+          if (field.get() && !field.element.parentElement.hidden) {
             written[box] = field.get();
           }
         }
@@ -309,6 +317,12 @@
       },
       close() {
         container.querySelectorAll('details').forEach(details => { details.open = false; });
+      },
+      // Without a form, all three sections show.
+      showOnly(form) {
+        Array.from(container.children).forEach((details, i) => {
+          details.hidden = !!form && Object.keys(FORMS)[i] !== form;
+        });
       }
     };
   }
@@ -397,41 +411,90 @@
     };
   }
 
+  async function readList({ page }) {
+    const response = await fetch(QEC_URL + page, { credentials: 'include' });
+    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+    return Array.from(dropdowns(html)[0]?.options ?? []).filter(isEntry);
+  }
+
+  /**
+   * Fill the dropdown with the student's own courses or teachers of the chosen form.
+   */
+  async function showList(chosen) {
+    const form = formChoice.querySelector(':checked').value;
+    const kind = form === 'p10' ? 'teacher' : 'course';
+    exceptionForms.showOnly(form);
+    document.getElementById('matchLabel').textContent = kind === 'teacher' ? 'Teacher' : 'Course';
+    matchValueSelect.removeAttribute('aria-invalid');
+    matchNote.textContent = 'Reading your list from the portal.';
+    const names = new Map([['', `Choose a ${kind}`]]);
+    const fill = () => {
+      // The portal no longer lists a form that the student sent.
+      if (!names.has(chosen)) names.set(chosen, shortName(chosen));
+      matchValueSelect.replaceChildren(...Array.from(names, ([value, text]) => new Option(text, value, false, value === chosen)));
+    };
+    fill();
+
+    portalLists ??= Object.fromEntries(Object.entries(FORMS).map(([key, layout]) => [key, readList(layout).catch(() => [])]));
+    const [list, teachers] = await Promise.all([portalLists[form], portalLists.p10]);
+    if (form !== formChoice.querySelector(':checked').value) return;
+    for (const { text } of list) {
+      // The teacher form keeps the course as the value of each teacher.
+      const teacher = kind === 'course' && teachers.find(option => option.value === text)?.text;
+      names.set(text, shortName(text) + (teacher ? ` · ${teacher}` : ''));
+    }
+    fill();
+    matchNote.textContent = list.length ? '' : `No ${kind}s found. Sign in to the portal first. Forms you already sent are not listed.`;
+    if (!list.length) portalLists = undefined;
+  }
+
   function resetEditor() {
     editingId = null;
     document.getElementById('exceptionForm').reset();
+    exceptionTarget.hidden = false;
     exceptionForms.setQuestions({});
     exceptionForms.setComments({});
     exceptionForms.close();
-    editorSummary.textContent = 'Add a teacher or course';
+    editorSummary.textContent = 'Add an exception';
     cancelEditButton.hidden = true;
   }
 
   function editException(entry) {
     resetEditor();
     editingId = entry.id;
-    matchValueInput.value = entry.matchValue;
+    // An older exception has a typed name for all three forms, so there is no list to pick from.
+    exceptionTarget.hidden = !entry.form;
+    if (entry.form) {
+      formChoice.querySelector(`[value=${entry.form}]`).checked = true;
+      showList(entry.matchValue);
+    } else {
+      exceptionForms.showOnly();
+    }
     overrideAnswerSelect.value = entry.answer || '';
     exceptionForms.setQuestions(entry.questions);
     const written = Object.keys(COMMENT_BOXES).map(box => [box, entry.comments?.[box] ?? entry.comments?.all]);
     exceptionForms.setComments(Object.fromEntries(written));
-    editorSummary.textContent = `Edit ${entry.matchValue}`;
+    editorSummary.textContent = `Edit ${shortName(entry.matchValue)}`;
     cancelEditButton.hidden = false;
     exceptionEditor.open = true;
-    matchValueInput.focus();
+    (entry.form ? matchValueSelect : overrideAnswerSelect).focus();
   }
 
   /**
-   * Save the editor as an exception. One teacher or course keeps one entry.
+   * Save the editor as an exception. One teacher or course keeps one entry per form.
    */
   function addException() {
-    const matchValue = matchValueInput.value.trim();
+    const form = formChoice.querySelector(':checked').value;
+    const older = exceptions.find(entry => entry.id === editingId && !entry.form);
+    const target = older
+      ? { matchType: older.matchType, matchValue: older.matchValue }
+      : { form, matchType: form === 'p10' ? 'teacher' : 'subject', matchValue: matchValueSelect.value };
     const answer = overrideAnswerSelect.value;
 
-    if (!matchValue) {
-      matchValueInput.setAttribute('aria-invalid', 'true');
-      matchValueInput.focus();
-      flashStatus('Enter a teacher or course name.', true);
+    if (!target.matchValue) {
+      matchValueSelect.setAttribute('aria-invalid', 'true');
+      matchValueSelect.focus();
+      flashStatus(`Choose a ${form === 'p10' ? 'teacher' : 'course'} first.`, true);
       return;
     }
 
@@ -444,16 +507,10 @@
     }
 
     const isSameTarget = entry => entry.id === editingId
-      || (entry.matchType !== 'all' && entry.matchValue.toLowerCase() === matchValue.toLowerCase());
-    const previous = exceptions.find(isSameTarget);
-    // Version 1.0 allowed rules for any form. The editor keeps the ones it does not show.
-    if (previous?.questions?.['*'] && previous.id !== editingId) {
-      questions['*'] = previous.questions['*'];
-    }
+      || (!older && entry.form === form && entry.matchValue === target.matchValue);
     const entry = {
-      id: previous?.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      matchType: 'any',
-      matchValue,
+      id: exceptions.find(isSameTarget)?.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      ...target,
       answer,
       questions,
       comments
@@ -496,7 +553,7 @@
       const title = document.createElement('strong');
       const meta = document.createElement('p');
       meta.className = 'hint';
-      title.textContent = exception.matchValue || exception.questionText || 'Every form';
+      title.textContent = shortName(exception.matchValue) || exception.questionText || 'Every form';
       name.append(title);
       meta.textContent = describeException(exception);
       details.append(name, meta);
@@ -523,7 +580,7 @@
   }
 
   function describeException(exception) {
-    const parts = [];
+    const parts = exception.form ? [FORMS[exception.form].label] : [];
     if (exception.answer) {
       parts.push(getAnswerLabel(exception.answer));
     }

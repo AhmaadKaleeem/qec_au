@@ -6,11 +6,7 @@
    via window.postMessage.
    ============================================================ */
 
-const AUTO_URLS = [
-  "https://portals.au.edu.pk/qec/p1.aspx",
-  "https://portals.au.edu.pk/qec/p10.aspx",
-  "https://portals.au.edu.pk/qec/p10a_learning_online_form.aspx"
-];
+const AUTO_URLS = Object.values(QecSettings.FORMS).map(({ page }) => QecSettings.QEC_URL + page);
 
 const MAX_REDIRECTS = 2;
 const STOP_TOAST_MS = 15000;
@@ -195,27 +191,26 @@ async function postReview(form, runCode) {
 
 // The portal names the course and teacher in the dropdowns and in "label | value" cells.
 function detectNames() {
-  const chosen = dropdowns()
-    .filter(isChosen)
-    .map(select => `${select.options[select.selectedIndex].text} ${select.value}`)
-    .join(' ');
+  const options = dropdowns().filter(isChosen).map(select => select.options[select.selectedIndex]);
+  const chosen = options.map(option => `${option.text} ${option.value}`).join(' ');
   const cellValue = (label) => Array.from(document.querySelectorAll('td, th'))
     .filter(cell => label.test(cell.textContent.trim()))
     .map(cell => cell.nextElementSibling?.textContent.trim() ?? '')
     .join(' ');
   return {
+    form: QecSettings.formOf(window.location.href),
+    chosen: options.map(option => option.text),
     teacher: `${chosen} ${cellValue(/^teacher name\s*:?$/i)}`,
     subject: `${chosen} ${cellValue(/^course (no|code|title)\s*:?$/i)}`
   };
 }
 
 function dropdowns() {
-  return Array.from(document.querySelectorAll('select')).filter(select => !select.id.toLowerCase().includes('theme'));
+  return QecSettings.dropdowns(document);
 }
 
 function isChosen(select) {
-  const option = select.options[select.selectedIndex];
-  return !!(option && option.value && !option.text.includes('Select') && !option.text.includes('---'));
+  return QecSettings.isEntry(select.options[select.selectedIndex]);
 }
 
 function discoverQuestions() {
@@ -299,13 +294,13 @@ async function executeFillPass() {
   });
 
   const names = detectNames();
-  const form = QecSettings.formOf(window.location.href);
+  const { form } = names;
   const questions = discoverQuestions();
   if (questions.length === 0) return 0;
   rememberQuestions(form, questions);
 
   const own = QecSettings.matchingExceptions(settings.exceptions, names).find(e => e.matchType !== 'all');
-  if (own) showToast(`Using your exception for ${own.matchValue}.`, 'info', 5000);
+  if (own) showToast(`Using your exception for ${QecSettings.shortName(own.matchValue)}.`, 'info', 5000);
 
   let filled = 0;
   for (const q of questions) {
@@ -574,9 +569,5 @@ function findSubmitButton() {
 }
 
 function findNextValidOption(sel) {
-  for (let i = 0; i < sel.options.length; i++) {
-    const o = sel.options[i];
-    if (o.value && !o.text.includes('Select') && !o.text.includes('---')) return i;
-  }
-  return -1;
+  return Array.from(sel.options).findIndex(QecSettings.isEntry);
 }

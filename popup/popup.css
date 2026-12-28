@@ -220,6 +220,7 @@ summary:hover, details[open] summary { text-decoration: underline; text-underlin
 .question { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
 .question legend { padding: 0; margin-bottom: 6px; font-size: 13px; }
 .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.form-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .chips label {
   position: relative;
   display: grid;
