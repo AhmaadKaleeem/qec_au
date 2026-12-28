@@ -605,6 +605,7 @@ kbd {
   display: none;
 }
 
+/* The empty line keeps its height, so the page does not move when the numbers come. */
 /* Nishan stands beside the button and points at it. */
 .button-spot {
   position: relative;
@@ -788,6 +789,36 @@ video {
 
 .choices p {
   margin-top: 14px;
+}
+
+.changes {
+  padding: 0;
+  list-style: none;
+}
+
+/* The quotes and names line up across the three columns. */
+.changes li {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  gap: 0;
+  align-content: start;
+  padding-top: 20px;
+  border-top: 2px solid;
+  overflow-wrap: anywhere;
+}
+
+.changes blockquote {
+  font-size: clamp(19px, 1.5vw, 27px);
+  line-height: 1.25;
+}
+
+.changes .author {
+  justify-content: space-between;
+}
+
+.changes + .link-row {
+  margin-top: 40px;
 }
 
 .review-strip {
@@ -1146,7 +1177,8 @@ input[type="radio"] {
 }
 
 .tone-main h2 + .lead,
-.tone-light h2 + .lead {
+.tone-light h2 + .lead,
+.changes-lead {
   max-width: 28em;
   margin-top: 28px;
 }
@@ -1339,9 +1371,12 @@ details[open] summary {
   color: var(--subheading);
 }
 
+details :is(p, li) {
+  font-weight: 500;
+}
+
 details p {
   padding-bottom: 20px;
-  font-weight: 500;
 }
 
 form .button {
