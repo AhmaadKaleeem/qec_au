@@ -191,6 +191,55 @@ h3,
   text-decoration: none;
 }
 
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding-right: 16px;
+  color: var(--color-cream);
+  background: var(--color-ink);
+  isolation: isolate;
+  font-size: min(15px, 4vw);
+  font-weight: 600;
+  line-height: 16px;
+}
+
+/* The black background of the photo takes the color of the card, and the right side fades out. */
+.signature img {
+  flex: none;
+  align-self: stretch;
+  width: min(92px, 23vw);
+  height: 86px;
+  object-fit: cover;
+  mix-blend-mode: lighten;
+  mask-image: linear-gradient(to right, #000 68%, transparent);
+}
+
+.signature a {
+  display: block;
+  width: fit-content;
+}
+
+.signature .name {
+  color: var(--color-main);
+  font: 400 min(22px, 5.6vw)/25px var(--font-display);
+  text-decoration: none;
+}
+
+.signature .name:hover {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+.signature .help {
+  color: var(--color-highlight);
+  font-weight: 800;
+  line-height: 18px;
+  text-decoration: underline 2px;
+  text-underline-offset: 2px;
+}
+
 .header a:hover {
   text-decoration: underline;
 }
@@ -613,7 +662,6 @@ kbd {
   display: none;
 }
 
-/* The empty line keeps its height, so the page does not move when the numbers come. */
 .steps {
   margin: clamp(28px, 4vw, 64px) 0 0;
   padding: 0;
@@ -1352,6 +1400,10 @@ footer .page-width {
   .on-phone,
   .guide:not([hidden]) + .panel {
     display: block;
+  }
+
+  .signature {
+    margin-top: 16px;
   }
 }
 
