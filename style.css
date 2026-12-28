@@ -195,6 +195,17 @@ h3,
   text-decoration: underline;
 }
 
+.site-owner {
+  gap: 12px;
+  font: clamp(17px, 2.2vw, 21px)/1.15 var(--font-display);
+}
+
+.site-owner img {
+  flex: none;
+  border: 2px solid;
+  border-radius: 50%;
+}
+
 .header nav:first-of-type {
   margin-left: auto;
 }
