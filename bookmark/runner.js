@@ -2,23 +2,20 @@
    QEC Auto-Filler — Bookmark Runner
    ============================================================
    build.mjs puts this file and the extension's own popup and
-   content scripts into one javascript: link. The runner gives
+   content scripts into one javascript: link. launcher.js
+   unpacks and starts this file on a form page. The runner gives
    those scripts the chrome.* calls that they need.
    The build defines SETTINGS_JS, POPUP_HTML, CONTENT_JS, INJECT_JS, CONTENT_CSS, LOGO, pageScale.
    ============================================================ */
 
 const PORTAL_ORIGIN = 'https://portals.au.edu.pk';
-const START_URL = `${PORTAL_ORIGIN}/qec/p1.aspx`;
 const SERVER = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1';
 const STORE_KEY = 'qecAutoFiller';
 const LOAD_TIMEOUT_MS = 60000;
 const NARROW_PX = 840;
 const POPUP_PX = 560;
 
-// Other portal pages, such as the student home page, have no evaluation form.
-if (location.origin !== PORTAL_ORIGIN || !location.pathname.toLowerCase().startsWith('/qec/')) {
-  location.href = START_URL;
-} else if (window.qecBookmark) {
+if (window.qecBookmark) {
   window.qecBookmark.show();
 } else {
   startBookmark();

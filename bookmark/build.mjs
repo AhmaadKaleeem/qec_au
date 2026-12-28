@@ -3,6 +3,7 @@
 import { exec } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { deflateRawSync } from 'node:zlib';
 
 const root = path.resolve(import.meta.dirname, '..');
 const outDir = path.join(root, 'dist/bookmark');
@@ -63,11 +64,10 @@ async function buildLink() {
   // A bookmark has no files, so the logo goes in as data.
   const logo = `data:image/webp;base64,${readFileSync(path.join(root, 'bookmark/logo.webp'), 'base64')}`;
   const parts = { LOGO: logo, SETTINGS_JS: settingsJs, POPUP_HTML: popupHtml, CONTENT_JS: contentJs, INJECT_JS: `${injectJs}\n`, CONTENT_CSS: contentCss };
-  // The link writes each " as %22, so the texts have ~ for " and " for ~. The link changes them back.
-  const swapQuotes = text => text.replace(/["~]/g, mark => (mark === '~' ? '"' : '~'));
-  const constants = Object.entries(parts).map(([name, text]) => `const ${name} = swapQuotes(${JSON.stringify(swapQuotes(text))});`).join('\n');
-  const code = await minify(`(() => { const swapQuotes = ${swapQuotes};\n${constants}\n${replaceOnce(read('bookmark/page-scale.js'), 'export function', 'function')}\n${read('bookmark/runner.js')} })();`);
-  const link = `javascript:${code.replace(/[%#"\t\r\n]/g, encodeURIComponent)}`;
+  const constants = Object.entries(parts).map(([name, text]) => `const ${name} = ${JSON.stringify(text)};`).join('\n');
+  const code = await minify(`(() => { ${constants}\n${replaceOnce(read('bookmark/page-scale.js'), 'export function', 'function')}\n${read('bookmark/runner.js')} })();`);
+  const launcher = await minify(replaceOnce(read('bookmark/launcher.js'), 'atob(PACKED)', `atob('${deflateRawSync(code, { level: 9 }).toString('base64')}')`));
+  const link = `javascript:${launcher.replace(/[%#"\t\r\n]/g, encodeURIComponent)}`;
   if (link.length > MAX_LINK_CHARS) {
     throw new Error(`The link has ${link.length} characters. The limit is ${MAX_LINK_CHARS}.`);
   }
