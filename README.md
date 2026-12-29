@@ -23,7 +23,7 @@ Use one version, not both. You need a laptop or PC. Neither version works on a p
 ### Use it
 
 1. On your laptop, open [qec.ahmadkaleem.tech](https://qec.ahmadkaleem.tech/).
-2. Drag the blue **QEC Auto Filler** button to your bookmarks bar. If you do not see the bar, press `Ctrl` + `Shift` + `B`. In Opera and Opera GX, press `Alt` + `P`, search for “bookmarks bar” and turn on **Show bookmarks bar**.
+2. Drag the coral **QEC Auto Filler** button to your bookmarks bar. If you do not see the bar, press `Ctrl` + `Shift` + `B`. In Opera and Opera GX, press `Alt` + `P`, search for “bookmarks bar” and turn on **Show bookmarks bar**.
 3. Click the bookmark. It opens the sign-in page of the portal.
 4. Sign in with your university account.
 5. Click the bookmark again. The panel opens on the student home page and on the QEC page.
@@ -82,7 +82,7 @@ Choose how to fill them:
 
 ### Change some answers
 
-Open **Edit remarks and individual ratings** and choose a form to change a question or a comment. A changed question turns yellow. All other questions keep your main answer.
+Open **Edit remarks and individual ratings** and choose a form to change a question or a comment. A changed question turns coral. All other questions keep your main answer.
 
 To rate one course or teacher differently, click **Add an exception for a course or teacher**. Choose the form: Course, Teacher or Online class. Pick the name from your own list, or click **Enter manually** and type it. Choose the answer, the questions or the comments that differ. Click **Save exception**. An exception applies to one form only. Sign in to the portal first, or the list is empty.
 

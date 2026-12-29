@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fill Air University QEC forms | QEC Auto-Filler</title>
   <meta name="description" content="A free button for your browser that fills Air University QEC forms with the answers you choose. Save it once, then click it on the portal.">
-  <meta name="theme-color" content="#cf9987">
+  <meta name="theme-color" content="#3b3129">
   <link rel="canonical" href="https://qec.ahmadkaleem.tech/">
   <meta name="author" content="Ahmad Kaleem Bhatti">
   <meta property="og:type" content="website">
@@ -24,6 +24,7 @@
   <script type="application/ld+json">{{STRUCTURED_DATA}}</script>
 </head>
 <body>
+  <div class="glow" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="header">
     <div class="page-width">
@@ -46,6 +47,8 @@
 
   <main id="main">
     <section class="hero tone-main" aria-labelledby="title">
+      <div class="blob a" aria-hidden="true"></div>
+      <div class="blob b" aria-hidden="true"></div>
       <div class="page-width">
         <h1 id="title"><span>QEC</span> <span>Auto-Filler</span></h1>
         <div class="hero-foot">
@@ -57,9 +60,9 @@
                 <svg class="nishan" id="nishan" viewBox="-130 -262 240 266" aria-hidden="true"></svg>
               </div>
               <div class="hints">
-                <p id="dragHint" role="status">Hold this button and drag it to the bookmarks bar, under the web address.</p>
-                <p id="barHint">Can’t see the bar? Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd></p>
-                <button type="button" class="guide-open" id="openGuide">First time? Show me step by step</button>
+                <p id="dragHint" role="status"><b>Drag this button to your bookmarks bar.</b> It is the strip under the web address.</p>
+                <p id="barHint">Can’t see the bar? <span class="keys">Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd></span></p>
+                <button type="button" class="guide-open" id="openGuide">Show me step by step</button>
               </div>
             </div>
             <div class="on-phone">
@@ -87,8 +90,8 @@
               </div>
               <div data-step="drag" hidden>
                 <p>Step 2 of 4</p>
-                <h2 tabindex="-1">Drag the big blue button onto the strip</h2>
-                <p>Hold the big blue button outside this window. Move it up to your strip, then let go.</p>
+                <h2 tabindex="-1">Drag the big coral button onto the strip</h2>
+                <p>Hold the big coral button outside this window. Move it up to your strip, then let go.</p>
                 <button type="button" class="button" data-go="check">I did it</button>
                 <button type="button" class="button button-line" data-go="find">Back</button>
               </div>
@@ -130,7 +133,7 @@
       </div>
     </section>
 
-    <section class="review-strip tone-dark" id="reviewStrip" aria-labelledby="stripTitle">
+    <section class="review-strip tone-black" id="reviewStrip" aria-labelledby="stripTitle">
       <div class="page-width">
         <div class="strip-head">
           <div>
@@ -171,7 +174,7 @@
       </div>
     </section>
 
-    <section class="tone-light" id="steps" aria-labelledby="stepsTitle">
+    <section class="tone-purple" id="steps" aria-labelledby="stepsTitle">
       <div class="page-width">
         <div class="steps-head">
           <div>
@@ -193,7 +196,7 @@
         <ol class="steps">
           <li>
             <h3>Save the button</h3>
-            <p>Press and hold the blue button at the top of this page. Drag it to the strip under the web address, then let go. The button now stays there, so you do this once.</p>
+            <p>Press and hold the coral button at the top of this page. Drag it to the strip under the web address, then let go. The button now stays there, so you do this once.</p>
           </li>
           <li>
             <h3>Click it on the portal</h3>
@@ -204,79 +207,6 @@
             <p>A is strongly agree and D is strongly disagree. Your choice applies to every question, and the comments are already written. Change any question, comment or teacher you want, then press a fill button in the panel.</p>
           </li>
         </ol>
-      </div>
-    </section>
-
-    <section class="tone-dark" aria-labelledby="demoTitle">
-      <div class="page-width">
-        <h2 id="demoTitle">Watch how it works</h2>
-        <video src="demo.mp4" poster="demo.webp" width="1280" height="720" controls playsinline preload="none" aria-label="How it works, in 32 seconds. Drag the button to the bookmarks bar. Click it to open the portal, log in and open the QEC form from the menu on the left. Click the bookmark again and pick your answer. Change the answer for one course. Fill one form, or fill and submit all forms."></video>
-      </div>
-    </section>
-
-    <section class="maker tone-accent" id="maker" aria-labelledby="makerTitle">
-      <div class="maker-photo" id="makerPhoto">
-        <img src="ahmad.webp" width="1184" height="1857" loading="lazy" alt="Ahmad Kaleem Bhatti, who made QEC Auto-Filler">
-        <div class="maker-answers" aria-hidden="true"><span>A</span><span>A</span><span>A</span><span>A</span><span>A</span></div>
-      </div>
-      <div class="maker-text">
-        <h2 id="makerTitle">Built by a student who’d rather sleep</h2>
-        <p class="lead">I’m Ahmad Kaleem Bhatti, a BSCS student at Air University. You need every QEC evaluation form done before you get your roll number slip. That’s about 30 minutes of clicking. <strong>I was too lazy for that</strong>, so I built this during finals week.</p>
-        <div class="link-row">
-          <a class="text-link" href="https://www.ahmadkaleem.tech/case/qec-auto-filler">Read how I built it</a>
-          <a class="text-link" href="https://www.linkedin.com/in/ahmadkaleembhatti/" target="_blank" rel="noopener">LinkedIn</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="tone-main" aria-labelledby="buttonsTitle">
-      <div class="page-width">
-        <h2 id="buttonsTitle">Choose how to submit your forms</h2>
-        <div class="choices">
-          <div>
-            <h3>Review each</h3>
-            <p>Check each form and change your remarks for that teacher. Press <b>Send and continue</b> when you’re ready.</p>
-          </div>
-          <div>
-            <h3>One form</h3>
-            <p>Choose a course or teacher on the portal. The tool fills just that form. You submit it yourself.</p>
-          </div>
-          <div>
-            <h3>Auto-send all</h3>
-            <p>Fills and submits every remaining form automatically. Check your ratings and remarks before you start.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="tone-dark" id="changes" aria-labelledby="changesTitle">
-      <div class="page-width">
-        <h2 id="changesTitle">Reviews that changed the tool</h2>
-        <p class="lead changes-lead">Three reviews from December 2026, and what QEC Auto-Filler does now.</p>
-        <ul class="choices changes">
-          <li data-finished>
-            <h3>You can move the panel</h3>
-            <blockquote><p>“It was perfect, to be honest, A MUST TRY! A few suggestions: UI Of bookmark could be improved and it should be dragable on screen instead of just being hide, UI must also remain consistent if end user zoom in or out his screen. rest everything is exceptional. GOOD EFFORT, CHAMP!”</p></blockquote>
-            <p class="author"><span class="person"><span class="name">Muhammad Bilal</span>National Cyber Security Academy (NCSA)</span><time datetime="2026-12-29">29 December 2026</time></p>
-            <p>Drag the panel anywhere on the screen. It keeps its size when you zoom the page.</p>
-          </li>
-          <li data-finished>
-            <h3>It waits at each form</h3>
-            <blockquote><p>“perfect altho i wud want it to stop at the start of another subject since i want a different remarks about another teacher”</p></blockquote>
-            <p class="author"><span class="person"><span class="name">Vmer</span>National Cyber Security Academy (NCSA)</span><time datetime="2026-12-29">29 December 2026</time></p>
-            <p><b>Review each</b> stops before it sends a form. Change the remarks for that teacher, then continue.</p>
-          </li>
-          <li>
-            <h3>You keep control of the answers</h3>
-            <blockquote><p>“I haven't used it, but the time-saving appeal is clear. The catch: canned ratings make feedback far less useful to teachers. If you use one, pick one that lets you submit manually, check every answer, and write honest comments where it matters.”</p></blockquote>
-            <p class="author"><span class="person"><span class="name">Umaima Abdulwahab</span>Department of Mathematics</span><time datetime="2026-12-28">28 December 2026</time></p>
-            <p>Rate one course or teacher differently and write your own comments. With <b>One form</b>, you submit it yourself.</p>
-          </li>
-        </ul>
-        <div class="link-row">
-          <a class="text-link" href="https://www.ahmadkaleem.tech/case/qec-auto-filler">Read the case study</a>
-          <a class="text-link" href="https://github.com/AhmaadKaleeem/qec_au" target="_blank" rel="noopener">See the code on GitHub</a>
-        </div>
       </div>
     </section>
 
@@ -347,7 +277,80 @@
       </div>
     </section>
 
-    <section class="tone-main" id="extension" aria-labelledby="extensionTitle">
+    <section class="tone-dark" id="changes" aria-labelledby="changesTitle">
+      <div class="page-width">
+        <h2 id="changesTitle">Reviews that changed the tool</h2>
+        <p class="lead changes-lead">Three reviews from December 2026, and what QEC Auto-Filler does now.</p>
+        <ul class="choices changes">
+          <li data-finished>
+            <h3>You can move the panel</h3>
+            <blockquote><p>“It was perfect, to be honest, A MUST TRY! A few suggestions: UI Of bookmark could be improved and it should be dragable on screen instead of just being hide, UI must also remain consistent if end user zoom in or out his screen. rest everything is exceptional. GOOD EFFORT, CHAMP!”</p></blockquote>
+            <p class="author"><span class="person"><span class="name">Muhammad Bilal</span>National Cyber Security Academy (NCSA)</span><time datetime="2026-12-29">29 December 2026</time></p>
+            <p>Drag the panel anywhere on the screen. It keeps its size when you zoom the page.</p>
+          </li>
+          <li data-finished>
+            <h3>It waits at each form</h3>
+            <blockquote><p>“perfect altho i wud want it to stop at the start of another subject since i want a different remarks about another teacher”</p></blockquote>
+            <p class="author"><span class="person"><span class="name">Vmer</span>National Cyber Security Academy (NCSA)</span><time datetime="2026-12-29">29 December 2026</time></p>
+            <p><b>Review each</b> stops before it sends a form. Change the remarks for that teacher, then continue.</p>
+          </li>
+          <li>
+            <h3>You keep control of the answers</h3>
+            <blockquote><p>“I haven't used it, but the time-saving appeal is clear. The catch: canned ratings make feedback far less useful to teachers. If you use one, pick one that lets you submit manually, check every answer, and write honest comments where it matters.”</p></blockquote>
+            <p class="author"><span class="person"><span class="name">Umaima Abdulwahab</span>Department of Mathematics</span><time datetime="2026-12-28">28 December 2026</time></p>
+            <p>Rate one course or teacher differently and write your own comments. With <b>One form</b>, you submit it yourself.</p>
+          </li>
+        </ul>
+        <div class="link-row">
+          <a class="text-link" href="https://www.ahmadkaleem.tech/case/qec-auto-filler">Read the case study</a>
+          <a class="text-link" href="https://github.com/AhmaadKaleeem/qec_au" target="_blank" rel="noopener">See the code on GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tone-black" aria-labelledby="demoTitle">
+      <div class="page-width">
+        <h2 id="demoTitle">Watch how it works</h2>
+        <video src="demo.mp4" poster="demo.webp" width="1280" height="720" controls playsinline preload="none" aria-label="How it works, in 32 seconds. Drag the button to the bookmarks bar. Click it to open the portal, log in and open the QEC form from the menu on the left. Click the bookmark again and pick your answer. Change the answer for one course. Fill one form, or fill and submit all forms."></video>
+      </div>
+    </section>
+
+    <section class="maker tone-accent" id="maker" aria-labelledby="makerTitle">
+      <div class="maker-photo" id="makerPhoto">
+        <img src="ahmad.webp" width="1184" height="1857" loading="lazy" alt="Ahmad Kaleem Bhatti, who made QEC Auto-Filler">
+        <div class="maker-answers" aria-hidden="true"><span>A</span><span>A</span><span>A</span><span>A</span><span>A</span></div>
+      </div>
+      <div class="maker-text">
+        <h2 id="makerTitle">Built by a student who’d rather sleep</h2>
+        <p class="lead">I’m Ahmad Kaleem Bhatti, a BSCS student at Air University. You need every QEC evaluation form done before you get your roll number slip. That’s about 30 minutes of clicking. <strong>I was too lazy for that</strong>, so I built this during finals week.</p>
+        <div class="link-row">
+          <a class="text-link" href="https://www.ahmadkaleem.tech/case/qec-auto-filler">Read how I built it</a>
+          <a class="text-link" href="https://www.linkedin.com/in/ahmadkaleembhatti/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tone-main" aria-labelledby="buttonsTitle">
+      <div class="page-width">
+        <h2 id="buttonsTitle">Choose how to submit your forms</h2>
+        <div class="choices">
+          <div>
+            <h3>Review each</h3>
+            <p>Check each form and change your remarks for that teacher. Press <b>Send and continue</b> when you’re ready.</p>
+          </div>
+          <div>
+            <h3>One form</h3>
+            <p>Choose a course or teacher on the portal. The tool fills just that form. You submit it yourself.</p>
+          </div>
+          <div>
+            <h3>Auto-send all</h3>
+            <p>Fills and submits every remaining form automatically. Check your ratings and remarks before you start.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tone-light" id="extension" aria-labelledby="extensionTitle">
       <div class="page-width">
         <h2 id="extensionTitle">There is an extension too</h2>
         <p class="lead">If you saved the button above, skip this part. The extension does the same job, but it takes more steps to set up. Use only one of them.</p>
@@ -358,7 +361,7 @@
       </div>
     </section>
 
-    <section class="tone-dark" id="faq" aria-labelledby="faqTitle">
+    <section class="tone-black" id="faq" aria-labelledby="faqTitle">
       <div class="page-width">
         <h2 id="faqTitle">Questions</h2>
         <div class="faq">
@@ -442,6 +445,7 @@
   <script src="reviews.js" type="module"></script>
   <script src="maker.js" type="module"></script>
   <script src="mascot.js" type="module"></script>
+  <script src="metal.js" type="module"></script>
   <script src="visits.js" type="module"></script>
   <script>
     const bookmark = document.getElementById('bookmark');

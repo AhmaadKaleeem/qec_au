@@ -154,24 +154,24 @@ function startBookmark() {
     :host { all: initial; }
     .run { position: fixed; inset: 0; z-index: 2147483000; width: 100%; height: 100%; border: 0; background: #fff; }
     .panel { position: fixed; top: 0; left: 0; z-index: 2147483001; width: 408px; transform-origin: 0 0;
-      overflow: hidden; border: 1px solid #7f6ea8; border-radius: 10px; background: #07050b; color: #f5f1ff;
-      box-shadow: 0 8px 28px rgb(7 5 11 / 40%); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+      overflow: hidden; border: 1px solid #9a8469; border-radius: 10px; background: #18120e; color: #f7f1e8;
+      box-shadow: 0 8px 28px rgb(24 18 14 / 40%); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
     .panel:has(.popup[hidden]) { width: auto; max-width: 408px; }
     .bar:has(.pause:not([hidden])) button { padding-inline: 6px; }
     @media (max-width: 400px) {
       .bar:has(.pause:not([hidden])) b { display: none; }
     }
-    .bar { display: flex; align-items: center; padding: 4px 8px 4px 14px; cursor: grab; touch-action: none; user-select: none; }
+    .bar { display: flex; align-items: center; padding: 4px 8px 4px 14px; background: linear-gradient(135deg, #3b3129, #5c4d40 45%, #2b231d 75%, #4a3d32); cursor: grab; touch-action: none; user-select: none; }
     .bar:active { cursor: grabbing; }
-    .bar::before { content: ""; width: 10px; height: 18px; background: radial-gradient(#7f6ea8 1.5px, #0000 2px) 0 0 / 5px 6px; }
+    .bar::before { content: ""; width: 10px; height: 18px; background: radial-gradient(#9a8469 1.5px, #0000 2px) 0 0 / 5px 6px; }
     .bar svg { flex: none; width: 40px; height: 44px; margin: 0 7px; }
     .bar:has(.pause:not([hidden])) b { font-size: 16px; }
     .bar b { flex: 1; padding-right: 8px; font: 600 20px/1 Georgia, serif; letter-spacing: -.02em; white-space: nowrap; }
-    button { min-height: 44px; padding: 0 9px; border: 0; background: none; color: #ddccff; font: inherit; font-weight: 600; cursor: pointer; }
+    button { min-height: 44px; padding: 0 9px; border: 0; background: none; color: #f5e4cc; font: inherit; font-weight: 600; cursor: pointer; }
     button:hover { text-decoration: underline; }
-    button:focus-visible { outline: 2px solid #c3a6ff; outline-offset: -4px; }
-    .message { margin: 0; padding: 10px 14px; background: #1a1427; color: #ff9c93; }
-    .popup { display: block; width: 100%; border: 0; border-top: 1px solid #33294a; background: #0d0a14; }
+    button:focus-visible { outline: 2px solid #e8d2b4; outline-offset: -4px; }
+    .message { margin: 0; padding: 10px 14px; background: #33291f; color: #ffb8ad; }
+    .popup { display: block; width: 100%; border: 0; border-top: 1px solid #4a3d32; background: #211a15; }
     [hidden] { display: none !important; }
   </style>
   <section class="panel" aria-label="QEC Auto Filler">

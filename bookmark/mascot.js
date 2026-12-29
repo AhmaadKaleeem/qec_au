@@ -48,12 +48,12 @@ function setUpBesideButton() {
     }
     const shake = [-3, 3, -2.6, 2.4, -1.8, 1.4, -.8].map((turn, i) => ({
       transform: `translateX(${-turn}px) rotate(${turn}deg)`,
-      boxShadow: `0 0 0 ${2 * i + 2}px rgb(255 194 75 / ${1 - i / 6})`,
+      boxShadow: `0 0 0 ${2 * i + 2}px rgb(255 115 80 / ${1 - i / 6})`,
       offset: .05 + i * .05
     }));
     const hop = (offset, height) => ({ transform: `translateY(${-height}px)`, boxShadow: `0 ${height * 1.4}px 0 -${height * .3}px rgb(43 13 3 / .35)`, offset, easing: 'ease-in-out' });
     ring = bookmark.animate([
-      { transform: 'none', boxShadow: '0 0 0 0 #ffc24b' },
+      { transform: 'none', boxShadow: '0 0 0 0 #ff7350' },
       ...shake, hop(.42, 0), hop(.56, 18), hop(.7, 2), hop(.84, 14), hop(1, 0)
     ], 1700);
   };
@@ -240,14 +240,14 @@ function setUpPractice() {
 
   const practice = document.getElementById('practice');
   const svg = practice.querySelector('svg');
-  const blankSheet = `<path fill="#ffe9dd" d="M-345 -232H-75V-6H-345Z"/>
-    <g font-size="17" text-anchor="middle" fill="#601f09">${Object.entries(COLUMNS).map(([letter, x]) => `<text x="${x}" y="-207">${letter}</text>`).join('')}</g>
-    <path stroke="#cf9987" stroke-width="6" stroke-linecap="round" d="${ROWS.map((y, i) => `M-328 ${y}H${[-236, -252, -232, -260, -242][i]}`).join('')}"/>
-    <g fill="#fff" stroke="#1721f2" stroke-width="3">${ROWS.map(y => Object.values(COLUMNS).map(x => `<circle cx="${x}" cy="${y}" r="9"/>`).join('')).join('')}</g>
-    <path fill="#fff" stroke="#cf9987" stroke-width="3" d="M-331 -57H-91V-19H-331Z"/>`;
+  const blankSheet = `<path fill="#f7f1e8" d="M-345 -232H-75V-6H-345Z"/>
+    <g font-size="17" text-anchor="middle" fill="#2a2420">${Object.entries(COLUMNS).map(([letter, x]) => `<text x="${x}" y="-207">${letter}</text>`).join('')}</g>
+    <path stroke="#d8c6ae" stroke-width="6" stroke-linecap="round" d="${ROWS.map((y, i) => `M-328 ${y}H${[-236, -252, -232, -260, -242][i]}`).join('')}"/>
+    <g fill="#fff" stroke="#4a3d32" stroke-width="3">${ROWS.map(y => Object.values(COLUMNS).map(x => `<circle cx="${x}" cy="${y}" r="9"/>`).join('')).join('')}</g>
+    <path fill="#fff" stroke="#d8c6ae" stroke-width="3" d="M-331 -57H-91V-19H-331Z"/>`;
   svg.innerHTML = `<g class="practice-tabs"></g>
     <g>${blankSheet}</g>
-    <g>${blankSheet}<g fill="#1721f2">${ROWS.map(y => `<circle cy="${y}" r="9"/>`).join('')}</g><path fill="none" stroke="#1721f2" stroke-width="3.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" d="${COMMENT}"/></g>
+    <g>${blankSheet}<g fill="#ff7350">${ROWS.map(y => `<circle cy="${y}" r="9"/>`).join('')}</g><path fill="none" stroke="#ff7350" stroke-width="3.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" d="${COMMENT}"/></g>
     <g></g>`;
   const [tabs, , sheet, stand] = svg.children;
   const dots = [...sheet.querySelector('g:last-of-type').children];
@@ -261,9 +261,9 @@ function setUpPractice() {
       const x = -345 + i * 91;
       const isDone = i < doneCount;
       const isOpen = i === Math.min(doneCount, FORMS.length - 1) && !isDone;
-      return `<path fill="${isDone ? '#1721f2' : isOpen ? '#ffe9dd' : '#e6bdac'}" d="M${x} -232V-262H${x + 88}V-232Z"/>
-        <text x="${x + 8}" y="-241" font-size="14" fill="${isDone ? '#ffe9dd' : '#601f09'}">${name}</text>
-        ${isDone ? `<path fill="none" stroke="#ffc24b" stroke-width="3.5" d="M${x + 70} -247l4 5l8 -10"/>` : ''}`;
+      return `<path fill="${isDone ? '#ff7350' : isOpen ? '#f7f1e8' : '#d8c6ae'}" d="M${x} -232V-262H${x + 88}V-232Z"/>
+        <text x="${x + 8}" y="-241" font-size="14" fill="#2a2420">${name}</text>
+        ${isDone ? `<path fill="none" stroke="#2a2420" stroke-width="3.5" d="M${x + 70} -247l4 5l8 -10"/>` : ''}`;
     }).join('');
   };
   let shownCount = -1;

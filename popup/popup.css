@@ -8,22 +8,22 @@
 
 :root {
   color-scheme: dark;
-  --paper: #0d0a14;
-  --surface: #1a1427;
-  --ink: #f5f1ff;
-  --muted: #b7abd0;
-  --line: #33294a;
-  --field-line: #7f6ea8;
-  --accent: #c3a6ff;
-  --accent-hover: #ddccff;
-  --wash: #33215f;
-  --selected: #6d3be0;
-  --action: #e4ff1a;
-  --action-hover: #f0ff70;
-  --footer: #07050b;
-  --button-ink: #14101d;
+  --paper: #211a15;
+  --surface: #33291f;
+  --ink: #f7f1e8;
+  --muted: #cbb9a3;
+  --line: #4a3d32;
+  --field-line: #9a8469;
+  --accent: #e8d2b4;
+  --accent-hover: #f5e4cc;
+  --wash: #4a3b2d;
+  --selected: #e3cba9;
+  --action: #ff7350;
+  --action-hover: #ff9274;
+  --footer: #18120e;
+  --button-ink: #241812;
   --display: Newsreader, Georgia, serif;
-  --danger: #ff9c93;
+  --danger: #ffb8ad;
   font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -64,6 +64,7 @@ a:hover { color: var(--ink); }
   flex: none;
   padding: 5px 20px;
   border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, #3b3129, #5c4d40 45%, #2b231d 75%, #4a3d32);
 }
 main {
   flex: 1;
@@ -146,6 +147,7 @@ main {
 }
 .answer-grid input:checked {
   border-color: currentColor;
+  color: var(--button-ink);
   box-shadow: inset 0 0 0 3px var(--selected);
   background: currentColor;
 }
@@ -154,7 +156,7 @@ main {
 }
 .answer-grid label:hover { background: var(--wash); }
 .answer-grid label:has(:checked) {
-  color: #fff;
+  color: var(--button-ink);
   background: var(--selected);
 }
 .answer-grid label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -226,7 +228,7 @@ summary:hover, details[open] summary { text-decoration: underline; text-underlin
 }
 .chips label:hover { background: var(--surface); }
 .chips input { position: absolute; opacity: 0; width: 1px; min-height: 0; margin: 0; }
-.chips label:has(:checked) { border-color: var(--selected); background: var(--selected); color: #fff; }
+.chips label:has(:checked) { border-color: var(--selected); background: var(--selected); color: var(--button-ink); }
 .chips label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .question.changed label:has(:checked) { border-color: var(--action); background: var(--action); color: var(--button-ink); }
 @media (forced-colors: active) { .chips label:has(:checked) { outline: 2px solid Highlight; } }

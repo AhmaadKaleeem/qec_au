@@ -30,7 +30,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'FILL_COMPLETE') {
     // Briefly flash the badge to confirm fill was applied
     chrome.action.setBadgeText({ text: '✓', tabId: sender.tab.id });
-    chrome.action.setBadgeBackgroundColor({ color: '#10b981', tabId: sender.tab.id });
+    chrome.action.setBadgeBackgroundColor({ color: '#ff7350', tabId: sender.tab.id });
     setTimeout(() => {
       chrome.action.setBadgeText({ text: '', tabId: sender.tab.id });
     }, 2500);

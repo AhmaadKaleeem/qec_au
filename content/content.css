@@ -1,14 +1,14 @@
 /* Controls added by the extension to the portal. */
 #qec-autofill-fab, #qec-toast {
-  --qec-black: #0d0a14;
-  --qec-neon: #e4ff1a;
-  --qec-neon-hover: #f0ff70;
-  --qec-button-ink: #14101d;
-  --qec-surface: #1a1427;
-  --qec-line: #7f6ea8;
-  --qec-text: #f5f1ff;
-  --qec-purple: #c3a6ff;
-  --qec-danger: #ff9c93;
+  --qec-dark: #211a15;
+  --qec-accent: #ff7350;
+  --qec-accent-hover: #ff9274;
+  --qec-button-ink: #241812;
+  --qec-surface: #33291f;
+  --qec-line: #9a8469;
+  --qec-text: #f7f1e8;
+  --qec-link: #e8d2b4;
+  --qec-danger: #ffb8ad;
 
   position: fixed;
   zoom: var(--qec-zoom, 1); /* The bookmark sets this, so the page zoom does not change the size. */
@@ -27,18 +27,18 @@
   padding: 8px 14px;
   border: 0;
   border-radius: 8px;
-  background: var(--qec-neon);
+  background: var(--qec-accent);
   color: var(--qec-button-ink);
   font-weight: 650;
   cursor: pointer;
 }
 
-#qec-autofill-fab:hover { background: var(--qec-neon-hover); }
-#qec-autofill-fab:active { background: var(--qec-neon-hover); }
+#qec-autofill-fab:hover { background: var(--qec-accent-hover); }
+#qec-autofill-fab:active { background: var(--qec-accent-hover); }
 #qec-autofill-fab:focus-visible {
-  outline: 2px solid var(--qec-neon);
+  outline: 2px solid var(--qec-accent);
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--qec-black);
+  box-shadow: 0 0 0 3px var(--qec-dark);
 }
 
 #qec-toast {
@@ -49,7 +49,7 @@
   padding: 10px 14px;
   border: 1px solid var(--qec-line);
   border-radius: 8px;
-  background: var(--qec-black);
+  background: var(--qec-dark);
   color: var(--qec-text);
   overflow-wrap: anywhere;
   opacity: 0;
@@ -64,7 +64,7 @@
   min-height: 44px;
   margin-top: 10px;
   border-radius: 8px;
-  background: var(--qec-neon);
+  background: var(--qec-accent);
   color: var(--qec-button-ink);
   font-weight: 650;
   text-decoration: none;
@@ -92,11 +92,11 @@
 #qec-toast p:empty { display: none; }
 #qec-toast .qec-time { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; margin-bottom: 14px; color: var(--qec-text); }
 #qec-toast .qec-time :is(strong, b) { grid-column: 1 / -1; }
-#qec-toast .qec-time strong { color: var(--qec-neon-hover); font-size: 23px; line-height: 1.2; }
+#qec-toast .qec-time strong { color: var(--qec-accent-hover); font-size: 23px; line-height: 1.2; }
 #qec-toast .qec-time b { margin-bottom: 6px; font-size: 16px; }
 #qec-toast .qec-time span { font-size: 13px; }
 #qec-toast .qec-time i { min-width: 6px; height: 8px; border-radius: 4px; background: var(--qec-line); }
-#qec-toast .qec-time i[style] { background: var(--qec-neon); }
+#qec-toast .qec-time i[style] { background: var(--qec-accent); }
 #qec-toast button {
   display: block;
   width: 100%;
@@ -105,7 +105,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--qec-purple);
+  color: var(--qec-link);
   font: inherit;
   cursor: pointer;
   visibility: hidden;
@@ -113,27 +113,27 @@
 #qec-toast .qec-options { max-height: 156px; overflow-y: auto; border-radius: 0 0 8px 8px; background: var(--qec-surface); }
 #qec-toast .qec-options button { min-height: 40px; margin: 0; padding: 8px 10px; color: var(--qec-text); text-align: left; }
 #qec-toast .qec-options button:focus-visible { outline-offset: -3px; }
-#qec-toast .qec-post { margin: 0; border-radius: 8px; background: var(--qec-neon); color: var(--qec-button-ink); font-weight: 650; }
+#qec-toast .qec-post { margin: 0; border-radius: 8px; background: var(--qec-accent); color: var(--qec-button-ink); font-weight: 650; }
 #qec-toast button:disabled { opacity: 0.6; cursor: wait; }
 #qec-toast.qec-toast--visible :is(a, form, button) { visibility: visible; pointer-events: auto; }
-#qec-toast :is(a, .qec-post):hover { background: var(--qec-neon-hover); }
+#qec-toast :is(a, .qec-post):hover { background: var(--qec-accent-hover); }
 #qec-toast button:hover { text-decoration: underline; }
-#qec-toast :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--qec-neon); outline-offset: 3px; }
+#qec-toast :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--qec-accent); outline-offset: 3px; }
 #qec-toast.qec-toast--error {
   border-color: var(--qec-danger);
   color: var(--qec-danger);
 }
 
 #qec-autofill-fab.qec-fab--loading {
-  background: var(--qec-black);
-  color: var(--qec-neon-hover);
+  background: var(--qec-dark);
+  color: var(--qec-accent-hover);
   cursor: wait;
   pointer-events: none;
 }
 #qec-autofill-fab.qec-fab--loading::before { content: "Filling…"; }
 
 .qec-filled-highlight {
-  outline: 2px solid #7f6ea8;
+  outline: 2px solid #9a8469;
   outline-offset: 2px;
 }
 
@@ -151,9 +151,9 @@ body:has(#qec-review) { padding-bottom: calc(220px * var(--qec-zoom, 1)); }
   box-sizing: border-box;
   width: min(330px, calc(100vw - 24px));
   padding: 16px;
-  background: #151020;
-  color: #efe9ff;
-  border: 1px solid #78639b;
+  background: #211a15;
+  color: #f7f1e8;
+  border: 1px solid #9a8469;
   border-radius: 12px;
   box-shadow: 0 6px 24px #0004;
   font: 14px/1.45 "Segoe UI", sans-serif;
@@ -161,15 +161,15 @@ body:has(#qec-review) { padding-bottom: calc(220px * var(--qec-zoom, 1)); }
 }
 #qec-review strong { display: block; overflow-wrap: anywhere; font-size: 16px; }
 #qec-review strong, #qec-review p { padding-right: 58px; }
-#qec-review p { margin: 4px 0 0; color: #ddccff; font: inherit; }
+#qec-review p { margin: 4px 0 0; color: #f5e4cc; font: inherit; }
 #qec-review div { display: flex; align-items: center; gap: 8px; }
 #qec-review div button:first-child { flex: 1; }
-#qec-review button:focus-visible { outline: 2px solid #c3a6ff; outline-offset: 2px; }
+#qec-review button:focus-visible { outline: 2px solid #e8d2b4; outline-offset: 2px; }
 #qec-review button {
   margin: 10px 8px 0 0;
   padding: 10px 12px;
-  background: #e4ff1a;
-  color: #160d29;
+  background: #ff7350;
+  color: #241812;
   font: inherit;
   font-weight: 600;
   border: 0;
@@ -185,7 +185,7 @@ body:has(#qec-review) { padding-bottom: calc(220px * var(--qec-zoom, 1)); }
   margin: 2px 0 0;
   padding: 4px 0;
   background: transparent;
-  color: #ddccff;
+  color: #f5e4cc;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

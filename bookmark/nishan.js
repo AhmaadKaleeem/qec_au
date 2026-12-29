@@ -1,8 +1,8 @@
-// Nishan, the mascot: a yellow bookmark with two answer circles for eyes.
+// Nishan, the mascot: a coral bookmark with two answer circles for eyes.
 // The feet are at 0,0 and the drawing goes up from there.
-const BLUE = '#1721f2';
+const BLUE = '#2a35d8';
 const INK = '#2b0d03';
-const YELLOW = '#ffc24b';
+const CORAL = '#ff7350';
 const EYE_RADIUS = 21;
 const BASE_Y = -44;
 const BODY_HEIGHT = 136;
@@ -37,20 +37,20 @@ const HAIR = `
 const PARTS = `
   <g data-part="shoeL"><path fill="${INK}" d="M13 0V-13H-7Q-25 -12 -25 0Z"/><path stroke="#ffe9dd" stroke-width="4" d="M-25 0H13"/></g>
   <g data-part="shoeR"><path fill="${INK}" d="M-13 0V-13H7Q25 -12 25 0Z"/><path stroke="#ffe9dd" stroke-width="4" d="M-13 0H25"/></g>
-  <path data-part="body" fill="${YELLOW}"/>
-  <path data-part="stitch" fill="none" stroke="#d98a1c" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"/>
+  <path data-part="body" fill="${CORAL}"/>
+  <path data-part="stitch" fill="none" stroke="#b83a1e" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"/>
   <g data-part="face" stroke-linecap="round" stroke-linejoin="round">
-    <ellipse fill="#ff9440" cx="-39" cy="27" rx="8" ry="6"/><ellipse fill="#ff9440" cx="39" cy="27" rx="8" ry="6"/>
+    <ellipse fill="#e84f2c" cx="-39" cy="27" rx="8" ry="6"/><ellipse fill="#e84f2c" cx="39" cy="27" rx="8" ry="6"/>
     <g data-part="eyeL" transform="translate(-23 0)"></g><g data-part="eyeR" transform="translate(23 0)"></g>
     <path data-part="tick" fill="none" stroke="${BLUE}" stroke-width="9" d="M9 1L20 13L41 -15"/>
     <path data-part="brows" fill="none" stroke="${INK}" stroke-width="5"/>
     <path data-part="mouth" fill="${INK}" stroke="${INK}" stroke-width="5"/>
-    <path data-part="tongue" fill="#fb5018"/>
+    <path data-part="tongue" fill="#ffb39c"/>
   </g>
   <g data-part="hair">${HAIR}</g>
-  <g data-part="button"><rect x="-88" y="-46" width="176" height="46" fill="${BLUE}"/><text y="-17" text-anchor="middle" fill="#ffe9dd" font-size="17">QEC Auto Filler</text></g>
+  <g data-part="button"><rect x="-88" y="-46" width="176" height="46" fill="#ff7350"/><text y="-17" text-anchor="middle" fill="#241812" font-size="17">QEC Auto Filler</text></g>
   <path data-part="arms" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
-  <g data-part="pencil"><path fill="#fb5018" d="M-4.5 -14H4.5V-50H-4.5Z"/><path fill="#ffe9dd" d="M-4.5 -14H4.5L0 0Z"/><path fill="${INK}" d="M-1.6 -5H1.6L0 0Z"/><path fill="${BLUE}" d="M-4.5 -50H4.5V-57H-4.5Z"/></g>
+  <g data-part="pencil"><path fill="#e3b778" d="M-4.5 -14H4.5V-50H-4.5Z"/><path fill="#ffe9dd" d="M-4.5 -14H4.5L0 0Z"/><path fill="${INK}" d="M-1.6 -5H1.6L0 0Z"/><path fill="${BLUE}" d="M-4.5 -50H4.5V-57H-4.5Z"/></g>
   <g data-part="handL" stroke-linecap="round"></g><g data-part="handR" stroke-linecap="round"></g>
   <g data-part="zzz" fill="${INK}" font-family="Young Serif"><text x="66" y="-214" font-size="24">z</text><text x="88" y="-240" font-size="34">z</text></g>`;
 
@@ -73,7 +73,7 @@ export function makeNishan(root, firstMood = 'idle') {
   root.innerHTML = `<clipPath id="${clipId}"><circle r="${EYE_RADIUS}"/></clipPath>${PARTS}`;
   const parts = Object.fromEntries([...root.querySelectorAll('[data-part]')].map(node => [node.dataset.part, node]));
   const eyes = [parts.eyeL, parts.eyeR].map((eye) => {
-    eye.innerHTML = `<g><g clip-path="url(#${clipId})"><circle r="${EYE_RADIUS}" fill="#fff"/><g><circle r="12" fill="${BLUE}"/><circle cx="4" cy="-4.5" r="4" fill="#fff"/></g><rect x="-22" width="44" height="44" fill="${YELLOW}"/></g><circle r="${EYE_RADIUS}" fill="none" stroke="${BLUE}" stroke-width="5"/></g><path fill="none" stroke="${INK}" stroke-width="5" d="M-16 -1Q0 14 16 -1"/>`;
+    eye.innerHTML = `<g><g clip-path="url(#${clipId})"><circle r="${EYE_RADIUS}" fill="#fff"/><g><circle r="12" fill="${BLUE}"/><circle cx="4" cy="-4.5" r="4" fill="#fff"/></g><rect x="-22" width="44" height="44" fill="${CORAL}"/></g><circle r="${EYE_RADIUS}" fill="none" stroke="${BLUE}" stroke-width="5"/></g><path fill="none" stroke="${INK}" stroke-width="5" d="M-16 -1Q0 14 16 -1"/>`;
     const [ball, shut] = eye.children;
     return { eye, ball, shut, pupil: ball.firstElementChild.children[1], lid: ball.querySelector('rect') };
   });
