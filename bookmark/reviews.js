@@ -33,6 +33,7 @@ const nameInput = document.getElementById('reviewName');
 const textInput = document.getElementById('reviewText');
 const departmentInput = document.getElementById('reviewDepartment');
 const classInput = document.getElementById('reviewClass');
+const emailInput = document.getElementById('reviewEmail');
 const usedField = document.getElementById('reviewUsed');
 const strip = document.getElementById('reviewStrip');
 const track = document.getElementById('stripTrack');
@@ -294,6 +295,10 @@ function textError() {
   return textInput.value.trim().length >= MIN_REVIEW_CHARS ? '' : `Write ${MIN_REVIEW_CHARS} characters or more.`;
 }
 
+function emailError() {
+  return emailInput.validity.typeMismatch ? 'Check your email address, or leave it empty.' : '';
+}
+
 function usedError() {
   return form.elements.used.value ? '' : 'Choose the bookmark or the extension.';
 }
@@ -322,6 +327,7 @@ form.addEventListener('submit', async (event) => {
   showError(classInput, '');
   showError(usedField, usedError());
   showError(textInput, textError());
+  showError(emailInput, emailError());
   const invalid = form.querySelector('[aria-invalid="true"]');
   if (invalid) {
     focusField(invalid);
@@ -345,6 +351,7 @@ form.addEventListener('submit', async (event) => {
         addDepartment: isNewDepartment(),
         class: classInput.value,
         text: textInput.value,
+        email: emailInput.value,
         used: form.elements.used.value
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
@@ -360,7 +367,7 @@ form.addEventListener('submit', async (event) => {
     } else {
       formStatus.textContent = result.field ? '' : result.error;
       if (result.field) {
-        const input = { name: nameInput, department: departmentInput, class: classInput, used: usedField, text: textInput }[result.field];
+        const input = { name: nameInput, department: departmentInput, class: classInput, used: usedField, text: textInput, email: emailInput }[result.field];
         showError(input, result.error);
         focusField(input);
       }
@@ -372,7 +379,7 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-for (const [input, findError] of [[nameInput, nameError], [departmentInput, departmentError], [textInput, textError]]) {
+for (const [input, findError] of [[nameInput, nameError], [departmentInput, departmentError], [textInput, textError], [emailInput, emailError]]) {
   input.addEventListener('blur', () => {
     if (input.value) {
       showError(input, findError());
