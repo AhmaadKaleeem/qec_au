@@ -5,6 +5,7 @@ import { orderReviews } from './review-order.js';
 const REVIEWS_URL = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1/reviews';
 const REVIEW_KEY = 'qecReview';
 const REFRESH_MS = 30000;
+const RETRY_MS = 5000;
 const REQUEST_TIMEOUT_MS = 10000;
 const LATEST_SHOWN = 6;
 const STEP_MS = 2000;
@@ -50,6 +51,7 @@ let isQueueMoving = false;
 let latestItems = [];
 let queueTimer;
 let refreshTimer;
+let retryTimer;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let isStripInView = false;
 let isMoving = false;
@@ -256,9 +258,11 @@ async function loadReviews() {
     }
     renderStrip();
   } catch {
-    // Keep the reviews that are on the page. The next refresh tries again.
+    // Keep the reviews that are on the page. Without reviews, do not wait for the next refresh.
     if (!reviews.length) {
-      listStatus.textContent = 'The reviews did not load. The page tries again every 30 seconds.';
+      listStatus.textContent = 'The reviews did not load. The page tries again every 5 seconds.';
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(updateRefresh, RETRY_MS);
     }
   }
 }
