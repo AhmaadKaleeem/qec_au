@@ -689,14 +689,15 @@ kbd {
   .hero-foot:has(.guide[hidden]) .hints {
     position: absolute;
     bottom: -78px;
-    left: 530px;
-    width: clamp(290px, 40vw - 190px, 400px);
+    left: 520px;
+    /* Keeps a gap to the panel, also when the scrollbar of the browser takes some width. */
+    width: clamp(262px, 40vw - 212px, 400px);
     max-width: none;
-    padding: 18px 22px 8px;
+    padding: 14px 20px 6px;
     border-radius: 14px;
     color: var(--color-ink);
     background: var(--color-cream);
-    font-size: 17px;
+    font-size: clamp(15px, 1.25vw, 17px);
     line-height: 1.35;
   }
 

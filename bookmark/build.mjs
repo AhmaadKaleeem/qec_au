@@ -51,8 +51,20 @@ async function buildPopup() {
 }
 
 /** The panel that visitors can use in the hero. It has the real popup code and a pretend portal. */
+// The panel on the page is lower than the real one, so the speed goes beside the button and all ratings show.
+const PANEL_DEMO_CSS = `
+body { width: 100%; height: 100dvh; }
+main { padding: 8px 16px; }
+.answer-grid label { min-height: 36px; padding: 4px 8px; line-height: 1.2; }
+.footer { padding-inline: 16px; }
+.footer nav, .pace label { display: none; }
+.run { grid-template-columns: auto minmax(0, 1fr); padding-bottom: 4px; }
+.pace select { height: 100%; }
+@media (max-width: 330px) { #fillMode legend { font-size: 15px; } #fillMode label { font-size: 12px; } }
+`;
+
 async function buildPanelDemo() {
-  const css = read('popup/popup.css').replace(/@font-face\s*{[^}]*}/, '') + 'body { width: 100%; height: 100dvh; } .footer nav { display: none; }';
+  const css = read('popup/popup.css').replace(/@font-face\s*{[^}]*}/, '') + PANEL_DEMO_CSS;
   const popup = replaceOnce(read('popup/popup.js'), '../bookmark/nishan.js', './nishan.js');
   const [style, script] = await Promise.all([
     minify(css, 'css'),
