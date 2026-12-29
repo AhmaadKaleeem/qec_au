@@ -50,6 +50,22 @@ async function buildPopup() {
   return replaceOnce(html, '</body>', `<script>{SETTINGS_JS${script}}</script></body>`);
 }
 
+/** The panel that visitors can use in the hero. It has the real popup code and a pretend portal. */
+async function buildPanelDemo() {
+  const css = read('popup/popup.css').replace(/@font-face\s*{[^}]*}/, '') + 'body { width: 100%; height: 100dvh; } .footer nav { display: none; }';
+  const popup = replaceOnce(read('popup/popup.js'), '../bookmark/nishan.js', './nishan.js');
+  const [style, script] = await Promise.all([
+    minify(css, 'css'),
+    minify(`(() => { ${read('bookmark/panel-demo.js')}\n${read('content/settings.js')}\n${popup} })();`)
+  ]);
+  let html = read('popup/popup.html');
+  html = replaceOnce(html, '<link rel="stylesheet" href="popup.css">', `<meta name="robots" content="noindex"><style>${style}</style>`);
+  html = replaceOnce(html, '<script src="../content/settings.js" defer></script>', '');
+  html = replaceOnce(html, '<script src="popup.js" defer></script>', '');
+  html = html.replaceAll('ahmad-kaleem-bhatti.webp', 'ahmad-face.webp');
+  return replaceOnce(html, '</body>', `<script>${script}</script></body>`);
+}
+
 async function buildLink() {
   const mascot = read('bookmark/nishan.js').replaceAll('export function', 'function');
   const mascotStatus = replaceOnce(read('content/nishan-status.js'), "const { makeNishan } = await import(chrome.runtime.getURL('bookmark/nishan.js'));", 'const { makeNishan } = parent.qecBookmark;');
@@ -106,6 +122,7 @@ const attribute = link.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 mkdirSync(outDir, { recursive: true });
 const source = read('bookmark/index.html');
 const page = replaceOnce(source, '{{STRUCTURED_DATA}}', buildStructuredData(source));
+writeFileSync(path.join(outDir, 'panel.html'), await buildPanelDemo());
 writeFileSync(path.join(outDir, 'index.html'), replaceOnce(page, '{{BOOKMARK_LINK}}', attribute));
 for (const file of ['style.css', 'reviews.js', 'review-order.js', 'departments.js', 'department-box.js', 'maker.js', 'nishan.js', 'mascot.js', 'metal.js', 'visits.js', 'panel.webp', 'ahmad.webp', 'ahmad-face.webp', 'demo.mp4', 'demo.webp', 'young-serif.woff2', 'hanken-grotesk.woff2', 'fonts-OFL.txt', 'share.jpg', 'robots.txt', 'sitemap.xml', 'llms.txt', '7badd5cb81724fe6ba2d847e944b507e.txt']) {
   cpSync(path.join(root, 'bookmark', file), path.join(outDir, file));
