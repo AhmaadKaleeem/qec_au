@@ -303,16 +303,14 @@ function usedError() {
   return form.elements.used.value ? '' : 'Choose the bookmark or the extension.';
 }
 
-function useSaved({ name, department, class: className, text, used }) {
+function useSaved({ name, department, class: className, used }) {
   if (used) {
     form.elements.used.value = used;
   }
-  if (name && text) {
+  if (name) {
     nameInput.value = name;
     departmentInput.value = department || '';
     classInput.value = className || '';
-    textInput.value = text;
-    submitButton.textContent = 'Update your review';
   }
 }
 
@@ -360,6 +358,7 @@ form.addEventListener('submit', async (event) => {
     if (response.ok) {
       save({ id, ...result });
       useSaved(result);
+      textInput.value = '';
       formStatus.textContent = result.finished
         ? `Your review is on the page with the label “${sourceText(form.elements.used.value, true)}”. Thank you.`
         : 'Your review is on the page. Thank you.';

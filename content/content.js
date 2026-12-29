@@ -219,7 +219,7 @@ async function postReview(form, runCode) {
   const error = form.querySelector('[role="alert"]');
   postButton.disabled = true;
   error.textContent = 'Posting your review.';
-  // One ID per browser: a second try or a later review replaces the first.
+  // One ID per browser, so a second try of the same review does not post it twice.
   const id = (await getValue('qecReviewId')) || crypto.randomUUID();
   await setValues({ qecReviewId: id });
   const fields = Object.fromEntries(new FormData(form));
