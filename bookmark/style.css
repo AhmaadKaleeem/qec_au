@@ -1711,10 +1711,6 @@ blockquote {
   transition: transform .5s var(--ease), box-shadow .5s;
 }
 
-video {
-  filter: sepia(1) saturate(.7) brightness(1.2);
-}
-
 .header,
 .tone-black,
 .tone-dark {
