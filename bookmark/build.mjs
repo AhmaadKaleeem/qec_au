@@ -100,7 +100,10 @@ async function buildLink() {
   return link;
 }
 
-/** Adds the visible questions and reviews to the structured data, so both always have the same words. */
+/**
+ * Adds the visible questions to the structured data, so both always have the same words.
+ * The reviews stay out: Google rejects them without an average of stars, and nobody gave stars.
+ */
 function buildStructuredData(page) {
   const toText = html => html.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim();
   const questions = [...page.matchAll(/<summary>(.*?)<\/summary>(.*?)<\/details>/gs)].map(([, question, answer]) => ({
@@ -109,17 +112,6 @@ function buildStructuredData(page) {
     acceptedAnswer: { '@type': 'Answer', text: toText(answer) }
   }));
   const structuredData = JSON.parse(read('bookmark/structured-data.json'));
-  // Only people who finished a run. Nobody gave stars, so there is no rating.
-  const app = structuredData['@graph'].find(item => item['@type'] === 'WebApplication');
-  app.review = [...page.matchAll(/<li data-finished>.*?<blockquote><p>“(.*?)”<.*?class="name">(.*?)<.*?datetime="(.*?)"/gs)].map(([, text, name, date]) => ({
-    '@type': 'Review',
-    author: { '@type': 'Person', name: toText(name) },
-    datePublished: date,
-    reviewBody: toText(text)
-  }));
-  if (app.review.length !== page.split('<li data-finished>').length - 1) {
-    throw new Error('A review in "Reviews that changed the tool" has no text, name or date.');
-  }
   structuredData['@graph'].push({
     '@type': 'FAQPage',
     '@id': 'https://qec.ahmadkaleem.tech/#faq',
