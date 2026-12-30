@@ -1,4 +1,4 @@
-// The hero, the cards and a soft light follow the pointer. These effects are off for touch and for reduced motion.
+// The hero and a soft light follow the pointer. These effects are off for touch and for reduced motion.
 if (matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
   const glow = document.querySelector('.glow');
   const hero = document.querySelector('.hero');
@@ -18,14 +18,4 @@ if (matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').ma
     b.style.transform = `translate(${x * -30}px, ${y * -20}px) rotate(${y * -15}deg)`;
   });
   document.documentElement.addEventListener('pointerleave', () => { glow.style.opacity = 0; });
-  for (const card of document.querySelectorAll('.choices:not(.changes) > div')) {
-    card.addEventListener('pointermove', (event) => {
-      const box = card.getBoundingClientRect();
-      const x = (event.clientX - box.left) / box.width - .5;
-      const y = (event.clientY - box.top) / box.height - .5;
-      card.style.transform = `rotateX(${y * -6}deg) rotateY(${x * 8}deg) translateY(-6px)`;
-      card.style.boxShadow = `${x * -20}px ${y * -20 + 20}px 40px -20px rgb(43 35 29 / .55)`;
-    });
-    card.addEventListener('pointerleave', () => { card.style.transform = card.style.boxShadow = ''; });
-  }
 }
