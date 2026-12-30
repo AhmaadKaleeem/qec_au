@@ -31,13 +31,15 @@ async function buildPopup() {
   const css = read('popup/popup.css').replace(/@font-face\s*{[^}]*}/, '')
     // The bookmark has its name and logo in the bar, so the popup header goes out.
     .replace(/^ *(h1|\.header( \w+)?) {[^}]*}/gm, '')
-    + '.developer { grid-template-columns: 1fr; }';
+    // The frame around it has the size, so the popup fills the frame.
+    + 'body { width: 100%; height: 100dvh; } .developer { grid-template-columns: 1fr; }';
   const popupSource = `(chrome => { ${read('popup/popup.js')} })(parent.qecBookmark.popupChrome);`;
   const [style, script] = await Promise.all([minify(css, 'css'), minify(popupSource)]);
   let html = read('popup/popup.html');
   html = replaceOnce(html, '<link rel="stylesheet" href="popup.css">', `<style>${style}</style>`);
   html = replaceOnce(html, '<script src="../content/settings.js" defer></script>', '');
   html = replaceOnce(html, '<script src="popup.js" defer></script>', '');
+  html = replaceOnce(html, '<script src="resize.js" type="module"></script>', '');
   html = replaceOnce(html, 'Opening the extension counts this browser profile once.', 'Opening the bookmark on the portal counts this browser once.');
   html = replaceOnce(html, 'The extension fills', 'The bookmark fills');
   html = replaceOnce(html, 'aria-label="Extension information"', 'aria-label="Bookmark information"');
@@ -74,6 +76,7 @@ async function buildPanelDemo() {
   html = replaceOnce(html, '<link rel="stylesheet" href="popup.css">', `<meta name="robots" content="noindex"><style>${style}</style>`);
   html = replaceOnce(html, '<script src="../content/settings.js" defer></script>', '');
   html = replaceOnce(html, '<script src="popup.js" defer></script>', '');
+  html = replaceOnce(html, '<script src="resize.js" type="module"></script>', '');
   html = html.replaceAll('ahmad-kaleem-bhatti.webp', 'ahmad-face.webp');
   return replaceOnce(html, '</body>', `<script>${script}</script></body>`);
 }
@@ -91,7 +94,7 @@ async function buildLink() {
   ]);
   const parts = { SETTINGS_JS: settingsJs, POPUP_HTML: popupHtml, CONTENT_JS: contentJs, INJECT_JS: `${injectJs}\n`, CONTENT_CSS: contentCss };
   const constants = Object.entries(parts).map(([name, text]) => `const ${name} = ${JSON.stringify(text)};`).join('\n');
-  const code = await minify(`(() => { ${mascot}\n${constants}\n${replaceOnce(read('bookmark/page-scale.js'), 'export function', 'function')}\n${read('bookmark/runner.js')} })();`);
+  const code = await minify(`(() => { ${mascot}\n${constants}\n${replaceOnce(read('bookmark/page-scale.js'), 'export function', 'function')}\n${replaceOnce(read('popup/panel-size.js'), 'export function', 'function')}\n${read('bookmark/runner.js')} })();`);
   const launcher = await minify(replaceOnce(read('bookmark/launcher.js'), 'atob(PACKED)', `atob('${deflateRawSync(code, { level: 9 }).toString('base64')}')`));
   const link = `javascript:${launcher.replace(/[%#"\t\r\n]/g, encodeURIComponent)}`;
   if (link.length > MAX_LINK_CHARS) {

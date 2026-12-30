@@ -5,7 +5,7 @@
    content scripts into one javascript: link. launcher.js
    unpacks and starts this file on a form page. The runner gives
    those scripts the chrome.* calls that they need.
-   The build defines SETTINGS_JS, POPUP_HTML, CONTENT_JS, INJECT_JS, CONTENT_CSS, makeNishan, greetWithNishan, pageScale.
+   The build defines SETTINGS_JS, POPUP_HTML, CONTENT_JS, INJECT_JS, CONTENT_CSS, makeNishan, greetWithNishan, pageScale, makeResizable.
    ============================================================ */
 
 const PORTAL_ORIGIN = 'https://portals.au.edu.pk';
@@ -13,7 +13,8 @@ const SERVER = 'https://qec-usage.ahmad-kaleem-apps.workers.dev/v1';
 const QEC_ENTRY = PORTAL_ORIGIN + '/students/Accounts/_redirectoQEC';
 const STORE_KEY = 'qecAutoFiller';
 const LOAD_TIMEOUT_MS = 60000;
-const POPUP_PX = 560;
+const PANEL_SIZE = [408, 560];
+const MAX_WIDTH_PX = 820;
 
 if (window.qecBookmark) {
   window.qecBookmark.show();
@@ -153,7 +154,7 @@ function startBookmark() {
   root.innerHTML = `<style>
     :host { all: initial; }
     .run { position: fixed; inset: 0; z-index: 2147483000; width: 100%; height: 100%; border: 0; background: #fff; }
-    .panel { position: fixed; top: 0; left: 0; z-index: 2147483001; width: 408px; transform-origin: 0 0;
+    .panel { position: fixed; top: 0; left: 0; z-index: 2147483001; width: var(--width); transform-origin: 0 0;
       overflow: hidden; border: 1px solid #9a8469; border-radius: 10px; background: #18120e; color: #f7f1e8;
       box-shadow: 0 8px 28px rgb(24 18 14 / 40%); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
     .panel:has(.popup[hidden]) { width: auto; max-width: 408px; }
@@ -171,6 +172,14 @@ function startBookmark() {
     button:hover { text-decoration: underline; }
     button:focus-visible { outline: 2px solid #e8d2b4; outline-offset: -4px; }
     .message { margin: 0; padding: 10px 14px; background: #33291f; color: #ffb8ad; }
+    .grip { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; min-height: 0; padding: 0; cursor: nwse-resize; touch-action: none;
+      background: linear-gradient(-45deg, #0000 5px, #cbb9a3 5px 6.5px, #0000 6.5px 9px, #cbb9a3 9px 10.5px, #0000 10.5px); }
+    .popup[hidden] ~ .grip { display: none; }
+    .grip:focus-visible { outline-offset: -2px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .eased { transition: width 220ms cubic-bezier(.2, .8, .2, 1), transform 220ms cubic-bezier(.2, .8, .2, 1); }
+      .eased .popup { transition: height 220ms cubic-bezier(.2, .8, .2, 1); }
+    }
     .popup { display: block; width: 100%; border: 0; border-top: 1px solid #4a3d32; background: #211a15; }
     [hidden] { display: none !important; }
   </style>
@@ -178,6 +187,7 @@ function startBookmark() {
     <div class="bar" title="Drag to move"><svg viewBox="-122 -266 244 270" aria-hidden="true"></svg><b>QEC Auto Filler</b><button type="button" class="pause" hidden>Pause</button><button type="button" class="toggle" aria-expanded="true">Hide</button><button type="button" class="close">Close</button></div>
     <p class="message" role="alert" hidden></p>
     <iframe class="popup" title="QEC Auto Filler settings"></iframe>
+    <button type="button" class="grip" title="Drag to resize" aria-label="Resize the panel with the arrow keys"></button>
   </section>`;
   const panel = root.querySelector('.panel');
   const bar = root.querySelector('.bar');
@@ -189,34 +199,63 @@ function startBookmark() {
   // The place is in panel pixels, so the panel stays in the same place when the page zoom changes.
   const EDGE_PX = 12;
   let scale = 1;
-  let spot = [EDGE_PX, EDGE_PX];
+  let spot = [EDGE_PX, EDGE_PX]; // The place that the student chose.
+  let shownSpot = spot;
+  let popupSize = PANEL_SIZE;
   let grab = null;
 
   /** Moves the panel. The part that must stay in the window is the full panel, or only its bar during a drag. */
   function place([left, top], mustShow = panel) {
     const limit = (value, room, size) => Math.max(0, Math.min(value, room / scale - size));
-    spot = [limit(left, innerWidth, panel.offsetWidth), limit(top, innerHeight, mustShow.offsetHeight)];
-    panel.style.transform = `scale(${scale}) translate(${spot[0]}px, ${spot[1]}px)`;
+    // The panel can still be growing, so use the size that it will have.
+    const growth = popup.hidden ? [0, 0] : [popupSize[0] - popup.offsetWidth, popupSize[1] - popup.offsetHeight];
+    shownSpot = [
+      limit(left, innerWidth, panel.offsetWidth + growth[0]),
+      limit(top, innerHeight, mustShow === bar ? bar.offsetHeight : panel.offsetHeight + growth[1])
+    ];
+    panel.style.transform = `scale(${scale}) translate(${shownSpot[0]}px, ${shownSpot[1]}px)`;
   }
+
+  const panelSize = makeResizable({
+    grip: root.querySelector('.grip'),
+    size: readStore().qecPanelSize || PANEL_SIZE,
+    room: () => [Math.min(MAX_WIDTH_PX, innerWidth / scale - 2), innerHeight / scale - 80],
+    toPoint: event => [event.clientX / scale, event.clientY / scale],
+    show(size, isEased) {
+      popupSize = size;
+      panel.classList.toggle('eased', isEased);
+      panel.style.setProperty('--width', `${size[0]}px`);
+      popup.style.height = `${size[1]}px`;
+      place(spot);
+    },
+    save: size => set({ qecPanelSize: size })
+  });
+  popup.addEventListener('load', () => {
+    // An empty frame fires its own load event first.
+    if (popup.srcdoc) {
+      panelSize.watch(popup.contentDocument);
+    }
+  });
 
   function fitToZoom() {
     scale = Math.min(pageScale(window), innerWidth / 410);
-    popup.style.height = `${Math.min(POPUP_PX, innerHeight / scale - 80)}px`;
     for (const page of [document, frame?.contentDocument]) {
       page?.documentElement.style.setProperty('--qec-zoom', scale);
     }
-    place(spot);
+    panelSize.refresh();
   }
 
   bar.addEventListener('pointerdown', event => {
     if (event.button === 0 && !event.target.closest('button')) {
       bar.setPointerCapture(event.pointerId);
-      grab = [event.clientX / scale - spot[0], event.clientY / scale - spot[1]];
+      panel.classList.remove('eased');
+      grab = [event.clientX / scale - shownSpot[0], event.clientY / scale - shownSpot[1]];
     }
   });
   bar.addEventListener('pointermove', event => {
     if (grab) {
       place([event.clientX / scale - grab[0], event.clientY / scale - grab[1]], bar);
+      spot = shownSpot;
     }
   });
   bar.addEventListener('lostpointercapture', () => { grab = null; });

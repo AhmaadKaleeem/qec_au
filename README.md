@@ -86,6 +86,8 @@ Open **Edit remarks and individual ratings** and choose a form to change a quest
 
 To rate one course or teacher differently, click **Add an exception for a course or teacher**. Choose the form: Course, Teacher or Online class. Pick the name from your own list, or click **Enter manually** and type it. Choose the answer, the questions or the comments that differ. Click **Save exception**. An exception applies to one form only. Sign in to the portal first, or the list is empty.
 
+The panel grows while you edit an exception. To set your own size, drag the corner of the panel or pinch on the touchpad. The panel keeps that size.
+
 ## Your data
 
 Your browser stores your answers and comments. If browser sync is on, the browser syncs the settings of the extension.

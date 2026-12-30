@@ -36,11 +36,11 @@ body {
   display: flex;
   flex-direction: column;
   /* Chrome uses this preferred width to size the toolbar popup. */
-  width: 408px;
+  width: var(--panel-width, 408px);
   /* Chrome makes the text of extension pages smaller. */
   font-size: inherit;
   max-width: 100%;
-  height: min(600px, 100dvh);
+  height: var(--panel-height, min(600px, 100dvh));
   margin: 0;
 }
 
@@ -430,6 +430,19 @@ body:has(#exceptionEditor[open]) #runControls:has(#stopBtn[hidden]) { display: n
 }
 body:has(#exceptionEditor[open]) main { padding-bottom: 0; }
 body:has(#exceptionEditor[open]) .run:has(#stopBtn[hidden]) + nav { border: 0; padding: 0; }
+.grip {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(45deg, #0000 4px, var(--field-line) 4px 5.5px, #0000 5.5px 8px, var(--field-line) 8px 9.5px, #0000 9.5px);
+  cursor: nesw-resize;
+  touch-action: none;
+}
+.grip:focus-visible { outline-offset: -2px; }
 #exceptionEditor[open] .form-actions { z-index: 1; }
 #exceptionEditor[open] .form-actions button { min-height: 42px; }
 #exceptionForms .form-section, #defaultForms .form-section { min-width: 0; }
