@@ -76,6 +76,10 @@ const QecSettings = (() => {
       label: 'What worked best',
       presets: [
         'Clear lectures and well-organized material made the course easy to follow.',
+        'Clear explanations, steady pacing and a calm classroom kept us engaged from start to finish.',
+        'A very nice experience the whole semester.',
+        'The teachers keep discipline and make sure every student understands what is taught in class.',
+        'Good teachers, and all the staff is good.',
         'The assignments helped me apply what we learned.',
         'Good examples in class made the key concepts easy to understand.',
         'The course outline and grading criteria were clear from the start.',
