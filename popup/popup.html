@@ -60,25 +60,31 @@
                   <label><input type="radio" name="exceptionForm" value="p10a">Online class</label>
                 </div>
               </fieldset>
-              <label for="matchValue" id="matchLabel">Course</label>
+              <div class="field-head">
+                <label for="matchValue" id="matchLabel">Course</label>
+                <div class="item-actions">
+                  <button class="text-button" type="button" id="toggleName">Enter manually</button>
+                  <button class="text-button" type="button" id="refreshNames">Refresh list</button>
+                </div>
+              </div>
               <select id="matchValue" aria-describedby="matchNote"></select>
               <input id="typedName" type="text" maxlength="180" aria-describedby="matchNote" hidden>
-              <div class="item-actions">
-                <button class="text-button" type="button" id="toggleName">Enter manually</button>
-                <button class="text-button" type="button" id="refreshNames">Refresh list</button>
-              </div>
               <p class="hint" id="matchNote" role="status"></p>
             </div>
-            <label for="overrideAnswer">Answer</label>
-            <select id="overrideAnswer">
-              <option value="">Use my default rating</option>
-              <option value="A">A · Strongly agree</option>
-              <option value="B">B · Agree</option>
-              <option value="C">C · Disagree</option>
-              <option value="D">D · Strongly disagree</option>
-            </select>
-            <p class="hint form-note">Open the form below to edit remarks or individual ratings.</p>
-            <div id="exceptionForms"></div>
+            <fieldset class="question" id="overrideAnswer">
+              <legend>Rating</legend>
+              <div class="answer-grid">
+                <label class="default-choice"><input type="radio" name="overrideAnswer" value="" checked> Use my default rating</label>
+                <label><input type="radio" name="overrideAnswer" value="A"> <b>A</b> Strongly agree</label>
+                <label><input type="radio" name="overrideAnswer" value="B"> <b>B</b> Agree</label>
+                <label><input type="radio" name="overrideAnswer" value="C"> <b>C</b> Disagree</label>
+                <label><input type="radio" name="overrideAnswer" value="D"> <b>D</b> Strongly disagree</label>
+              </div>
+            </fieldset>
+            <div>
+              <h3 class="field-title">Remarks and individual ratings <span class="hint">Optional</span></h3>
+              <div id="exceptionForms"></div>
+            </div>
             <div class="form-actions">
               <button class="button secondary" type="submit">Save exception</button>
               <button class="text-button" type="button" id="cancelEdit">Cancel</button>

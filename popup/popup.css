@@ -37,6 +37,8 @@ body {
   flex-direction: column;
   /* Chrome uses this preferred width to size the toolbar popup. */
   width: 408px;
+  /* Chrome makes the text of extension pages smaller. */
+  font-size: inherit;
   max-width: 100%;
   height: min(600px, 100dvh);
   margin: 0;
@@ -174,7 +176,13 @@ input:not([type=radio]), select, textarea {
   color: var(--ink);
   background: var(--surface);
 }
-textarea { resize: vertical; }
+textarea {
+  resize: vertical;
+  /* The box grows with the remark. */
+  field-sizing: content;
+  min-height: 60px;
+  max-height: 200px;
+}
 ::placeholder { color: var(--muted); opacity: 1; }
 [aria-invalid=true] { border-color: var(--danger) !important; }
 
@@ -187,7 +195,11 @@ summary {
   font-weight: 600;
 }
 summary:hover, details[open] summary { text-decoration: underline; text-underline-offset: 3px; }
-.exception-form { padding-top: 4px; }
+.exception-form {
+  display: grid;
+  gap: 22px;
+  padding-top: 18px;
+}
 .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .exception-form .button { margin-top: 10px; }
 .exceptions { list-style: none; margin: 0; padding: 0; }
@@ -210,7 +222,7 @@ summary:hover, details[open] summary { text-decoration: underline; text-underlin
 .form-section[open] > summary::before { rotate: 135deg; }
 .form-section > summary .hint { margin-left: auto; }
 .form-section[open] { padding-bottom: 14px; }
-.answer-key { padding: 8px 10px; border-radius: 8px; background: var(--surface); }
+.answer-key { margin-top: 14px; padding: 8px 10px; border-radius: 8px; background: var(--surface); }
 
 .question { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
 .question legend { padding: 0; margin-bottom: 6px; font-size: 13px; }
@@ -235,16 +247,18 @@ summary:hover, details[open] summary { text-decoration: underline; text-underlin
 
 .comments-title { margin-top: 18px; }
 .ready { margin-top: 6px; color: var(--muted); }
-.form-note { margin-top: 14px; }
 .form-actions { display: flex; align-items: center; gap: 14px; }
 .item-actions { display: flex; flex: none; gap: 12px; }
 .exception-item {
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 14px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
 }
 .exception-item p { overflow-wrap: anywhere; }
 
@@ -345,7 +359,36 @@ body:has(#exceptionEditor[open]) #runControls:has(#stopBtn[hidden]) { display: n
 #exceptionEditor .form-actions .button { flex: 1; background: var(--action); color: var(--button-ink); }
 #exceptionEditor .form-actions .button:hover { background: var(--action-hover); }
 .pace select { width: auto; min-height: 34px; }
-#exceptionTarget .item-actions { margin-block: 5px; }
+.exception-form .question { margin: 0; }
+.exception-form .question legend, .field-title { margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.field-title .hint { margin-left: 4px; }
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+.field-head label { margin: 0; font-size: 14px; }
+.field-head .text-button { font-size: 13px; }
+#matchValue, #typedName { min-height: 42px; }
+#formChoice label { min-height: 42px; }
+#matchNote:not(:empty) { margin-top: 6px; }
+.default-choice { grid-column: 1 / -1; }
+#exceptionForms .form-section {
+  padding-inline: 12px;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+}
+#exceptionForms .form-section[open] { padding-bottom: 16px; }
+.form-section .question { padding-top: 14px; border-top: 1px solid var(--line); }
+.exception-form .form-section .question { margin-top: 14px; }
+@media (min-width: 500px) {
+  /* A wide panel has the question and its answers side by side. */
+  .form-section .question { display: flex; align-items: center; gap: 18px; }
+  .form-section .question legend { float: left; flex: 1; margin: 0; }
+  .form-section .question .chips { flex: 0 0 210px; }
+}
 #matchValue:disabled { opacity: .65; }
 #customize { margin-top: 8px; }
 #editorSummary, #customize > summary {
@@ -358,7 +401,7 @@ body:has(#exceptionEditor[open]) #runControls:has(#stopBtn[hidden]) { display: n
 }
 #editorSummary:hover, #customize > summary:hover { background: var(--wash); }
 #customize > p { margin-block: 10px; }
-#customize[open] > summary, #exceptionEditor[open] > summary {
+#customize[open] > summary {
   border-color: var(--accent);
   background: var(--wash);
   text-decoration: none;
@@ -374,6 +417,19 @@ body:has(#exceptionEditor[open]) #runControls:has(#stopBtn[hidden]) { display: n
   padding: 0;
 }
 #exceptionEditor[open] { margin-top: 0; }
+#exceptionsList:not(:empty) ~ #exceptionEditor[open] { margin-top: 18px; }
+#exceptionEditor[open] > summary {
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 17px;
+  text-decoration: none;
+}
+body:has(#exceptionEditor[open]) main { padding-bottom: 0; }
+body:has(#exceptionEditor[open]) .run:has(#stopBtn[hidden]) + nav { border: 0; padding: 0; }
 #exceptionEditor[open] .form-actions { z-index: 1; }
 #exceptionEditor[open] .form-actions button { min-height: 42px; }
 #exceptionForms .form-section, #defaultForms .form-section { min-width: 0; }

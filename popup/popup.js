@@ -17,7 +17,7 @@
   const formChoice          = document.getElementById('formChoice');
   const matchValueSelect    = document.getElementById('matchValue');
   const matchNote           = document.getElementById('matchNote');
-  const overrideAnswerSelect = document.getElementById('overrideAnswer');
+  const overrideAnswer      = document.getElementById('overrideAnswer');
   const exceptionsList      = document.getElementById('exceptionsList');
   const welcome = document.getElementById('welcomeNishan');
   if (welcome) {
@@ -109,7 +109,7 @@
     exceptionForms.refresh();
     saveSettings(() => flashStatus('Saved.'));
   });
-  overrideAnswerSelect.addEventListener('change', () => exceptionForms.refresh());
+  overrideAnswer.addEventListener('change', () => exceptionForms.refresh());
 
   startAutonomousBtn.addEventListener('click', () => {
     if (exceptionEditor.open || editingId) {
@@ -265,7 +265,7 @@
         });
         exceptionForms = buildForms('exceptionForms', live, {
           isException: true,
-          baseAnswer: () => overrideAnswerSelect.value || mainAnswer()
+          baseAnswer: () => pickedAnswer() || mainAnswer()
         });
         defaultForms.setQuestions(data.questions);
         const comments = Object.fromEntries(Object.keys(COMMENT_BOXES).map(box => [box, defaultComment(data, box)]));
@@ -282,6 +282,10 @@
 
   function mainAnswer() {
     return defaultAnswers.querySelector(':checked').value;
+  }
+
+  function pickedAnswer() {
+    return overrideAnswer.querySelector(':checked').value;
   }
 
   /**
@@ -596,13 +600,13 @@
     } else {
       exceptionForms.showOnly();
     }
-    overrideAnswerSelect.value = entry.answer || '';
+    overrideAnswer.querySelector(`[value="${entry.answer || ''}"]`).checked = true;
     exceptionForms.setQuestions(entry.questions);
     const written = Object.keys(COMMENT_BOXES).map(box => [box, entry.comments?.[box] ?? entry.comments?.all]);
     exceptionForms.setComments(Object.fromEntries(written));
     editorSummary.textContent = `Edit ${shortName(entry.matchValue)}`;
     exceptionEditor.open = true;
-    if (!entry.manual) overrideAnswerSelect.focus();
+    if (!entry.manual) overrideAnswer.querySelector(':checked').focus();
     editorSummary.scrollIntoView({ block: 'start' });
   }
 
@@ -623,7 +627,7 @@
     if (!older && !typedName.hidden) target.manual = true;
     const course = matchValueSelect.selectedOptions[0]?.dataset.course;
     if (!older && typedName.hidden && course) target.courseValue = course;
-    const answer = overrideAnswerSelect.value;
+    const answer = pickedAnswer();
 
     if (!target.matchValue) {
       const field = typedName.hidden ? matchValueSelect : typedName;
@@ -636,7 +640,7 @@
     const questions = exceptionForms.getQuestions();
     const comments = exceptionForms.getComments();
     if (!answer && !Object.keys(questions).length && !Object.keys(comments).length) {
-      overrideAnswerSelect.focus();
+      overrideAnswer.querySelector(':checked').focus();
       flashStatus('Choose a rating or write a remark first.', true);
       return;
     }
