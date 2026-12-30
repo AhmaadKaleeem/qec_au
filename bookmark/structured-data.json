@@ -9,7 +9,7 @@
       "url": "https://qec.ahmadkaleem.tech/",
       "description": "A free bookmark that fills Air University QEC evaluation forms with the answers the student chooses. A Chrome extension does the same job.",
       "datePublished": "2026-06-05",
-      "dateModified": "2026-12-29",
+      "dateModified": "2026-12-30",
       "disambiguatingDescription": "A student project for Air University in Islamabad, Pakistan. The university did not make it.",
       "applicationCategory": "BrowserApplication",
       "browserRequirements": "Needs a laptop or PC with a bookmarks bar. Tested in Chrome.",
@@ -46,7 +46,7 @@
       "name": "Fill Air University QEC forms | QEC Auto-Filler",
       "inLanguage": "en",
       "datePublished": "2026-12-26",
-      "dateModified": "2026-12-29",
+      "dateModified": "2026-12-30",
       "mainEntity": { "@id": "https://qec.ahmadkaleem.tech/#app" },
       "author": { "@id": "https://www.ahmadkaleem.tech/#person" }
     },
@@ -54,11 +54,11 @@
       "@type": "VideoObject",
       "@id": "https://qec.ahmadkaleem.tech/#video",
       "name": "How the QEC Auto-Filler bookmark works",
-      "description": "Drag the button to the bookmarks bar, open the QEC form on the Air University portal, click the bookmark, pick an answer, then fill one form or all forms.",
+      "description": "Show the bookmarks bar, drag the button up, click it on your Air University QEC page, choose your answer, then check and send one form or send them all.",
       "thumbnailUrl": "https://qec.ahmadkaleem.tech/demo.webp",
       "contentUrl": "https://qec.ahmadkaleem.tech/demo.mp4",
-      "uploadDate": "2026-12-26T16:24:16+05:00",
-      "duration": "PT32S",
+      "uploadDate": "2026-12-30T14:45:05+05:00",
+      "duration": "PT36S",
       "about": { "@id": "https://qec.ahmadkaleem.tech/#app" }
     }
   ]
