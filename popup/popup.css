@@ -194,7 +194,7 @@ summary {
   font-size: 13px;
   font-weight: 600;
 }
-summary:hover, details[open] summary { text-decoration: underline; text-underline-offset: 3px; }
+summary:hover, details[open] > summary { text-decoration: underline; text-underline-offset: 3px; }
 .exception-form {
   display: grid;
   gap: 22px;
@@ -268,10 +268,22 @@ summary:hover, details[open] summary { text-decoration: underline; text-underlin
   border-top: 1px solid var(--line);
   background: var(--footer);
 }
-.links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
+.links { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
 .links > * { padding-block: 3px; }
 .links a, .text-button { color: var(--accent-hover); }
 .run:not([hidden]) + nav { border-top: 1px solid var(--line); padding-top: 4px; }
+#guideButton { display: flex; align-items: center; gap: 7px; }
+.run:has(#stopBtn:not([hidden])) + nav #guideButton { visibility: hidden; }
+.help-mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 1;
+}
 .maker { display: flex; align-items: center; gap: 7px; }
 .maker img { display: block; border-radius: 3px; object-fit: cover; }
 .footer a { text-decoration: none; }
@@ -344,6 +356,18 @@ summary:hover, details[open] summary { text-decoration: underline; text-underlin
 .pace label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
 #fillMode { margin-top: 0; }
 #fillMode legend { font-size: 17px; font-weight: 650; padding: 0; margin-bottom: 8px; }
+.step {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--selected);
+  color: var(--button-ink);
+  font-size: 14px;
+  line-height: 1;
+}
 #fillMode label { min-height: 38px; text-align: center; }
 #runDescription { margin-top: 6px; }
 #settingsView .group + .group { margin-top: 12px; padding-top: 12px; }
@@ -407,15 +431,29 @@ body:has(#exceptionEditor[open]) #runControls:has(#stopBtn[hidden]) { display: n
   text-decoration: none;
 }
 #exceptionEditor, #customize, .form-section { scroll-margin-top: 8px; }
-#settingsView .group[aria-labelledby="exceptionsTitle"] { padding-top: 4px; }
-#settingsView:has(#exceptionEditor[open]) #customize { display: none; }
-#settingsView:has(#exceptionEditor[open]) > #modeChoice,
-#settingsView:has(#exceptionEditor[open]) > [aria-labelledby="defaultsTitle"] { display: none; }
-#settingsView:has(#exceptionEditor[open]) > [aria-labelledby="exceptionsTitle"] {
-  margin-top: 0;
-  border: 0;
-  padding: 0;
+#moreOptions { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 6px; }
+#moreOptions > summary { padding-block: 8px; color: var(--accent-hover); }
+#moreOptions > summary .hint { display: inline-block; margin-left: 6px; }
+#moreOptions .pace { margin-top: 14px; }
+.single-questions { margin-top: 14px; }
+.guide {
+  flex: none;
+  padding: 12px 20px 14px;
+  background: var(--selected);
+  color: var(--button-ink);
 }
+.guide .hint { color: inherit; }
+.guide h2:focus { outline: none; }
+.guide .actions { align-items: center; margin-top: 10px; }
+.guide .actions > * { flex: none; }
+.guide .button { min-width: 110px; background: var(--button-ink); color: var(--selected); }
+.guide .text-button { min-height: 42px; padding-inline: 12px; color: inherit; }
+.guide :focus-visible { outline-color: var(--button-ink); }
+body:has(#guide:not([hidden])) :is(#moreOptions, .links) { display: none; }
+#settingsView [inert], .run[inert] { opacity: .35; }
+#settingsView:has(#exceptionEditor[open]) > :not(#moreOptions),
+#moreOptions:has(#exceptionEditor[open]) > :not(.group) { display: none; }
+#moreOptions:has(#exceptionEditor[open]) { margin: 0; border: 0; padding: 0; }
 #exceptionEditor[open] { margin-top: 0; }
 #exceptionsList:not(:empty) ~ #exceptionEditor[open] { margin-top: 18px; }
 #exceptionEditor[open] > summary {

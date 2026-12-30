@@ -44,13 +44,13 @@
   const fillMode = document.getElementById('fillMode');
   const fillSpeed = document.getElementById('fillSpeed');
   const modes = {
-    review: ['Start review', 'Check each form and edit remarks before you send it.'],
-    single: ['Fill this form', 'Fill the open form. You submit it on the portal.'],
-    auto: ['Fill and send all forms', 'All remaining forms will be submitted without review.']
+    review: ['Start', 'It waits at each form. You press Send.'],
+    single: ['Fill this form', 'It fills the open form. You send it on the portal.'],
+    auto: ['Fill and send all forms', 'It sends every form without waiting. You cannot undo this.']
   };
 
   function selectedMode() {
-    return fillMode.querySelector(':checked').value;
+    return document.querySelector('[name=mode]:checked').value;
   }
 
   function showMode() {
@@ -83,23 +83,90 @@
   const settingsView = document.getElementById('settingsView');
   const aboutView = document.getElementById('aboutView');
   const aboutButton = document.getElementById('aboutButton');
+  const guide = document.getElementById('guide');
+  const guideTitle = document.getElementById('guideTitle');
+  const guideButton = document.getElementById('guideButton');
+  const guideNext = document.getElementById('guideNext');
+  const guideSkip = document.getElementById('guideSkip');
   const runControls = document.getElementById('runControls');
+  const guideParts = [document.getElementById('ratingChoice'), document.getElementById('modeChoice'), runControls];
+  let guideStep = 0;
   let settingsScroll = 0;
 
-  function showAbout(open) {
-    if (open) settingsScroll = main.scrollTop;
-    settingsView.hidden = open;
-    runControls.hidden = open;
-    aboutView.hidden = !open;
-    aboutButton.setAttribute('aria-expanded', String(open));
-    document.getElementById(open ? 'aboutTitle' : 'aboutButton').focus({ preventScroll: true });
-    main.scrollTop = open ? 0 : settingsScroll;
+  function showAbout(isOpen) {
+    if (isOpen) settingsScroll = main.scrollTop;
+    settingsView.hidden = runControls.hidden = isOpen;
+    aboutView.hidden = !isOpen;
+    aboutButton.setAttribute('aria-expanded', String(isOpen));
+    main.scrollTop = isOpen ? 0 : settingsScroll;
   }
 
-  aboutButton.setAttribute('aria-controls', 'aboutView');
+  aboutButton.setAttribute('aria-controls', aboutView.id);
   aboutButton.setAttribute('aria-expanded', 'false');
-  aboutButton.addEventListener('click', () => showAbout(aboutView.hidden));
-  document.getElementById('backButton').addEventListener('click', () => showAbout(false));
+  aboutButton.addEventListener('click', () => {
+    const isOpening = aboutView.hidden;
+    showAbout(isOpening);
+    if (isOpening) aboutView.querySelector('h2').focus({ preventScroll: true });
+  });
+  document.getElementById('backButton').addEventListener('click', () => {
+    showAbout(false);
+    aboutButton.focus({ preventScroll: true });
+  });
+
+  /** Points at one real control at a time. The other controls wait. */
+  function showGuide(step) {
+    guideStep = step;
+    guide.hidden = false;
+    guideParts.forEach((part, i) => { part.inert = i !== step; });
+    const [title, text] = [
+      ['Pick your rating.', 'Press the one you want. It fills every question for you.'],
+      ['Pick how to send.', 'Keep Check each form if you want to look before you send.'],
+      [`Press ${startAutonomousBtn.textContent}.`, selectedMode() === 'single' ? modes.single[1] : `Your forms open and fill. ${modes[selectedMode()][1]}`]
+    ][step];
+    document.getElementById('guideCount').textContent = `Step ${step + 1} of ${guideParts.length}`;
+    guideTitle.textContent = title;
+    document.getElementById('guideText').textContent = text;
+    const isLast = step === guideParts.length - 1;
+    guideNext.textContent = isLast ? 'Got it' : 'Next';
+    guideSkip.hidden = isLast;
+    guideParts[step].scrollIntoView({ block: 'nearest' });
+  }
+
+  function hideGuide() {
+    guide.hidden = true;
+    guideParts.forEach(part => { part.inert = false; });
+  }
+
+  // The saved rating tells the next visit that this student has seen the guide.
+  function finishGuide() {
+    hideGuide();
+    saveSettings();
+    startAutonomousBtn.focus();
+  }
+
+  guideButton.addEventListener('click', () => {
+    if (hasOpenEditor()) return;
+    showAbout(false);
+    showGuide(0);
+    guideTitle.focus({ preventScroll: true });
+  });
+  guideNext.addEventListener('click', () => {
+    if (guideStep === guideParts.length - 1) {
+      finishGuide();
+      return;
+    }
+    showGuide(guideStep + 1);
+    guideTitle.focus({ preventScroll: true });
+  });
+  guideSkip.addEventListener('click', finishGuide);
+
+  function hasOpenEditor() {
+    if (!exceptionEditor.open && !editingId) return false;
+    exceptionEditor.open = true;
+    flashStatus('Save or cancel this change first.', true);
+    editorSummary.scrollIntoView();
+    return true;
+  }
 
   chrome.runtime.sendMessage({ type: 'QEC_USAGE_OPEN' }).catch(() => {});
 
@@ -112,12 +179,8 @@
   overrideAnswer.addEventListener('change', () => exceptionForms.refresh());
 
   startAutonomousBtn.addEventListener('click', () => {
-    if (exceptionEditor.open || editingId) {
-      exceptionEditor.open = true;
-      flashStatus('Save or cancel your exception first.', true);
-      editorSummary.scrollIntoView();
-      return;
-    }
+    if (hasOpenEditor()) return;
+    hideGuide();
     startAutonomousBtn.disabled = true;
     saveSettings(startRun);
   });
@@ -231,10 +294,11 @@
       editorSummary.scrollIntoView({ block: 'start' });
     }
   });
-  const customize = document.getElementById('customize');
-  customize.addEventListener('toggle', () => {
-    if (customize.open) customize.scrollIntoView({ block: 'start' });
-  });
+  for (const section of [document.getElementById('moreOptions'), document.getElementById('customize')]) {
+    section.addEventListener('toggle', () => {
+      if (section.open) section.scrollIntoView({ block: 'start' });
+    });
+  }
   cancelEditButton.addEventListener('click', () => {
     resetEditor();
     exceptionEditor.open = false;
@@ -257,6 +321,7 @@
         (savedAnswer || choices[0]).checked = true;
         if (['slow', 'normal', 'fast'].includes(data.fillSpeed)) fillSpeed.value = data.fillSpeed;
         defaultAnswers.disabled = false;
+        if (!savedAnswer) showGuide(0);
 
         defaultForms = buildForms('defaultForms', live, {
           isException: false,
@@ -335,6 +400,7 @@
     for (const [form, { label, boxes, questions }] of Object.entries(FORMS)) {
       const details = document.createElement('details');
       details.className = 'form-section';
+      details.name = containerId;
       const summary = document.createElement('summary');
       const name = document.createElement('span');
       name.textContent = label;
@@ -353,7 +419,14 @@
         comments[box] = createCommentField(`${containerId}-${box}`, box, isException, onChange);
         details.append(comments[box].element);
       }
-      details.append(key);
+      const single = document.createElement('details');
+      single.className = 'single-questions';
+      const singleSummary = document.createElement('summary');
+      const singleState = document.createElement('span');
+      singleState.className = 'hint';
+      singleSummary.append('Change single questions ', singleState);
+      single.append(singleSummary, key);
+      details.append(single);
 
       const liveTexts = live[`qecQuestions_${form}`];
       const count = Math.max(liveTexts?.length || 0, questions.length);
@@ -365,14 +438,15 @@
           onChange?.();
         });
         questionRows[form].push(row);
-        details.append(row.element);
+        single.append(row.element);
       }
 
       container.append(details);
 
       function updateState() {
         const changed = questionRows[form].filter(row => row.isChanged()).length;
-        state.textContent = changed ? `${changed} changed` : `${count} questions`;
+        state.textContent = changed ? `${changed} changed` : '';
+        singleState.textContent = state.textContent || `${count} questions`;
       }
       sections.push(updateState);
     }
@@ -389,7 +463,7 @@
         const chosen = {};
         for (const [form, rows] of Object.entries(questionRows)) {
           rows.forEach((row, i) => {
-            if (row.get() && !row.element.parentElement.hidden) {
+            if (row.get() && !row.element.closest('.form-section').hidden) {
               (chosen[form] ??= {})[i + 1] = row.get();
             }
           });
@@ -578,7 +652,7 @@
     exceptionForms.setQuestions({});
     exceptionForms.setComments({});
     exceptionForms.close();
-    editorSummary.textContent = 'Add an exception for a course or teacher';
+    editorSummary.textContent = 'Rate one course or teacher differently';
     setManual(false);
     matchValueSelect.replaceChildren();
     typedName.removeAttribute('aria-invalid');
@@ -656,7 +730,7 @@
     };
     exceptions = [...exceptions.filter(other => !isSameTarget(other)), entry];
     saveSettings(() => {
-      flashStatus('Exception saved.');
+      flashStatus('Saved.');
       renderExceptions();
       resetEditor();
       exceptionEditor.open = false;
@@ -683,6 +757,7 @@
    */
   function renderExceptions() {
     exceptionsList.replaceChildren();
+    document.getElementById('optionsHint').textContent = exceptions.length ? `${exceptions.length} rated differently` : 'One teacher, remarks, speed';
 
     for (const exception of exceptions) {
       const item = document.createElement('li');

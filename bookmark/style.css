@@ -1700,17 +1700,6 @@ blockquote {
   transition: opacity .4s;
 }
 
-.choices:not(.changes) {
-  gap: 26px;
-  perspective: 1200px;
-}
-
-.choices:not(.changes) > div {
-  padding: clamp(24px, 2.4vw, 40px);
-  border: 1px solid var(--card-rule);
-  transition: transform .5s var(--ease), box-shadow .5s;
-}
-
 .header,
 .tone-black,
 .tone-dark {
@@ -1814,22 +1803,6 @@ footer.tone-main {
 
 .lead strong {
   background: #f7f1e8;
-}
-
-.choices:not(.changes) > div {
-  color: #2a2420;
-  background: #d8c6ae var(--metal-light);
-}
-
-.choices:not(.changes) > div:last-child {
-  --subheading: #f7f1e8;
-  color: #f4ebdc;
-  background: #3b3129 var(--metal-dark);
-  border-color: #2b231d;
-}
-
-.choices:not(.changes) > div:last-child h3 {
-  color: #f7f1e8;
 }
 
 .maker-photo::before {

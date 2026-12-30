@@ -53,15 +53,15 @@ async function buildPopup() {
 }
 
 /** The panel that visitors can use in the hero. It has the real popup code and a pretend portal. */
-// The panel on the page is lower than the real one, so the speed goes beside the button and all ratings show.
+// The panel on the page is lower than the real one, so it has less space between its parts.
 const PANEL_DEMO_CSS = `
 body { width: 100%; height: 100dvh; }
 main { padding: 8px 16px; }
 .answer-grid label { min-height: 36px; padding: 4px 8px; line-height: 1.2; }
 .footer { padding-inline: 16px; }
-.footer nav, .pace label { display: none; }
-.run { grid-template-columns: auto minmax(0, 1fr); padding-bottom: 4px; }
-.pace select { height: 100%; }
+.footer nav { display: none; }
+.status::before { content: "Demo"; margin-right: 7px; padding: 1px 7px; border-radius: 99px; background: var(--accent-hover); color: var(--button-ink); font-weight: 650; }
+.run { padding-bottom: 4px; }
 @media (max-width: 330px) { #fillMode legend { font-size: 15px; } #fillMode label { font-size: 12px; } }
 `;
 

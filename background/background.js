@@ -1,22 +1,10 @@
 /* ============================================================
    QEC Auto-Filler — Background Service Worker
    ============================================================
-   Handles first-install defaults and badge updates.
+   Handles badge updates.
    ============================================================ */
 
 importScripts('usage.js');
-
-// Set sensible defaults when the extension is first installed
-chrome.runtime.onInstalled.addListener((details) => {
-  if (details.reason === 'install') {
-    chrome.storage.sync.set({
-      globalDefault: 'A',   // Strongly Agree
-      exceptions: []         // No exceptions initially
-    }, () => {
-      console.log('[QEC Auto-Filler] Default settings initialized.');
-    });
-  }
-});
 
 // Listen for messages from content script (e.g. status updates)
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

@@ -4,7 +4,8 @@ const SAMPLE_LISTS = {
   p10: [{ text: 'Sample teacher 1', value: '1' }, { text: 'Sample teacher 2', value: '2' }],
   p10a: [{ text: 'Sample online class', value: '3' }]
 };
-const store = {};
+// A saved rating skips the first-time guide.
+const store = { globalDefault: 'A' };
 const area = {
   get: (keys, done) => done(Object.fromEntries(keys.filter(key => key in store).map(key => [key, store[key]]))),
   set(values, done) {
@@ -29,7 +30,7 @@ function showDemoNote(text) {
   status.hidden = false;
 }
 
-showDemoNote('Try it here. This demo sends nothing.');
+showDemoNote('Press any button. Nothing is sent.');
 
 // The start button has no portal here, so it says what it does there.
 document.addEventListener('click', event => {
@@ -37,5 +38,5 @@ document.addEventListener('click', event => {
     return;
   }
   event.stopImmediatePropagation();
-  showDemoNote('This is a demo. On the portal, this button fills your forms.');
+  showDemoNote('On the portal, this button fills your forms.');
 }, true);

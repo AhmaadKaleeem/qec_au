@@ -359,7 +359,7 @@ async function executeFillPass(pace) {
   rememberQuestions(form, questions);
 
   const own = QecSettings.matchingExceptions(settings.exceptions, names).find(e => e.matchType !== 'all');
-  if (own) showToast(`Using your exception for ${QecSettings.shortName(own.matchValue)}.`, 'info', 5000);
+  if (own) showToast(`Using your changes for ${QecSettings.shortName(own.matchValue)}.`, 'info', 5000);
 
   const delay = (pace || QecSettings.paceFor(settings.fillSpeed)).question;
   let filled = 0;

@@ -20,20 +20,9 @@
 
   <main>
     <div id="settingsView">
-      <section class="group" id="modeChoice">
-        <fieldset class="answer-options" id="fillMode" aria-describedby="runDescription">
-          <legend>How do you want to fill your forms?</legend>
-          <div class="chips form-chips">
-            <label><input type="radio" name="mode" value="review" checked>Review each</label>
-            <label><input type="radio" name="mode" value="single">One form</label>
-            <label><input type="radio" name="mode" value="auto">Auto-send all</label>
-          </div>
-        </fieldset>
-        <p id="runDescription" class="hint" aria-live="polite"></p>
-      </section>
-
-      <section class="group" aria-labelledby="defaultsTitle">
-        <h2 id="defaultsTitle">Default rating</h2>
+      <section class="group" id="ratingChoice" aria-labelledby="defaultsTitle">
+        <h2 id="defaultsTitle"><span class="step">1</span> Pick your rating</h2>
+        <p class="hint">It goes on every question.</p>
         <fieldset class="answer-options" id="globalDefault" disabled>
           <legend class="visually-hidden">Answer to every question</legend>
           <div class="answer-grid">
@@ -45,59 +34,83 @@
         </fieldset>
       </section>
 
-      <section class="group" aria-labelledby="exceptionsTitle">
-        <h2 id="exceptionsTitle" class="visually-hidden">Exceptions</h2>
-        <ul class="exceptions" id="exceptionsList" aria-label="Saved exceptions"></ul>
-
-        <details id="exceptionEditor">
-          <summary id="editorSummary">Add an exception for a course or teacher</summary>
-          <form id="exceptionForm" class="exception-form" novalidate>
-            <div id="exceptionTarget">
-              <fieldset class="question">
-                <legend>Which form?</legend>
-                <div class="chips form-chips" id="formChoice">
-                  <label><input type="radio" name="exceptionForm" value="p1" checked>Course</label>
-                  <label><input type="radio" name="exceptionForm" value="p10">Teacher</label>
-                  <label><input type="radio" name="exceptionForm" value="p10a">Online class</label>
-                </div>
-              </fieldset>
-              <div class="field-head">
-                <label for="matchValue" id="matchLabel">Course</label>
-                <div class="item-actions">
-                  <button class="text-button" type="button" id="toggleName">Enter manually</button>
-                  <button class="text-button" type="button" id="refreshNames">Refresh list</button>
-                </div>
-              </div>
-              <select id="matchValue" aria-describedby="matchNote"></select>
-              <input id="typedName" type="text" maxlength="180" aria-describedby="matchNote" hidden>
-              <p class="hint" id="matchNote" role="status"></p>
-            </div>
-            <fieldset class="question" id="overrideAnswer">
-              <legend>Rating</legend>
-              <div class="answer-grid">
-                <label class="default-choice"><input type="radio" name="overrideAnswer" value="" checked> Use my default rating</label>
-                <label><input type="radio" name="overrideAnswer" value="A"> <b>A</b> Strongly agree</label>
-                <label><input type="radio" name="overrideAnswer" value="B"> <b>B</b> Agree</label>
-                <label><input type="radio" name="overrideAnswer" value="C"> <b>C</b> Disagree</label>
-                <label><input type="radio" name="overrideAnswer" value="D"> <b>D</b> Strongly disagree</label>
-              </div>
-            </fieldset>
-            <div>
-              <h3 class="field-title">Remarks and individual ratings <span class="hint">Optional</span></h3>
-              <div id="exceptionForms"></div>
-            </div>
-            <div class="form-actions">
-              <button class="button secondary" type="submit">Save exception</button>
-              <button class="text-button" type="button" id="cancelEdit">Cancel</button>
-            </div>
-          </form>
-        </details>
+      <section class="group" id="modeChoice">
+        <fieldset class="answer-options" id="fillMode" aria-describedby="runDescription">
+          <legend><span class="step">2</span> Pick how to send</legend>
+          <div class="chips form-chips">
+            <label><input type="radio" name="mode" value="review" checked>Check each form</label>
+            <label><input type="radio" name="mode" value="auto">Send all for me</label>
+            <label><input type="radio" name="mode" value="single">One form only</label>
+          </div>
+        </fieldset>
+        <p id="runDescription" class="hint" aria-live="polite"></p>
       </section>
 
-      <details id="customize">
-        <summary>Edit remarks and individual ratings</summary>
-        <p class="hint">Choose a form. Changes apply to all courses unless you set an exception.</p>
-        <div id="defaultForms"></div>
+      <details id="moreOptions">
+        <summary>More options <span class="hint" id="optionsHint"></span></summary>
+        <section class="group" aria-labelledby="exceptionsTitle">
+          <h2 id="exceptionsTitle" class="visually-hidden">Exceptions</h2>
+          <ul class="exceptions" id="exceptionsList" aria-label="Saved exceptions"></ul>
+
+          <details id="exceptionEditor">
+            <summary id="editorSummary">Rate one course or teacher differently</summary>
+            <form id="exceptionForm" class="exception-form" novalidate>
+              <div id="exceptionTarget">
+                <fieldset class="question">
+                  <legend>Which form?</legend>
+                  <div class="chips form-chips" id="formChoice">
+                    <label><input type="radio" name="exceptionForm" value="p1" checked>Course</label>
+                    <label><input type="radio" name="exceptionForm" value="p10">Teacher</label>
+                    <label><input type="radio" name="exceptionForm" value="p10a">Online class</label>
+                  </div>
+                </fieldset>
+                <div class="field-head">
+                  <label for="matchValue" id="matchLabel">Course</label>
+                  <div class="item-actions">
+                    <button class="text-button" type="button" id="toggleName">Enter manually</button>
+                    <button class="text-button" type="button" id="refreshNames">Refresh list</button>
+                  </div>
+                </div>
+                <select id="matchValue" aria-describedby="matchNote"></select>
+                <input id="typedName" type="text" maxlength="180" aria-describedby="matchNote" hidden>
+                <p class="hint" id="matchNote" role="status"></p>
+              </div>
+              <fieldset class="question" id="overrideAnswer">
+                <legend>Rating</legend>
+                <div class="answer-grid">
+                  <label class="default-choice"><input type="radio" name="overrideAnswer" value="" checked> Same rating as step 1</label>
+                  <label><input type="radio" name="overrideAnswer" value="A"> <b>A</b> Strongly agree</label>
+                  <label><input type="radio" name="overrideAnswer" value="B"> <b>B</b> Agree</label>
+                  <label><input type="radio" name="overrideAnswer" value="C"> <b>C</b> Disagree</label>
+                  <label><input type="radio" name="overrideAnswer" value="D"> <b>D</b> Strongly disagree</label>
+                </div>
+              </fieldset>
+              <div>
+                <h3 class="field-title">Remarks and single questions <span class="hint">Optional</span></h3>
+                <div id="exceptionForms"></div>
+              </div>
+              <div class="form-actions">
+                <button class="button secondary" type="submit">Save</button>
+                <button class="text-button" type="button" id="cancelEdit">Cancel</button>
+              </div>
+            </form>
+          </details>
+        </section>
+
+        <details id="customize">
+          <summary>Change remarks or single questions</summary>
+          <p class="hint">Choose a form. Changes apply to all your courses and teachers.</p>
+          <div id="defaultForms"></div>
+        </details>
+
+        <div class="pace">
+          <label for="fillSpeed">Filling speed</label>
+          <select id="fillSpeed" aria-label="Filling speed">
+            <option value="slow">Slow</option>
+            <option value="normal" selected>Normal</option>
+            <option value="fast">Fast</option>
+          </select>
+        </div>
       </details>
     </div>
 
@@ -123,31 +136,31 @@
     </section>
   </main>
 
+  <section id="guide" class="guide" aria-labelledby="guideTitle" hidden>
+    <p class="hint" id="guideCount"></p>
+    <h2 id="guideTitle" tabindex="-1"></h2>
+    <p id="guideText"></p>
+    <div class="actions">
+      <button type="button" class="button" id="guideNext">Next</button>
+      <button type="button" class="text-button" id="guideSkip">Skip</button>
+    </div>
+  </section>
+
   <footer class="footer">
     <p id="statusText" class="status" role="status" hidden></p>
     <div id="runControls" class="run">
-      <div class="pace">
-        <label for="fillSpeed">Filling speed</label>
-        <select id="fillSpeed" aria-label="Filling speed">
-          <option value="slow">Slow</option>
-          <option value="normal" selected>Normal</option>
-          <option value="fast">Fast</option>
-        </select>
-      </div>
-
       <div class="actions" role="group" aria-label="Evaluation controls">
-        <button id="startAutonomousBtn" class="button primary" aria-describedby="runDescription" disabled>Start review</button>
+        <button id="startAutonomousBtn" class="button primary" aria-describedby="runDescription" disabled>Start</button>
         <button id="pauseBtn" class="button secondary" hidden>Pause</button>
         <button id="stopBtn" class="button secondary danger" hidden>Stop</button>
       </div>
     </div>
     <nav aria-label="Extension information" class="links">
+      <button type="button" class="text-button" id="guideButton"><span class="help-mark" aria-hidden="true">?</span> How it works</button>
       <button type="button" class="text-button maker" id="aboutButton">
         <img src="ahmad-kaleem-bhatti.webp" alt="" width="24" height="29">
         About Ahmad
       </button>
-      <a href="https://www.linkedin.com/in/ahmadkaleembhatti/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a href="https://www.ahmadkaleem.tech/" target="_blank" rel="noopener noreferrer">ahmadkaleem.tech</a>
     </nav>
   </footer>
 </body>

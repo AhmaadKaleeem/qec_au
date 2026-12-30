@@ -27,7 +27,7 @@ Use one version, not both. You need a laptop or PC. Neither version works on a p
 3. Click the bookmark. It opens the sign-in page of the portal.
 4. Sign in with your university account.
 5. Click the bookmark again. The panel opens on the student home page and on the QEC page.
-6. Choose your rating, then click **Start review**.
+6. Choose your rating, then click **Start**.
 
 If you are already signed in and on one of these pages, one click opens the panel. From another website, the first click opens the QEC page. Sign-in loads a new page, and that ends a bookmark, so it needs the second click.
 
@@ -62,7 +62,7 @@ Do not delete the folder. The browser needs it while the extension is installed.
 
 1. Sign in to the portal and open **QEC Feedback**. The panel opens by itself in Chrome 127 or later. If it does not open, click the extension in the toolbar.
 2. Choose your rating.
-3. Click **Start review**.
+3. Click **Start**.
 
 ## Fill the forms
 
@@ -70,23 +70,23 @@ Both versions fill all three forms: course evaluation, teacher evaluation and on
 
 Choose how to fill them:
 
-* **Review each** fills one form and waits. Check the ratings, change your remarks, then click **Send and continue**. This is the default.
-* **One form** fills the form that is open and does not submit it. The **Fill QEC** button on the form page does the same.
-* **Auto-send all** fills and submits every remaining form without a stop.
+* **Check each form** fills one form and waits. Check the ratings, change your remarks, then click **Send and continue**. This is the default.
+* **One form only** fills the form that is open and does not submit it. The **Fill QEC** button on the form page does the same.
+* **Send all for me** fills and submits every remaining form without a stop.
 
 **You cannot undo a submitted form.** Check your answers first.
 
-* **Filling speed** is Slow, Normal or Fast.
+* **Filling speed**, in **More options**, is Slow, Normal or Fast.
 * **Pause**, **Resume** and **Stop** work during a run.
 * The run stops by itself when the portal shows an error or does not save a form.
 
 ### Change some answers
 
-Open **Edit remarks and individual ratings** and choose a form to change a question or a comment. A changed question turns coral. All other questions keep your main answer.
+Open **More options**, then **Change remarks or single questions**. Choose a form to change a question or a comment. A changed question turns coral. All other questions keep your main answer.
 
-To rate one course or teacher differently, click **Add an exception for a course or teacher**. Choose the form: Course, Teacher or Online class. Pick the name from your own list, or click **Enter manually** and type it. Choose the answer, the questions or the comments that differ. Click **Save exception**. An exception applies to one form only. Sign in to the portal first, or the list is empty.
+To rate one course or teacher differently, open **More options** and click **Rate one course or teacher differently**. Choose the form: Course, Teacher or Online class. Pick the name from your own list, or click **Enter manually** and type it. Choose the answer, the questions or the comments that differ. Click **Save**. The change applies to one form only. Sign in to the portal first, or the list is empty.
 
-The panel grows while you edit an exception. To set your own size, drag the corner of the panel or pinch on the touchpad. The panel keeps that size.
+The panel grows while you make this change. To set your own size, drag the corner of the panel or pinch on the touchpad. The panel keeps that size.
 
 ## Your data
 
