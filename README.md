@@ -16,12 +16,7 @@ Use one version, not both. You need a laptop or PC. Neither version works on a p
 
 ## Thank you
 
-In 7 days, from 26 December 2026 to 1 January 2027:
-
-* **390+ finished runs**
-* **2,400+ website views**
-
-Thank you to everyone who used the tool, wrote a review or reported a problem.
+Thank you for **390+ finished runs** and **2,400+ website views** in 7 days, from 26 December 2026 to 1 January 2027. Read [the reviews](https://qec.ahmadkaleem.tech/#reviews) and [what they changed](https://qec.ahmadkaleem.tech/#changes).
 
 ## Bookmark
 
