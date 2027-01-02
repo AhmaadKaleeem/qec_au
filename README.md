@@ -14,6 +14,15 @@ There are two versions. Both use the same settings and fill the same forms.
 
 Use one version, not both. You need a laptop or PC. Neither version works on a phone.
 
+## Thank you
+
+In 7 days, from 26 December 2026 to 1 January 2027:
+
+* **390+ finished runs**
+* **2,400+ website views**
+
+Thank you to everyone who used the tool, wrote a review or reported a problem.
+
 ## Bookmark
 
 [![How the QEC Auto Filler bookmark works](docs/bookmark.gif)](https://github.com/AhmaadKaleeem/qec_au/raw/main/docs/bookmark.mp4)
